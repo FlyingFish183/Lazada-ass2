@@ -8,7 +8,7 @@ function App() {
 
   return (
     <>
-      <p className = "text-3xl font-bold underline">Hellow</p>
+      <p className = "text-3xl font-bold underline">Hello</p>
     </>
   )
 }
