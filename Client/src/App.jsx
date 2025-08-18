@@ -3,6 +3,7 @@ import NavBar from "./components/commons/NavBar.jsx";
 import SearchBar from "./components/commons/SearchBar.jsx";
 import BannerSection from "./components/commons/BannerSection.jsx";
 import Voucher from "./components/commons/Vouchers.jsx";
+import Categories from "./components/commons/Categories.jsx";
 
 
 
@@ -15,6 +16,7 @@ function App() {
                 <div className = "lg:mx-[15%]">
                     <BannerSection></BannerSection>
                     <Voucher></Voucher>
+                    <Categories></Categories>
                 </div>
 
             </div>
