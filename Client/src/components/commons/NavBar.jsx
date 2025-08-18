@@ -6,7 +6,7 @@ const TopNav = () => {
 
     return (
         <nav className="bg-[#0f1111] text-gray-300">
-            <div className="max-w-7xl mx-auto px-4 flex items-center h-12 relative">
+            <div className="max-w-7xl mx-auto px-4 flex items-center h-10 relative">
 
                 {/* Left side (desktop only) */}
                 <div className="hidden lg:flex space-x-4 text-sm">
