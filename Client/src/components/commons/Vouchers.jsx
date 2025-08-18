@@ -22,10 +22,10 @@ const Voucher = () => {
     };
 
     return (
-        <div className=" flex flex-col justify-center px-1 sm:px-4 py-1 min-h-[200px] sm:min-h-[250px] lg:min-h-[300px]">
+        <div className=" flex flex-col container mx-auto py-6 min-h-[200px] sm:min-h-[250px] lg:min-h-[300px]">
             {/* Title */}
-            <h2 className="font-mono text-xs sm:text-base md:text-xl lg:text-2xl font-semibold text-red-600 mb-4 sm:mb-6 ">
-                Voucher
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-4 ">
+                Vouchers
             </h2>
 
             {/* Voucher slider */}
