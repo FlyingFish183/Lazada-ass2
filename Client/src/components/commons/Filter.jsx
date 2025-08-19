@@ -7,7 +7,7 @@ import {
     setRating,
     setShipping,
     clearFilters,
-} from "../features/Products/productSlice.js";
+} from "../features/products/productSlice.js";
 
 const Filter = () => {
     const dispatch = useDispatch();

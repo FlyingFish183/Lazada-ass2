@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import ProductCard from "./ProductCard.jsx";
-import { selectProductsStatus} from "../features/Products/productSlice.js";
-import fetchProductsDummy from "../features/Products/productThunk.js";
-import {selectFilteredProducts} from "../features/Products/productSelector.js";
+import { selectProductsStatus} from "../features/products/productSlice.js";
+import fetchProductsDummy from "../features/products/productThunk.js";
+import {selectFilteredProducts} from "../features/products/productSelector.js";
 
 const Products = () => {
     const dispatch = useDispatch();

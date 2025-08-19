@@ -1,10 +1,15 @@
 import { configureStore } from '@reduxjs/toolkit';
-import {productsSlice} from "../components/features/Products/productSlice.js";
+import {productsSlice} from "../components/features/products/productSlice.js";
+import {signInSlice} from "../components/features/model/signInSlice.js";
+import {signUpSlice} from "../components/features/model/signUpSlice.js";
+
 
 const store = configureStore({
     reducer: {
-        products: productsSlice.reducer, // provide the slice reducer
-        // other reducers can go here
+        products: productsSlice.reducer,
+        signIn: signInSlice.reducer,
+        signUp: signUpSlice.reducer,
+
     },
 });
 

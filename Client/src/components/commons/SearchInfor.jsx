@@ -1,5 +1,5 @@
 import {useDispatch, useSelector} from "react-redux";
-import {selectFilters, setSortBy} from "../features/Products/productSlice.js";
+import {selectFilters, setSortBy} from "../features/products/productSlice.js";
 
 const SearchInfor = () => {
     const dispatch = useDispatch();

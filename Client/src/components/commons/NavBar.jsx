@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { FaBars, FaFacebook, FaInstagram, FaTimes } from "react-icons/fa";
+import { useDispatch } from 'react-redux';
+import { showSignIn } from '../features/model/signInSlice';
+import { showSignUp } from '../features/model/signUpSlice';
 
 const TopNav = () => {
     const [isOpen, setIsOpen] = useState(false);
+    const dispatch = useDispatch();
 
     return (
         <nav className="bg-[#000a4A] text-gray-300">
             <div className="max-w-7xl mx-auto px-4 flex items-center h-10 relative">
-
                 {/* Left side (desktop only) */}
                 <div className="hidden lg:flex space-x-4 text-sm">
                     <a href="#" className="hover:text-white">Seller Center</a>
@@ -30,37 +33,32 @@ const TopNav = () => {
                 <div className="hidden lg:flex space-x-4 items-center text-sm">
                     <a href="#" className="relative group hover:text-white inline-block">
                         <div>Notifications</div>
-
-                        {/* Hover box */}
-
                         <div
-                            className="absolute  right-5 w-64 h-[220px] p-4
-                                    bg-white text-gray-700 text-sm rounded-md shadow-lg
-                                    opacity-0 translate-y-4 scale-95 transform transition-all duration-300 ease-out
-                                    group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100
-                                    z-50 flex flex-col justify-center items-center pointer-events-none"
+                            className="absolute right-5 w-64 h-[220px] p-4 bg-white text-gray-700 text-sm rounded-md shadow-lg opacity-0 translate-y-4 scale-95 transform transition-all duration-300 ease-out group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 z-50 flex flex-col justify-center items-center pointer-events-none"
                         >
                             <img
                                 src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLyduGucMG_RcKIMIXXbYRjXuxfpKYjeAVnQ&s"
                                 alt="notification"
-                                className="h-[100px] object-contain mb-2  "
+                                className="h-[100px] object-contain mb-2"
                             />
-                            <p className="text-center text-gray-500 ">Login to view notifications</p>
-                            <div className="flex flex-row gap-2 w-full ">
-                                <button className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors">
+                            <p className="text-center text-gray-500">Login to view notifications</p>
+                            <div className="flex flex-row gap-2 w-full">
+                                <button onClick={() => dispatch(showSignUp())} className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors">
                                     Sign up
                                 </button>
-                                <button className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors">
+                                <button onClick={() => dispatch(showSignIn())} className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors">
                                     Log in
                                 </button>
                             </div>
                         </div>
                     </a>
-
-
                     <a href="#" className="hover:text-white">Help</a>
-                    <a href="#" className="hover:text-white">Sign Up</a>
-                    <a href="#" className="hover:text-white">Login</a>
+                    <a href="#" onClick={() => dispatch(showSignUp())} className="hover:text-white cursor-pointer">
+                        Sign Up
+                    </a>
+                    <a href="#" onClick={() => dispatch(showSignIn())} className="hover:text-white cursor-pointer">
+                        Login
+                    </a>
                 </div>
 
                 {/* Mobile Hamburger */}
@@ -86,15 +84,19 @@ const TopNav = () => {
                 <a href="#" className="hover:text-yellow-400 text-base sm:text-lg">Seller Center</a>
                 <a href="#" className="hover:text-yellow-400 text-base sm:text-lg">Start Selling</a>
                 <a href="#" className="hover:text-yellow-400 flex items-center gap-2 text-base sm:text-lg">
-                    Follow us on Facebook  <FaFacebook />
+                    Follow us on Facebook <FaFacebook />
                 </a>
                 <a href="#" className="hover:text-yellow-400 flex items-center gap-2 text-base sm:text-lg">
-                   Follow us on Instagram  <FaInstagram />
+                    Follow us on Instagram <FaInstagram />
                 </a>
                 <a href="#" className="hover:text-yellow-400 text-base sm:text-lg">Notifications</a>
                 <a href="#" className="hover:text-yellow-400 text-base sm:text-lg">Help</a>
-                <a href="#" className="hover:text-yellow-400 text-base sm:text-lg">Sign Up</a>
-                <a href="#" className="hover:text-yellow-400 text-base sm:text-lg">Login</a>
+                <a href="#" onClick={() => dispatch(showSignUp())} className="hover:text-yellow-400 text-base sm:text-lg cursor-pointer">
+                    Sign Up
+                </a>
+                <a href="#" onClick={() => dispatch(showSignIn())} className="hover:text-yellow-400 text-base sm:text-lg cursor-pointer">
+                    Login
+                </a>
             </div>
         </nav>
     );

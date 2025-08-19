@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 const PanelSection = () => {
     const banners = [
@@ -11,14 +11,17 @@ const PanelSection = () => {
     const [mainBannerIndex, setMainBannerIndex] = useState(0);
     const intervalRef = useRef(null);
 
-    // Auto-scroll for main banner (left)
     useEffect(() => {
+        if (intervalRef.current) return; // 🚀 stop if already set
+
         intervalRef.current = setInterval(() => {
             setMainBannerIndex((prev) => (prev + 1 >= banners.length ? 0 : prev + 1));
-        }, 4000); // 2000ms = 2 seconds
+        }, 4000);
 
-        // Cleanup interval on component unmount
-        return () => clearInterval(intervalRef.current);
+        return () => {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null; // reset properly
+        };
     }, []);
 
     // Manual navigation for main banner

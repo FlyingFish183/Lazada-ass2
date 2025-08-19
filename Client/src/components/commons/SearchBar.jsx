@@ -3,7 +3,7 @@ import { LuShoppingCart } from "react-icons/lu";
 import { useDispatch } from "react-redux";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { setSearchQuery } from "../features/Products/productSlice.js";
+import { setSearchQuery } from "../features/products/productSlice.js";
 
 const SearchBar = () => {
     const dispatch = useDispatch();

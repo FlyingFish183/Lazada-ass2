@@ -1,6 +1,6 @@
 import React from "react";
 import { useDispatch } from "react-redux";
-import {setCategoryFilter} from "../features/Products/productSlice.js";
+import {setCategoryFilter} from "../features/products/productSlice.js";
 import {useNavigate} from "react-router-dom";
 
 const CategoriesSection = () => {
