@@ -3,12 +3,10 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
 const PanelSection = () => {
     const banners = [
-        "https://via.placeholder.com/988x344/ff9999/000000?text=Banner+1",
-        "https://via.placeholder.com/988x344/99ccff/000000?text=Banner+2",
-        "https://via.placeholder.com/988x344/99ff99/000000?text=Banner+3",
-        "https://via.placeholder.com/988x344/ffcc99/000000?text=Banner+4",
-        "https://via.placeholder.com/988x344/ccccff/000000?text=Banner+5",
-        "https://via.placeholder.com/988x344/ffb3e6/000000?text=Banner+6",
+        "https://img.lazcdn.com/us/domino/57a95831-8c63-46d2-b451-7057f298c6ab_VN-1976-688.jpg_2200x2200q80.jpg",
+        "https://img.lazcdn.com/us/domino/f9f48f92-5884-4d4e-8aed-87e10da1311e_VN-1976-688.jpg_2200x2200q80.jpg",
+        "https://img.lazcdn.com/us/domino/7ba1fcc0-8475-4d5f-a685-c7a1816352d2_VN-1976-688.jpg_2200x2200q80.jpg",
+
     ];
 
     const [mainBannerIndex, setMainBannerIndex] = useState(0);
@@ -91,9 +89,9 @@ const PanelSection = () => {
             </div>
 
             {/* Right side panel - static image */}
-            <div className="relative w-full lg:w-[194px] h-[100px] sm:h-[100px] lg:h-[344px]">
+            <div className="relative w-full lg:w-[194px] h-[100px] sm:h-[100px] lg:h-[344px] ">
                 <img
-                    src="https://via.placeholder.com/194x344/cccccc/000000?text=Static+Voucher" // Static image, replace with your desired URL
+                    src="https://cdnphoto.dantri.com.vn/BasMhu_5Mk7aVMH1wJc_iWd6Eac=/thumb_w/1020/2024/01/13/shop5-1705118054335.jpg" // Static image, replace with your desired URL
                     alt="Static Voucher"
                     className="w-full h-full object-cover rounded-md shadow-lg"
                 />

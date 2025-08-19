@@ -3,14 +3,15 @@ import { LuShoppingCart } from "react-icons/lu";
 
 const SearchBar = () => {
     return (
-        <div className="bg-[#0f1111] text-gray-300">
+        <div className="bg-[#000a4A] text-gray-300">
             <div className="max-w-7xl mx-auto px-4 h-16 flex items-center ">
 
                 {/* Logo */}
                 <img
                     className="w-28 h-10 object-contain hover:scale-105 transition-transform duration-200"
-                    src="https://img.lazcdn.com/g/tps/images/ims-web/TB1T7K2d8Cw3KVjSZFuXXcAOpXa.png"
+                    src="https://play-lh.googleusercontent.com/wHmN9v6UkP8sC7bdnkizj97yVABqmpDFyyuhCp6G8q0LxLtSq5N9u5Nwr_QRaBmIyh8"
                     alt="Lazada Logo"
+
                 />
 
                 {/* Search Bar */}

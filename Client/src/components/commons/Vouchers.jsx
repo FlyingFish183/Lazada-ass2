@@ -3,12 +3,13 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
 const Voucher = () => {
     const vouchers = [
-        "https://via.placeholder.com/250x150/ff9999/000000?text=Voucher+1",
-        "https://via.placeholder.com/250x150/99ccff/000000?text=Voucher+2",
-        "https://via.placeholder.com/250x150/99ff99/000000?text=Voucher+3",
-        "https://via.placeholder.com/250x150/ffcc99/000000?text=Voucher+4",
-        "https://via.placeholder.com/250x150/ccccff/000000?text=Voucher+5",
-        "https://via.placeholder.com/250x150/ffb3e6/000000?text=Voucher+6",
+        "https://klfoodie.com/wp-content/uploads/2021/06/IMG_7434.jpg",
+        "https://klfoodie.com/wp-content/uploads/2021/06/IMG_7434.jpg",
+        "https://klfoodie.com/wp-content/uploads/2021/06/IMG_7434.jpg",
+        "https://klfoodie.com/wp-content/uploads/2021/06/IMG_7434.jpg",
+        "https://klfoodie.com/wp-content/uploads/2021/06/IMG_7434.jpg",
+
+
     ];
 
     const [startIndex, setStartIndex] = useState(0);
@@ -22,9 +23,9 @@ const Voucher = () => {
     };
 
     return (
-        <div className=" flex flex-col container mx-auto py-6 min-h-[200px] sm:min-h-[250px] lg:min-h-[300px]">
+        <div className=" flex flex-col container  mx-auto py-1 min-h-[200px] sm:min-h-[250px] lg:min-h-[200px]">
             {/* Title */}
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-4 ">
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-1 ">
                 Vouchers
             </h2>
 
@@ -39,7 +40,7 @@ const Voucher = () => {
                 </button>
 
                 {/* Voucher list */}
-                <div className="overflow-hidden w-full">
+                <div className=" overflow-hidden w-full bg-white rounded-sm ">
                     <div
                         className="flex transition-transform duration-300 ease-in-out"
                         style={{ transform: `translateX(-${startIndex * (100 / 2)}%)` }}
@@ -52,7 +53,7 @@ const Voucher = () => {
                                 <img
                                     src={voucher}
                                     alt={`Voucher ${index + 1}`}
-                                    className="w-full h-[100px] sm:h-[120px] md:h-[140px] lg:h-[150px] object-cover rounded-xl shadow-lg"
+                                    className=" py-1 w-full h-[100px] sm:h-[120px] md:h-[140px] lg:h-[150px] object-cover rounded-xl shadow-lg"
                                 />
                             </div>
                         ))}

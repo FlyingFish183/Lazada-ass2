@@ -5,7 +5,7 @@ const TopNav = () => {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <nav className="bg-[#0f1111] text-gray-300">
+        <nav className="bg-[#000a4A] text-gray-300">
             <div className="max-w-7xl mx-auto px-4 flex items-center h-10 relative">
 
                 {/* Left side (desktop only) */}
