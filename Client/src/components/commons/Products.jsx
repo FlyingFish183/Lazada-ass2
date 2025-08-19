@@ -1,30 +1,37 @@
+import { useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
 import ProductCard from "./ProductCard.jsx";
+import { selectProductsStatus} from "../features/Products/productSlice.js";
+import fetchProductsDummy from "../features/Products/productThunk.js";
+import {selectFilteredProducts} from "../features/Products/productSelector.js";
 
 const Products = () => {
-    const products = [
-        { name: "Headphone", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 10, category: "Electronics", rating: 4.5, star: "★★★★☆" },
-        { name: "Smart Watch", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 50, category: "Wearables", rating: 4.0, star: "★★★★☆" },
-        { name: "Bluetooth Speaker", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 30, category: "Audio", rating: 4.8, star: "★★★★★" },
-        { name: "Laptop Bag", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 25, category: "Accessories", rating: 3.9, star: "★★★☆☆" },
-        { name: "Headphone", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 10, category: "Electronics", rating: 4.5, star: "★★★★☆" },
-        { name: "Smart Watch", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 50, category: "Wearables", rating: 4.0, star: "★★★★☆" },
-        { name: "Bluetooth Speaker", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 30, category: "Audio", rating: 4.8, star: "★★★★★" },
-        { name: "Laptop Bag", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 25, category: "Accessories", rating: 3.9, star: "★★★☆☆" },
-        { name: "Headphone", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 10, category: "Electronics", rating: 4.5, star: "★★★★☆" },
-        { name: "Smart Watch", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 50, category: "Wearables", rating: 4.0, star: "★★★★☆" },
-        { name: "Bluetooth Speaker", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 30, category: "Audio", rating: 4.8, star: "★★★★★" },
-        { name: "Laptop Bag", img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg", price: 25, category: "Accessories", rating: 3.9, star: "★★★☆☆" },
-    ];
+    const dispatch = useDispatch();
+    const products = useSelector(selectFilteredProducts);
+    const status = useSelector(selectProductsStatus);
 
-    return  (
+    useEffect(() => {
+        if (status === 'idle') {
+            dispatch(fetchProductsDummy());
+        }
+    }, [dispatch, status]);
 
-        <div className="  container mx-auto py-1">
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-1 ">
+    if (status === 'loading') {
+        return <div className="text-center py-10">Loading products...</div>;
+    }
+
+    if (status === 'failed') {
+        return <div className="text-center py-10 text-red-500">Failed to load products.</div>;
+    }
+
+    return (
+        <div className="container mx-auto py-1">
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-1">
                 Products
             </h2>
-            <div className="grid sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-1 ">
-                {products.map((product, index) => (
-                    <ProductCard key={index} product={product}/>
+            <div className="grid sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-1">
+                {products.map((product) => (
+                    <ProductCard key={product.id} product={product} />
                 ))}
             </div>
 
@@ -34,8 +41,9 @@ const Products = () => {
                     Load More...
                 </button>
             </div>
-            <div className =" border-b-1 border-gray-300 mt-5"></div>
+            <div className="border-b-1 border-gray-300 mt-5"></div>
         </div>
-    )
-}
-export default Products
+    );
+};
+
+export default Products;

@@ -8,7 +8,6 @@ import SearchBar from "../components/commons/SearchBar.jsx";
 const LandingPage = () => {
     return (
         <>
-
             <BannerSection />
             <Voucher />
             <Categories />

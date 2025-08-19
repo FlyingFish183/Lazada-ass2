@@ -1,6 +1,12 @@
 import React from "react";
+import { useDispatch } from "react-redux";
+import {setCategoryFilter} from "../features/Products/productSlice.js";
+import {useNavigate} from "react-router-dom";
 
 const CategoriesSection = () => {
+    const navigate = useNavigate();
+    const dispatch = useDispatch();
+
     const categories = [
         { name: "Men Clothes", image: "https://down-vn.img.susercontent.com/file/687f3967b7c2fe6a134a2c11894eea4b" },
         { name: "Mobile & Gadgets", image: "https://down-vn.img.susercontent.com/file/31234a27876fb89cd522d7e3db1ba5ca" },
@@ -24,19 +30,34 @@ const CategoriesSection = () => {
         { name: "Books & Stationery", image: "https://down-vn.img.susercontent.com/file/36013311815c55d303b0e6c62d6a8139" },
     ];
 
+    const handleCategoryClick = (categoryName) => {
+        dispatch(setCategoryFilter(categoryName)); // ✅ update filter in slice
+        navigate("/customer")
+    };
+
     return (
         <section className="container mx-auto py-1">
             <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-1">Categories</h2>
-            <div className="flex overflow-x-auto space-x-1 pb-4  ">
+            <div className="flex overflow-x-auto space-x-2 pb-4">
                 {categories.map((category, index) => (
-                    <div key={index} className="flex-shrink-0 w-20 sm:w-24 text-center bg-white p-2 rounded-md  hover:scale-101 shadow-md hover:shadow-lg transition-shadow">
-                        <img src={category.image} alt={category.name} className="w-full h-16 sm:h-20 object-contain mx-auto mb-1" />
-                        <p className="text-xs sm:text-sm text-gray-800 whitespace-nowrap overflow-hidden text-ellipsis w-full">{category.name}</p>
-                    </div>
+                    <button
+                        key={index}
+                        onClick={() => handleCategoryClick(category.name)}
+                        className="flex-shrink-0 w-20 sm:w-24 text-center bg-white p-2 rounded-md hover:scale-105 shadow-md hover:shadow-lg transition-all"
+                    >
+                        <img
+                            src={category.image}
+                            alt={category.name}
+                            className="w-full h-16 sm:h-20 object-contain mx-auto mb-1"
+                        />
+                        <p className="text-xs sm:text-sm text-gray-800 whitespace-nowrap overflow-hidden text-ellipsis w-full">
+                            {category.name}
+                        </p>
+                    </button>
                 ))}
             </div>
         </section>
-    );
+    )
 };
 
 export default CategoriesSection;

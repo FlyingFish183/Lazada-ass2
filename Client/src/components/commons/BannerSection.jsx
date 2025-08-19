@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-
 const PanelSection = () => {
     const banners = [
         "https://img.lazcdn.com/us/domino/57a95831-8c63-46d2-b451-7057f298c6ab_VN-1976-688.jpg_2200x2200q80.jpg",

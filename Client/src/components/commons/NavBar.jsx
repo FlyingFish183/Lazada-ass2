@@ -28,7 +28,36 @@ const TopNav = () => {
 
                 {/* Right side (desktop only) */}
                 <div className="hidden lg:flex space-x-4 items-center text-sm">
-                    <a href="#" className="hover:text-white">Notifications</a>
+                    <a href="#" className="relative group hover:text-white inline-block">
+                        <div>Notifications</div>
+
+                        {/* Hover box */}
+
+                        <div
+                            className="absolute  right-5 w-64 h-[220px] p-4
+                                    bg-white text-gray-700 text-sm rounded-md shadow-lg
+                                    opacity-0 translate-y-4 scale-95 transform transition-all duration-300 ease-out
+                                    group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100
+                                    z-50 flex flex-col justify-center items-center pointer-events-none"
+                        >
+                            <img
+                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLyduGucMG_RcKIMIXXbYRjXuxfpKYjeAVnQ&s"
+                                alt="notification"
+                                className="h-[100px] object-contain mb-2  "
+                            />
+                            <p className="text-center text-gray-500 ">Login to view notifications</p>
+                            <div className="flex flex-row gap-2 w-full ">
+                                <button className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors">
+                                    Sign up
+                                </button>
+                                <button className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors">
+                                    Log in
+                                </button>
+                            </div>
+                        </div>
+                    </a>
+
+
                     <a href="#" className="hover:text-white">Help</a>
                     <a href="#" className="hover:text-white">Sign Up</a>
                     <a href="#" className="hover:text-white">Login</a>

@@ -1,32 +1,26 @@
-import Products from "../components/commons/Products.jsx";
-import Filter from "../components/commons/Filter.jsx";
-import SearchInfor from "../components/commons/SearchInfor.jsx";
-import Pagination from "../components/commons/Pagination.jsx";
+
+
+import Products from "../components/commons/Products";
+import Filter from "../components/commons/Filter";
+import SearchInfor from "../components/commons/SearchInfor";
+import Pagination from "../components/commons/Pagination";
 
 const Searchpage = () => {
     return (
         <div>
-            <div>
-                <SearchInfor />
-            </div>
+            <SearchInfor />
             <div className="relative flex">
-                {/* Sidebar */}
                 <Filter />
-
-                {/* Right Content */}
                 <div className="flex-1 flex flex-col relative">
-                    {/* Products + Load More wrapper */}
                     <div className="relative max-w-[990px] w-full ">
                         <Products />
-                        {/* Pagination at bottom-right */}
-                        <div className="absolute right-0 -bottom-14">
+                        <div className="absolute right-0 -bottom-10">
                             <Pagination />
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
     );
 };
 
