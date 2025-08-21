@@ -4,16 +4,15 @@ import Footer from "../commons/Footer.jsx";
 import SearchBar from "../commons/SearchBar.jsx";
 
 import { useDispatch, useSelector } from 'react-redux';
-import { showSignIn, hideSignIn } from '../features/model/signInSlice';
-import { showSignUp, hideSignUp } from '../features/model/signUpSlice';
-import LoginForm from "../commons/LoginForm.jsx";
-import SignUpForm from "../commons/SignUpForm.jsx";
+import { showSignIn} from '../features/model/signInSlice';
+import { showSignUp } from '../features/model/signUpSlice';
+
 import GuessNotice from "../commons/GuessNotice.jsx";
+import GuessLog from "../commons/guess/GuessLog.jsx";
 
 const GuestLayout = () => {
     const dispatch = useDispatch();
-    const signInShow = useSelector((state) => state.signIn.isShow);
-    const signUpShow = useSelector((state) => state.signUp.isShow);
+
     const guessNoticeShow = useSelector( (state) => state.guessNotice.isShow )
     return (
         <div className="bg-gray-200">
@@ -26,8 +25,7 @@ const GuestLayout = () => {
                 <Outlet />
             </main>
             <Footer />
-            {signInShow && <LoginForm onClose={() => dispatch(hideSignIn())} />}
-            {signUpShow && <SignUpForm onClose={() => dispatch(hideSignUp())} />}
+            <GuessLog />
             {guessNoticeShow && <GuessNotice /> }
 
         </div>

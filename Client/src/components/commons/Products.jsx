@@ -33,6 +33,7 @@ const Products = () => {
                 {products.map((product) => (
                     <ProductCard key={product.id} product={product} />
                 ))}
+                {products.length === 0 && "NO FOUND PRODUCT"}
             </div>
 
             {/* Load More Button */}

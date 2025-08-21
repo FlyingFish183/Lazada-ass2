@@ -9,7 +9,6 @@ const SearchBar = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [query, setQuery] = useState("");
-
     const handleSearch = () => {
         if (!query.trim()) return;
 
@@ -19,7 +18,6 @@ const SearchBar = () => {
         // 2. Redirect to customer page
         navigate("/customer");
     };
-
     return (
         <div className="bg-[#000a4A] text-gray-300">
             <div className="max-w-7xl mx-auto px-4 h-16 flex items-center ">
@@ -51,7 +49,10 @@ const SearchBar = () => {
                 </div>
 
                 {/* Cart Icon */}
-                <button className="text-white text-2xl hover:text-blue-700 ml-4">
+                <button className="text-white text-2xl hover:text-blue-700 ml-4 relative">
+                    <div className ="absolute z-50 bg-white right-5 t-3 w-full  max-w-sm md:max-w-md lg:max-w-lg hidden hover:block h-30">
+                            HEllo
+                    </div>
                     <LuShoppingCart />
                 </button>
             </div>
