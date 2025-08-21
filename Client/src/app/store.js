@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import {productsSlice} from "../components/features/products/productSlice.js";
 import {signInSlice} from "../components/features/model/signInSlice.js";
 import {signUpSlice} from "../components/features/model/signUpSlice.js";
+import {guessNoticeSlice} from "../components/features/model/guessNoticeSlice.js";
 
 
 const store = configureStore({
@@ -9,7 +10,7 @@ const store = configureStore({
         products: productsSlice.reducer,
         signIn: signInSlice.reducer,
         signUp: signUpSlice.reducer,
-
+        guessNotice : guessNoticeSlice.reducer
     },
 });
 

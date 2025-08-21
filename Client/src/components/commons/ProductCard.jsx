@@ -1,6 +1,15 @@
+
+import {useDispatch} from "react-redux";
+import { showGuessNotice} from "../features/model/guessNoticeSlice.js";
+
 const ProductCard = ({ product }) => {
+    const dispatch = useDispatch()
+    const handleCLick = ()  => {
+        dispatch(showGuessNotice())
+    }
     return (
-        <div className="w-full max-w-[189px] h-[290px] bg-white rounded-md shadow-md border border-transparent hover:scale-101 hover:border-blue-400 hover:shadow-xl transition-shadow p-4 flex flex-col justify-between">
+        <div className="w-full max-w-[189px] h-[290px] bg-white rounded-md shadow-md border border-transparent hover:scale-101 hover:border-blue-400 hover:shadow-xl transition-shadow p-4 flex flex-col justify-between "
+             onClick ={handleCLick}>
             <div>
                 <img
                     src={product.img}
@@ -19,6 +28,7 @@ const ProductCard = ({ product }) => {
                     <span className="text-xs text-gray-500 ml-1">({product.rating})</span>
                 </div>
             </div>
+
         </div>
     );
 };

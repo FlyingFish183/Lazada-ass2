@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import {useEffect, useState} from "react";
 import { useSelector, useDispatch } from "react-redux";
 import ProductCard from "./ProductCard.jsx";
 import { selectProductsStatus} from "../features/products/productSlice.js";

@@ -41,7 +41,7 @@ const TopNav = () => {
                                 alt="notification"
                                 className="h-[100px] object-contain mb-2"
                             />
-                            <p className="text-center text-gray-500">Login to view notifications</p>
+                            <p className="text-center text-gray-500">Login to view notifications </p>
                             <div className="flex flex-row gap-2 w-full">
                                 <button onClick={() => dispatch(showSignUp())} className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors">
                                     Sign up
