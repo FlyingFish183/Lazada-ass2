@@ -22,7 +22,6 @@ const router = createBrowserRouter([
         children: [
             { path: "/customer" , element: <SearchPage />}
         ]
-
     },
     {
         path: "/seller",

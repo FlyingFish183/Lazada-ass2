@@ -6,7 +6,6 @@ import {useDispatch, useSelector} from "react-redux";
 import {useState} from "react";
 
 const GuessLog =() => {
-    const dispatch = useDispatch()
     const signInShow = useSelector((state) => state.signIn.isShow);
     const signUpShow = useSelector((state) => state.signUp.isShow);
 

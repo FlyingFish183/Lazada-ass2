@@ -86,8 +86,10 @@ const TopNav = () => {
     ${isOpen ? "max-h-96 p-4 opacity-100" : "max-h-0 p-0 opacity-0"}
   `}
             >
-                <a href="#" className="hover:text-yellow-400 text-base sm:text-lg">Seller Center</a>
-                <a href="#" className="hover:text-yellow-400 text-base sm:text-lg">Start Selling</a>
+
+                <Link className="hover:text-yellow-400 text-base sm:text-lg" to="/seller/log">Seller Center</Link>
+
+                <Link className="hover:text-yellow-400 text-base sm:text-lg" to="/shipper/log">Shipping Center</Link>
                 <a href="#" className="hover:text-yellow-400 flex items-center gap-2 text-base sm:text-lg">
                     Follow us on Facebook <FaFacebook />
                 </a>

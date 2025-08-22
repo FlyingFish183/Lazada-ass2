@@ -4,7 +4,8 @@ import { useDispatch } from "react-redux";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { setSearchQuery } from "../features/products/productSlice.js";
-
+import {showSignUp} from "../features/model/signUpSlice.js";
+import {showSignIn} from "../features/model/signInSlice.js";
 const SearchBar = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -24,9 +25,9 @@ const SearchBar = () => {
 
                 {/* Logo */}
                 <img
-                    className="w-28 h-10 object-contain hover:scale-105 transition-transform duration-200"
-                    src="https://play-lh.googleusercontent.com/wHmN9v6UkP8sC7bdnkizj97yVABqmpDFyyuhCp6G8q0LxLtSq5N9u5Nwr_QRaBmIyh8"
-                    alt="Lazada Logo"
+                    className="w-34 h-16 object-contain hover:scale-105 transition-transform duration-200"
+                    src ="https://qtac-3ok3ye.s3.ap-southeast-2.amazonaws.com/wp-content/uploads/2024/11/26094411/RMITLogo.png"
+                    alt="Logo"
                     onClick = {() => {navigate("/") }}
                 />
 
@@ -45,16 +46,30 @@ const SearchBar = () => {
                         className="absolute right-[1px] top-1/2 transform -translate-y-1/2 bg-blue-900 px-3 py-[12px] flex items-center justify-center rounded-r-sm hover:bg-blue-700"
                     >
                         <FaSearch className="text-white" />
+
                     </button>
                 </div>
 
                 {/* Cart Icon */}
-                <button className="text-white text-2xl hover:text-blue-700 ml-4 relative">
-                    <div className ="absolute z-50 bg-white right-5 t-3 w-full  max-w-sm md:max-w-md lg:max-w-lg hidden hover:block h-30">
-                            HEllo
-                    </div>
+                <button className="text-white text-2xl hover:text-blue-700 ml-4 relative group inline-block">
+
                     <LuShoppingCart />
+                    <div
+                        className="absolute right-5 w-64 h-[220px] p-4 bg-white text-gray-700 text-sm rounded-md
+                             shadow-lg opacity-0 translate-y-4 scale-95 transform transition-all duration-300 ease-out
+                              group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 z-50 flex flex-col
+                              justify-center items-center pointer-events-none"
+                    >
+                        <img
+                            src="https://cdn-icons-png.freepik.com/512/7835/7835563.png"
+                            alt="notification"
+                            className="h-[100px] object-contain mb-2"
+                        />
+                        <p className="text-center text-gray-500"> No products yet </p>
+
+                    </div>
                 </button>
+
             </div>
         </div>
     );
