@@ -6,7 +6,9 @@ import GuessLayout from "../components/layouts/GuessLayout.jsx";
 import SellerLayout from "../components/layouts/SellerLayout.jsx";
 import SellerLog from "../components/commons/seller/SellerLog.jsx";
 import ShipperLayout from "../components/layouts/ShipperLayout.jsx";
+import ProfileLayout from "../components/layouts/ProfileLayout.jsx";
 import ShipperLogPage from "../pages/ShipperLogPage.jsx";
+import UserProfilePage from "../pages/UserProfilePage.jsx";
 
 const router = createBrowserRouter([
     {
@@ -35,6 +37,13 @@ const router = createBrowserRouter([
         element: <ShipperLayout />,
         children : [
             { path: "/shipper/log", element: <ShipperLogPage /> },
+        ]
+    },
+    {
+        path: "/profile",
+        element: <ProfileLayout />,
+        children : [
+            { path: "/profile", element: <UserProfilePage /> },
         ]
     },
 ])
