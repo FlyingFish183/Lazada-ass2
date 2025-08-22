@@ -5,37 +5,51 @@ import SearchPage from "../pages/SearchPage.jsx";
 import GuessLayout from "../components/layouts/GuessLayout.jsx";
 import SellerLayout from "../components/layouts/SellerLayout.jsx";
 import SellerLog from "../components/commons/seller/SellerLog.jsx";
-import ShipperLayout from "../components/layouts/ShipperLayout.jsx";
+import ShipperLogLayout from "../components/layouts/ShipperLogLayout.jsx";
 import ShipperLogPage from "../pages/ShipperLogPage.jsx";
+import ShipperMainLayout from "../components/layouts/ShipperMainLayout.jsx";
+import ShipperMain from "../pages/ShipperMain.jsx";
+import OrderDetailPage from "../pages/OrderDetailPage.jsx";
 
 const router = createBrowserRouter([
-    {
-        path: "/",
-        element: <GuessLayout />,
-        children : [
-            { path: "/", element: <LandingPage /> },
-        ]
-    },
-    {
-        path : "/customer",
-        element: <GuessLayout/>,
-        children: [
-            { path: "/customer" , element: <SearchPage />}
-        ]
-    },
-    {
-        path: "/seller",
-        element: <SellerLayout />,
-        children : [
-            { path: "/seller/log", element: <SellerLog /> },
-        ]
-    },
-    {
-        path: "/shipper",
-        element: <ShipperLayout />,
-        children : [
-            { path: "/shipper/log", element: <ShipperLogPage /> },
-        ]
-    },
-])
-export default router
+  {
+    path: "/",
+    element: <GuessLayout />,
+    children : [
+      { path: "/", element: <LandingPage /> },
+    ]
+  },
+  {
+    path : "/customer",
+    element: <GuessLayout/>,
+    children: [
+      { path: "", element: <SearchPage /> }   // relative path thay vì "/customer"
+    ]
+  },
+  {
+    path: "/seller",
+    element: <SellerLayout />,
+    children : [
+      { path: "log", element: <SellerLog /> },   // relative path thay vì "/seller/log"
+    ]
+  },
+
+  {
+    path: "/shipper/log",
+    element: <ShipperLogLayout />,
+    children: [
+      { path: "", element: <ShipperLogPage /> }  // /shipper/log
+    ]
+  },
+
+  {
+    path: "/shipper",
+    element: <ShipperMainLayout />,
+    children: [
+      { path: "main", element: <ShipperMain /> },  // /shipper/main
+    { path: "order/:id", element: <OrderDetailPage /> },
+    ]
+  },
+]);
+
+export default router;
