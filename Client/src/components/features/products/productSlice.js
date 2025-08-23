@@ -78,3 +78,4 @@ export const {
 export const selectAllProducts = (state) => state.products.products;
 export const selectFilters = (state) => state.products.filters;
 export const selectProductsStatus = (state) => state.products.status;
+export const selectProductById = (state, productId) => state.products.products.find(product => product.id === productId);

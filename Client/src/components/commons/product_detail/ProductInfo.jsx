@@ -1,0 +1,129 @@
+import React, { useState } from 'react';
+import {useDispatch} from "react-redux";
+import {showGuessNotice} from "../../features/model/guessNoticeSlice.js";
+
+const ProductInfo = ({ product }) => {
+    const [quantityNumber, setQuantityNumber] = useState(0);
+    const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || '');
+    const dispatch = useDispatch()
+    const handleDecrement = () => {
+        if (quantityNumber > 0) {
+            setQuantityNumber(quantityNumber - 1);
+        }
+    };
+    const handleGuessClick = () => {
+        dispatch(showGuessNotice())
+    }
+    const handleColorSelect = (color) => {
+        setSelectedColor(color);
+    };
+
+    const handleIncrement = () => {
+        setQuantityNumber(quantityNumber + 1);
+    };
+
+    return (
+        <div className="w-full bg-white mb-2 rounded-sm shadow-sm border border-gray-100">
+            <div className="flex flex-col md:flex-row gap-4 p-4">
+                {/* Left: Product Images */}
+                <div className="flex flex-col gap-2 w-full md:w-1/3">
+                    <img
+                        src={product.img}
+                        alt="Main Product Image"
+                        className="w-full h-auto rounded-lg shadow-md object-cover"
+                    />
+                    <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                        <img
+                            src={product.img}
+                            alt="Thumbnail 1"
+                            className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
+                        />
+                        <img
+                            src={product.img}
+                            alt="Thumbnail 2"
+                            className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
+                        />
+                        <img
+                            src={product.img}
+                            alt="Thumbnail 3"
+                            className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
+                        />
+                        <img
+                            src={product.img}
+                            alt="Thumbnail 4"
+                            className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
+                        />
+                    </div>
+                </div>
+
+                {/* Right: Product Details */}
+                <div className="flex flex-col justify-between w-full md:w-2/3 p-3  rounded-lg shadow-inner">
+                    <div className="space-y-4">
+                        <h3 className="text-lg md:text-xl font-bold text-gray-900 tracking-wide">
+                            Product title: <span className="font-normal">{product?.name || 'Wireless Charger'}</span>
+                        </h3>
+                        <p className="text-sm md:text-base text-gray-700 font-medium">
+                            Rating: <span className="font-normal">{product.rating || '4.2'} <span className="text-yellow-500">★</span></span>
+                        </p>
+                        <p className="text-lg md:text-xl font-semibold text-red-600 transition-colors duration-200 hover:text-red-700">
+                            {`${product.price || '27.99'} $`}
+                        </p>
+                        <p className="text-sm md:text-base text-gray-700">
+                            Shipping: <span className="font-normal">{product.shipping || 'Free'} <span className="text-green-600 font-semibold">✓</span></span>
+                        </p>
+                        <p className="text-sm md:text-base text-gray-700">
+                            Color:
+                            <span className="ml-2 flex gap-2">
+                                {product.colors?.map((color, index) => (
+                                    <span
+                                        key={index}
+                                        onClick={() => handleColorSelect(color)}
+                                        className={`w-6 h-6 rounded-full cursor-pointer border-2 ${
+                                            selectedColor === color
+                                                ? 'border-green-600'
+                                                : 'border-gray-300'
+                                        }`}
+                                        style={{ backgroundColor: color }}
+                                        title={`Select ${color}`}
+                                    ></span>
+                                )) || 'N/A'}
+                            </span>
+                        </p>
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm md:text-base text-gray-700">Quantity:</span>
+                            <button
+                                onClick={handleDecrement}
+                                className="w-8 h-8 border border-gray-200 text-gray-800 font-semibold hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 transition-colors"
+                                disabled={quantityNumber === 0}
+                            >
+                                -
+                            </button>
+                            <span className="text-lg font-medium w-8 h-8 flex items-center justify-center border border-gray-200 bg-gray-50">
+                                {quantityNumber}
+                            </span>
+                            <button
+                                onClick={handleIncrement}
+                                className="w-8 h-8 border border-gray-200 text-gray-800 font-semibold hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 transition-colors"
+                            >
+                                +
+                            </button>
+                        </div>
+                        <p className="text-sm md:text-base text-gray-700">
+                            {`${product.quantity || '40'} in stock`}
+                        </p>
+                    </div>
+                    <div className="flex gap-3 mt-4" onClick = {handleGuessClick}>
+                        <button className="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors duration-200 text-sm font-medium shadow-sm">
+                            Add to Cart
+                        </button>
+                        <button  onClick = {handleGuessClick} className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors duration-200 text-sm font-medium shadow-sm">
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default ProductInfo;

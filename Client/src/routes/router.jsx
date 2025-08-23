@@ -7,6 +7,8 @@ import SellerLayout from "../components/layouts/SellerLayout.jsx";
 import SellerLog from "../components/commons/seller/SellerLog.jsx";
 import ShipperLayout from "../components/layouts/ShipperLayout.jsx";
 import ShipperLogPage from "../pages/ShipperLogPage.jsx";
+import ProductDetailPage from "../pages/ProductDetailPage.jsx";
+
 
 const router = createBrowserRouter([
     {
@@ -20,8 +22,10 @@ const router = createBrowserRouter([
         path : "/customer",
         element: <GuessLayout/>,
         children: [
-            { path: "/customer" , element: <SearchPage />}
+            { path: "/customer" , element: <SearchPage />},
+            { path: "/customer/productdetail" , element: <ProductDetailPage /> }
         ]
+
     },
     {
         path: "/seller",
