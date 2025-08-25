@@ -10,6 +10,8 @@ import ShipperLogPage from "../pages/ShipperLogPage.jsx";
 import ShipperMainLayout from "../components/layouts/ShipperMainLayout.jsx";
 import ShipperMain from "../pages/ShipperMain.jsx";
 import OrderDetailPage from "../pages/OrderDetailPage.jsx";
+import ShipperHistoryPage from "../pages/ShipperHistoryPage.jsx";
+
 
 const router = createBrowserRouter([
   {
@@ -48,8 +50,11 @@ const router = createBrowserRouter([
     children: [
       { path: "main", element: <ShipperMain /> },  // /shipper/main
     { path: "order/:id", element: <OrderDetailPage /> },
+    { path: "history", element: <ShipperHistoryPage /> },
     ]
   },
+
+
 ]);
 
 export default router;
