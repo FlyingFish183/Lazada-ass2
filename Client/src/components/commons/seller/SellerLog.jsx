@@ -1,6 +1,6 @@
 
-import SignInContent from "../SignInContent.jsx";
-import SignUpContent from "../SignUpContent.jsx";
+import SignInContent from "../SignInForm.jsx";
+import SignUpContent from "../SignUpForm.jsx";
 import {useState} from "react";
 
 const SellerLog = () => {
@@ -28,7 +28,11 @@ const SellerLog = () => {
 
             {/* Right content (toggle between SignIn and SignUp) */}
             <div className="bg-white p-8 lg:p-12 rounded-xl shadow-lg w-full max-w-md">
-                {isSignUp ? <SignUpContent /> : <SignInContent />}
+                {isSignUp ? (
+                    <SignUpContent defaultRole="seller" hideRoleSelect={true} />
+                ) : (
+                    <SignInContent />
+                )}
 
                 <div className="mt-4 text-center">
                     {isSignUp ? (

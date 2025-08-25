@@ -1,26 +1,49 @@
 import React, { useState } from 'react';
-import {useDispatch} from "react-redux";
-import {showGuessNotice} from "../../features/model/guessNoticeSlice.js";
+import { useDispatch, useSelector } from "react-redux";
+import { showGuessNotice } from "../../features/model/guessNoticeSlice.js";
+import {addProductToCart} from "../../features/customer/customerSlice.js";
+// import { addToCart } from "../../features/cart/cartSlice.js"; // <-- example if you have cart slice
 
 const ProductInfo = ({ product }) => {
     const [quantityNumber, setQuantityNumber] = useState(0);
     const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || '');
-    const dispatch = useDispatch()
+
+    const dispatch = useDispatch();
+    const { role, token } = useSelector((state) => state.auth);
+
     const handleDecrement = () => {
         if (quantityNumber > 0) {
             setQuantityNumber(quantityNumber - 1);
         }
     };
-    const handleGuessClick = () => {
-        dispatch(showGuessNotice())
-    }
-    const handleColorSelect = (color) => {
-        setSelectedColor(color);
-    };
 
     const handleIncrement = () => {
         setQuantityNumber(quantityNumber + 1);
     };
+
+    const handleActionClick = (actionType) => {
+        if (!token || !role) {
+            dispatch(showGuessNotice());
+            return;
+        }
+
+        if (role === "customer") {
+            const item = {
+                productId: product.id,
+                quantity: quantityNumber || 1,
+                color: selectedColor || null,
+            };
+
+            if (actionType === "cart") {
+                dispatch(addProductToCart(item)); // now matches slice
+            } else if (actionType === "buy") {
+                console.log("Proceed to buy:", item);
+            }
+        } else {
+            dispatch(showGuessNotice());
+        }
+    };
+
 
     return (
         <div className="w-full bg-white mb-2 rounded-sm shadow-sm border border-gray-100">
@@ -33,26 +56,14 @@ const ProductInfo = ({ product }) => {
                         className="w-full h-auto rounded-lg shadow-md object-cover"
                     />
                     <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-                        <img
-                            src={product.img}
-                            alt="Thumbnail 1"
-                            className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
-                        />
-                        <img
-                            src={product.img}
-                            alt="Thumbnail 2"
-                            className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
-                        />
-                        <img
-                            src={product.img}
-                            alt="Thumbnail 3"
-                            className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
-                        />
-                        <img
-                            src={product.img}
-                            alt="Thumbnail 4"
-                            className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
-                        />
+                        {[...Array(4)].map((_, i) => (
+                            <img
+                                key={i}
+                                src={product.img}
+                                alt={`Thumbnail ${i + 1}`}
+                                className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
+                            />
+                        ))}
                     </div>
                 </div>
 
@@ -77,7 +88,7 @@ const ProductInfo = ({ product }) => {
                                 {product.colors?.map((color, index) => (
                                     <span
                                         key={index}
-                                        onClick={() => handleColorSelect(color)}
+                                        onClick={() => setSelectedColor(color)}
                                         className={`w-6 h-6 rounded-full cursor-pointer border-2 ${
                                             selectedColor === color
                                                 ? 'border-green-600'
@@ -112,11 +123,17 @@ const ProductInfo = ({ product }) => {
                             {`${product.quantity || '40'} in stock`}
                         </p>
                     </div>
-                    <div className="flex gap-3 mt-4" onClick = {handleGuessClick}>
-                        <button className="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors duration-200 text-sm font-medium shadow-sm">
+                    <div className="flex gap-3 mt-4">
+                        <button
+                            onClick={() => handleActionClick("cart")}
+                            className="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors duration-200 text-sm font-medium shadow-sm"
+                        >
                             Add to Cart
                         </button>
-                        <button  onClick = {handleGuessClick} className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors duration-200 text-sm font-medium shadow-sm">
+                        <button
+                            onClick={() => handleActionClick("buy")}
+                            className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors duration-200 text-sm font-medium shadow-sm"
+                        >
                             Buy Now
                         </button>
                     </div>

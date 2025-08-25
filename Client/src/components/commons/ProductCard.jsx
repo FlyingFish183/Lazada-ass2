@@ -1,14 +1,9 @@
-import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { showGuessNotice } from "../features/model/guessNoticeSlice.js";
 
 const ProductCard = ({ product }) => {
     const navigate = useNavigate();
 
     const handleClick = () => {
-        // Example: if you want to show a notice before navigating
-        // dispatch(showGuessNotice());
-
         // Navigate with query params (productId & shopId)
         navigate(`/customer/productdetail?productId=${product.id}&shopId=${product.shopId}`);
     };
