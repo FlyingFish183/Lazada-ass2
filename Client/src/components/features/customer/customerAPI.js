@@ -1,10 +1,11 @@
-// customerAPI.js
+// shipperAPI.js
 
 // Dummy data
 const dummyCustomer = {
     username: "slice",
     password: "123", // only for dummy
-    img: "https://via.placeholder.com/150",
+    img: "https://qtac-3ok3ye.s3.ap-southeast-2.amazonaws.com/wp-content/uploads/2024/11/26094411/RMITLogo.png",
+    phone: "01234567898",
     address: "123 Main Street, HCMC",
     shoppingCart: [
         { id: 1, name: "Laptop", price: 999.99, quantity: 1 },
@@ -42,4 +43,13 @@ export const updateShoppingCartAPI = async (token, newCart) => {
     // In a real backend, you would update data. Here we just replace dummy cart
     dummyCustomer.shoppingCart = newCart;
     return simulateNetworkDelay(dummyCustomer.shoppingCart);
+};
+
+export const updateCustomerInfoAPI = async (token, updatedInfo) => {
+    console.log("Updating customer info for token:", token, updatedInfo);
+    // In a real backend, you would update customer data
+    // Here we update the dummy data (excluding sensitive fields like password change)
+    const { password, ...safeUpdates } = updatedInfo;
+    Object.assign(dummyCustomer, safeUpdates);
+    return simulateNetworkDelay(dummyCustomer);
 };

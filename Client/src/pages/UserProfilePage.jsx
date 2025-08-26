@@ -8,19 +8,15 @@
 import CustomerProfile from "../components/commons/profile/CustomerProfile";
 import VendorProfile from "../components/commons/profile/VendorProfile";
 import ShipperProfile from "../components/commons/profile/ShipperProfile";
+import {useSelector} from "react-redux";
 
 const UserProfilePage = () => {
-    // TODO: Replace this with actual logged-in user data from backend
-    // const user = useContext(UserContext) or fetch from API
-    const user = {
-        role: "customer", // change to "vendor" or "shipper" to test
-    };
-
+    const {role} = useSelector((state) => state.auth)
     return (
         <>
-            {user.role === "customer" && <CustomerProfile />}
-            {user.role === "vendor" && <VendorProfile />}
-            {user.role === "shipper" && <ShipperProfile />}
+            {role === "customer" && <CustomerProfile />}
+            {role === "vendor" && <VendorProfile />}
+            {role === "shipper" && <ShipperProfile />}
         </>
     );
 };

@@ -1,4 +1,4 @@
-// dummyData.js
+// Shop Statistics Data (for backend/public view)
 export const shopStatistics = [
     {
         id: 1,
@@ -38,7 +38,69 @@ export const shopStatistics = [
     },
 ];
 
-// Simulate API call: fetch shop by ID
+// Seller Information Data (for seller dashboard/profile)
+export const sellersInfo = [
+    {
+        id: 1,
+        username: "dummyshop_owner",
+        password: "seller123", // only for dummy
+        img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150",
+        address: "123 Business District, Ho Chi Minh City, Vietnam",
+        phone: "+84-901-234-567",
+        businessName: "DUMMY MALL SHOP",
+        listingProducts: [
+            { id: 101, name: "Gaming Laptop", price: 1299.99, stock: 15, category: "Electronics" },
+            { id: 102, name: "Wireless Mouse", price: 29.99, stock: 50, category: "Accessories" },
+            { id: 103, name: "Mechanical Keyboard", price: 89.99, stock: 25, category: "Accessories" },
+        ],
+        totalSales: 15420.50,
+        joinedDate: "2018-03-15",
+        isVerified: true,
+    },
+    {
+        id: 2,
+        username: "fashion_store_admin",
+        password: "fashion456", // only for dummy
+        img: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150",
+        address: "456 Fashion Street, District 1, Ho Chi Minh City, Vietnam",
+        phone: "+84-902-345-678",
+        businessName: "FASHION STORE",
+        listingProducts: [
+            { id: 201, name: "Summer Dress", price: 45.99, stock: 30, category: "Women's Clothing" },
+            { id: 202, name: "Denim Jacket", price: 79.99, stock: 20, category: "Outerwear" },
+            { id: 203, name: "Sneakers", price: 120.00, stock: 40, category: "Footwear" },
+            { id: 204, name: "Handbag", price: 65.50, stock: 15, category: "Accessories" },
+        ],
+        totalSales: 8930.25,
+        joinedDate: "2021-07-22",
+        isVerified: true,
+    },
+    {
+        id: 3,
+        username: "electrohub_seller",
+        password: "electro789", // only for dummy
+        img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150",
+        address: "789 Tech Plaza, District 7, Ho Chi Minh City, Vietnam",
+        phone: "+84-903-456-789",
+        businessName: "ELECTRO HUB",
+        listingProducts: [
+            { id: 301, name: "Smartphone", price: 699.99, stock: 25, category: "Mobile Phones" },
+            { id: 302, name: "Tablet", price: 399.99, stock: 18, category: "Tablets" },
+            { id: 303, name: "Bluetooth Headphones", price: 149.99, stock: 35, category: "Audio" },
+            { id: 304, name: "Smart Watch", price: 249.99, stock: 22, category: "Wearables" },
+            { id: 305, name: "Power Bank", price: 39.99, stock: 60, category: "Accessories" },
+        ],
+        totalSales: 23750.80,
+        joinedDate: "2020-01-10",
+        isVerified: true,
+    },
+];
+
+// Helper to simulate network delay
+const simulateNetworkDelay = (data, delay = 500) =>
+    new Promise((resolve) => setTimeout(() => resolve(data), delay));
+
+// Existing API: Simulate API call to fetch shop statistics by ID (for public view)
 export function fetchShopStatisticById(shopId) {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
@@ -51,3 +113,43 @@ export function fetchShopStatisticById(shopId) {
         }, 1000); // simulate 1s network delay
     });
 }
+
+// New API: Fetch seller information by token (for seller dashboard)
+export const fetchSellerInfoAPI = async (token) => {
+    console.log("Fetching seller info for token:", token);
+    // Simulate token validation and return seller info
+    // In real implementation, you'd decode the token to get seller ID
+    const sellerId = 1; // Simulated from token
+    const seller = sellersInfo.find(s => s.id === sellerId);
+    if (!seller) {
+        throw new Error("Seller not found");
+    }
+    return simulateNetworkDelay(seller);
+};
+
+// New API: Fetch seller's listing products
+export const fetchSellerProductsAPI = async (token) => {
+    console.log("Fetching seller products for token:", token);
+    const sellerId = 1; // Simulated from token
+    const seller = sellersInfo.find(s => s.id === sellerId);
+    if (!seller) {
+        throw new Error("Seller not found");
+    }
+    return simulateNetworkDelay(seller.listingProducts);
+};
+
+// New API: Update seller information
+export const updateSellerInfoAPI = async (token, updatedInfo) => {
+    console.log("Updating seller info for token:", token, updatedInfo);
+    const sellerId = 1; // Simulated from token
+    const sellerIndex = sellersInfo.findIndex(s => s.id === sellerId);
+    if (sellerIndex === -1) {
+        throw new Error("Seller not found");
+    }
+    
+    // Update seller info (excluding sensitive fields)
+    const { password, ...safeUpdates } = updatedInfo;
+    sellersInfo[sellerIndex] = { ...sellersInfo[sellerIndex], ...safeUpdates };
+    
+    return simulateNetworkDelay(sellersInfo[sellerIndex]);
+};

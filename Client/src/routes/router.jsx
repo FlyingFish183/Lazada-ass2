@@ -61,7 +61,7 @@ const router = createBrowserRouter([
                 path: "profile",
                 element: (
                     <ProtectedRoute allowedRole="customer">
-                        <ProfilePage />
+                        <UserProfilePage />
                     </ProtectedRoute>
                 ),
             },

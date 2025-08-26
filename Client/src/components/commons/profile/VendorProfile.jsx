@@ -5,22 +5,81 @@
 // # Author: Jayden Bolth
 // # ID: s4104354
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "../../features/auth/authSlice.js";
+import { clearSeller } from "../../features/shop/shopInforSlice.js";
+import { updateSellerInfo } from "../../features/shop/shopThunk.js";
+import { resetAll } from "../../../app/store.js";
 
 const VendorProfile = () => {
-    const [profileImage, setProfileImage] = useState(null);
-    const [username] = useState("vendor123"); // Placeholder
-    const [businessName] = useState("SuperShop"); // Placeholder
-    const [businessAddress] = useState("456 Market Street"); // Placeholder
+    const dispatch = useDispatch();
+    const { username, img, address, phone, password, businessName, sellerStatus } = useSelector((state) => state.shop);
+    
+    // Local state for editing
+    const [isEditing, setIsEditing] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [formData, setFormData] = useState({
+        img: img || "",
+        address: address || "",
+        phone: phone || "",
+        businessName: businessName || ""
+    });
+
+    // Update form data when Redux state changes
+    useEffect(() => {
+        setFormData({
+            img: img || "",
+            address: address || "",
+            phone: phone || "",
+            businessName: businessName || ""
+        });
+    }, [img, address, phone, businessName]);
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    const handleSave = () => {
+        dispatch(updateSellerInfo({
+            token: "dummy-token", // In real app, get from auth state
+            updatedInfo: formData
+        }));
+        setIsEditing(false);
+    };
+
+    const handleCancel = () => {
+        setFormData({
+            img: img || "",
+            address: address || "",
+            phone: phone || "",
+            businessName: businessName || ""
+        });
+        setIsEditing(false);
+    };
 
     const handleImageChange = (e) => {
-        setProfileImage(URL.createObjectURL(e.target.files[0]));
-        // TODO: Upload image to backend
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                setFormData(prev => ({
+                    ...prev,
+                    img: e.target.result
+                }));
+            };
+            reader.readAsDataURL(file);
+        }
     };
 
     const handleLogout = () => {
-        // TODO: Call logout route
-        console.log("Logging out...");
+        dispatch(logout());
+        dispatch(clearSeller());
+        dispatch(resetAll());
     };
 
     return (
@@ -34,23 +93,27 @@ const VendorProfile = () => {
                 {/* Profile Image */}
                 <div className="flex flex-col items-center mb-4">
                     <img
-                        src={profileImage || "profile.jpg"}
+                        src={formData.img || img || "profile.jpg"}
                         alt="Profile"
                         className="w-24 h-24 rounded-full mb-3 object-cover"
                     />
-                    <label
-                        htmlFor="file-upload"
-                        className="px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition-all duration-200"
-                    >
-                        Upload Image
-                    </label>
-                    <input
-                        id="file-upload"
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageChange}
-                        className="hidden"
-                    />
+                    {isEditing && (
+                        <>
+                            <label
+                                htmlFor="file-upload"
+                                className="px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition-all duration-200"
+                            >
+                                Upload Image
+                            </label>
+                            <input
+                                id="file-upload"
+                                type="file"
+                                accept="image/*"
+                                onChange={handleImageChange}
+                                className="hidden"
+                            />
+                        </>
+                    )}
                 </div>
 
                 {/* Username */}
@@ -60,10 +123,32 @@ const VendorProfile = () => {
                     </label>
                     <input
                         type="text"
-                        value={username}
+                        value={username || ""}
                         disabled
                         className="w-full border border-gray-300 rounded-md p-2 text-gray-600 bg-gray-50 cursor-not-allowed"
                     />
+                </div>
+
+                {/* Password */}
+                <div className="mb-3">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Password
+                    </label>
+                    <div className="relative">
+                        <input
+                            type={showPassword ? "text" : "password"}
+                            value={showPassword ? (password || "") : "••••••••"}
+                            disabled
+                            className="w-full border border-gray-300 rounded-md p-2 text-gray-600 bg-gray-50 cursor-not-allowed pr-10"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                        >
+                            {showPassword ? "👁️" : "👁️‍🗨️"}
+                        </button>
+                    </div>
                 </div>
 
                 {/* Business Name */}
@@ -73,9 +158,34 @@ const VendorProfile = () => {
                     </label>
                     <input
                         type="text"
-                        value={businessName}
-                        disabled
-                        className="w-full border border-gray-300 rounded-md p-2 text-gray-600 bg-gray-50 cursor-not-allowed"
+                        name="businessName"
+                        value={isEditing ? formData.businessName : (businessName || "")}
+                        onChange={handleInputChange}
+                        disabled={!isEditing}
+                        className={`w-full border border-gray-300 rounded-md p-2 ${
+                            isEditing 
+                                ? "text-gray-900 bg-white" 
+                                : "text-gray-600 bg-gray-50 cursor-not-allowed"
+                        }`}
+                    />
+                </div>
+
+                {/* Phone */}
+                <div className="mb-3">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Phone
+                    </label>
+                    <input
+                        type="text"
+                        name="phone"
+                        value={isEditing ? formData.phone : (phone || "")}
+                        onChange={handleInputChange}
+                        disabled={!isEditing}
+                        className={`w-full border border-gray-300 rounded-md p-2 ${
+                            isEditing 
+                                ? "text-gray-900 bg-white" 
+                                : "text-gray-600 bg-gray-50 cursor-not-allowed"
+                        }`}
                     />
                 </div>
 
@@ -86,20 +196,52 @@ const VendorProfile = () => {
                     </label>
                     <input
                         type="text"
-                        value={businessAddress}
-                        disabled
-                        className="w-full border border-gray-300 rounded-md p-2 text-gray-600 bg-gray-50 cursor-not-allowed"
+                        name="address"
+                        value={isEditing ? formData.address : (address || "")}
+                        onChange={handleInputChange}
+                        disabled={!isEditing}
+                        className={`w-full border border-gray-300 rounded-md p-2 ${
+                            isEditing 
+                                ? "text-gray-900 bg-white" 
+                                : "text-gray-600 bg-gray-50 cursor-not-allowed"
+                        }`}
                     />
                 </div>
 
-                {/* Buttons */}
+                {/* Action Buttons */}
                 <div className="flex justify-center gap-3">
-                    <button
-                        onClick={handleLogout}
-                        className="px-6 py-2 text-gray-700 font-semibold rounded-md shadow-sm border border-transparent hover:scale-102 hover:bg-gray-200 hover:shadow-md transition-all duration-200"
-                    >
-                        Logout
-                    </button>
+                    {!isEditing ? (
+                        <>
+                            <button
+                                onClick={() => setIsEditing(true)}
+                                className="px-6 py-2 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 transition-all duration-200"
+                            >
+                                Edit Profile
+                            </button>
+                            <button
+                                onClick={handleLogout}
+                                className="px-6 py-2 text-gray-700 font-semibold rounded-md shadow-sm border border-transparent hover:scale-102 hover:bg-gray-200 hover:shadow-md transition-all duration-200"
+                            >
+                                Logout
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button
+                                onClick={handleSave}
+                                disabled={sellerStatus === "loading"}
+                                className="px-6 py-2 bg-green-600 text-white font-semibold rounded-md hover:bg-green-700 disabled:opacity-50 transition-all duration-200"
+                            >
+                                {sellerStatus === "loading" ? "Saving..." : "Save"}
+                            </button>
+                            <button
+                                onClick={handleCancel}
+                                className="px-6 py-2 bg-gray-600 text-white font-semibold rounded-md hover:bg-gray-700 transition-all duration-200"
+                            >
+                                Cancel
+                            </button>
+                        </>
+                    )}
                 </div>
             </div>
         </div>

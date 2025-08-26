@@ -1,11 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchCustomerInfo } from "./customerThunk";
+import { fetchCustomerInfo, updateCustomerInfo } from "./customerThunk";
 
 const initialState = {
     username: null,
     password: null,   // only for dummy, usually don’t store this
     img: null,
     address: null,
+    phone: null,
     // Cart stores productId, quantity, and optional selected attributes (e.g., color)
     shoppingCart: [],
     shoppingHistory: [],
@@ -64,6 +65,7 @@ export const customerSlice = createSlice({
                 state.username = action.payload.username;
                 state.password = action.payload.password;
                 state.img = action.payload.img;
+                state.phone = action.payload.phone;
                 state.address = action.payload.address;
                 // Ensure only productId, quantity, and color are stored
                 state.shoppingCart = action.payload.shoppingCart.map(p => ({
@@ -74,6 +76,27 @@ export const customerSlice = createSlice({
                 state.shoppingHistory = action.payload.shoppingHistory;
             })
             .addCase(fetchCustomerInfo.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
+            })
+            .addCase(updateCustomerInfo.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(updateCustomerInfo.fulfilled, (state, action) => {
+                state.status = "succeeded";
+                state.username = action.payload.username;
+                state.password = action.payload.password;
+                state.img = action.payload.img;
+                state.phone = action.payload.phone;
+                state.address = action.payload.address;
+                state.shoppingCart = action.payload.shoppingCart.map(p => ({
+                    productId: p.id,
+                    quantity: p.quantity || 1,
+                    color: p.color ?? null
+                }));
+                state.shoppingHistory = action.payload.shoppingHistory;
+            })
+            .addCase(updateCustomerInfo.rejected, (state, action) => {
                 state.status = "failed";
                 state.error = action.payload;
             });
