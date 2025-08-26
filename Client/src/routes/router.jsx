@@ -1,60 +1,119 @@
-import {createBrowserRouter} from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "../components/layouts/MainLayout.jsx";
 import LandingPage from "../pages/LandingPage.jsx";
 import SearchPage from "../pages/SearchPage.jsx";
 import GuessLayout from "../components/layouts/GuessLayout.jsx";
 import SellerLayout from "../components/layouts/SellerLayout.jsx";
 import SellerLog from "../components/commons/seller/SellerLog.jsx";
-import ShipperLogLayout from "../components/layouts/ShipperLogLayout.jsx";
-import ShipperLogPage from "../pages/ShipperLogPage.jsx";
-import ShipperMainLayout from "../components/layouts/ShipperMainLayout.jsx";
-import ShipperMain from "../pages/ShipperMain.jsx";
-import OrderDetailPage from "../pages/OrderDetailPage.jsx";
-import ShipperHistoryPage from "../pages/ShipperHistoryPage.jsx";
-import ShipperAccountPage from "../pages/ShipperAccountPage.jsx";
 
+import SellerSignUp from "../components/commons/seller/SellerSignUp.jsx";
+import ShipperLayout from "../components/layouts/ShipperLayout.jsx";
+import ProfileLayout from "../components/layouts/ProfileLayout.jsx";
+import ShipperLogPage from "../pages/ShipperLogPage.jsx";
+import UserProfilePage from "../pages/UserProfilePage.jsx";
+import ShipperSignUp from "../components/commons/shipper/ShipperSignUp.jsx";
+import ProductDetailPage from "../pages/ProductDetailPage.jsx";
+import ProtectedRoute from "./ProtectedRoute.jsx";
+import ShoppingCardPage from "../pages/ShoppingCardPage.jsx";
+import CheckOutPage from "../pages/CheckOutPage.jsx";
+import ProfilePage from "../pages/ProfilePage.jsx";
+import OrderHistoryPage from "../pages/OrderHistoryPage.jsx";
 
 const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <GuessLayout />,
-    children : [
-      { path: "/", element: <LandingPage /> },
-    ]
-  },
-  {
-    path : "/customer",
-    element: <GuessLayout/>,
-    children: [
-      { path: "", element: <SearchPage /> }   // relative path thay vì "/customer"
-    ]
-  },
-  {
-    path: "/seller",
-    element: <SellerLayout />,
-    children : [
-      { path: "log", element: <SellerLog /> },   // relative path thay vì "/seller/log"
-    ]
-  },
-
-  {
-    path: "/shipper/log",
-    element: <ShipperLogLayout />,
-    children: [
-      { path: "", element: <ShipperLogPage /> }  // /shipper/log
-    ]
-  },
-
-  {
-    path: "/shipper",
-    element: <ShipperMainLayout />,
-    children: [
-      { path: "main", element: <ShipperMain /> },  // /shipper/main
-    { path: "order/:id", element: <OrderDetailPage /> },
-    { path: "history", element: <ShipperHistoryPage /> },
-      { path: "account", element: <ShipperAccountPage /> },
-    ]
-  },
+    {
+        path: "/",
+        element: <GuessLayout />,
+        children: [
+            { index: true, element: <LandingPage /> },
+            { path: "search", element: <SearchPage /> }, // ✅ public route for guests
+            { path: "customer/productdetail", element: <ProductDetailPage /> }, // also public
+           
+        ],
+    },
+    {
+        path: "/customer",
+        element: <MainLayout />,
+        children: [
+            {
+                index: true,
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <SearchPage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "productdetail",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <ProductDetailPage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "shoppingcart",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <ShoppingCardPage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "profile",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <UserProfilePage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "history",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <OrderHistoryPage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "checkout",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <CheckOutPage />
+                    </ProtectedRoute>
+                ),
+            },
+        ],
+    },
+    {
+        path: "/seller",
+        element: <SellerLayout />,
+        children: [
+            { path: "log", element: <SellerLog /> },
+            {
+                path: "dashboard",
+                element: (
+                    <ProtectedRoute allowedRole="seller">
+                        <div>Seller Dashboard</div>
+                    </ProtectedRoute>
+                ),
+            },
+        ],
+    },
+    {
+        path: "/shipper",
+        element: <ShipperLayout />,
+        children: [
+            { path: "log", element: <ShipperLogPage /> },
+            {
+                path: "dashboard",
+                element: (
+                    <ProtectedRoute allowedRole="shipper">
+                        <div>Shipper Dashboard</div>
+                    </ProtectedRoute>
+                ),
+            },
+        ],
+    },
 
 
 ]);
