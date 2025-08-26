@@ -5,6 +5,7 @@ import SearchPage from "../pages/SearchPage.jsx";
 import GuessLayout from "../components/layouts/GuessLayout.jsx";
 import SellerLayout from "../components/layouts/SellerLayout.jsx";
 import SellerLog from "../components/commons/seller/SellerLog.jsx";
+
 import SellerSignUp from "../components/commons/seller/SellerSignUp.jsx";
 import ShipperLayout from "../components/layouts/ShipperLayout.jsx";
 import ProfileLayout from "../components/layouts/ProfileLayout.jsx";
@@ -113,6 +114,7 @@ const router = createBrowserRouter([
             },
         ],
     },
+
 
 ]);
 
