@@ -1,6 +1,6 @@
 // SignInForm.jsx (modal style wrapper)
 import { useEffect, useState } from "react";
-import FormContent from "../SignInContent.jsx";
+import FormContent from "../SignInForm.jsx";
 import {useDispatch} from "react-redux";
 import {hideSignIn, showSignIn} from "../../features/model/signInSlice.js";
 import {hideSignUp, showSignUp} from "../../features/model/signUpSlice.js";
