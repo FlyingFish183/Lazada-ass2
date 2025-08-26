@@ -6,6 +6,7 @@ import {guessNoticeSlice} from "../components/features/model/guessNoticeSlice.js
 import {shopSlice} from "../components/features/shop/shopInforSlice";
 import {authSlice} from "../components/features/auth/authSlice.js";
 import {customerSlice} from "../components/features/customer/customerSlice.js";
+import {shipperSlice} from "../components/features/shipper/shipperSlice.js";
 
 
 const appReducer = combineReducers({
@@ -16,6 +17,7 @@ const appReducer = combineReducers({
     shop: shopSlice.reducer,
     auth: authSlice.reducer,
     customer : customerSlice.reducer,
+    shipper: shipperSlice.reducer,
 });
 
 // Global reset action

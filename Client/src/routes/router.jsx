@@ -6,18 +6,20 @@ import GuessLayout from "../components/layouts/GuessLayout.jsx";
 import SellerLayout from "../components/layouts/SellerLayout.jsx";
 import SellerLog from "../components/commons/seller/SellerLog.jsx";
 
-import SellerSignUp from "../components/commons/seller/SellerSignUp.jsx";
-import ShipperLayout from "../components/layouts/ShipperLayout.jsx";
-import ProfileLayout from "../components/layouts/ProfileLayout.jsx";
-import ShipperLogPage from "../pages/ShipperLogPage.jsx";
+import ShipperDashboardLayout from "../components/layouts/ShipperDashboardLayout.jsx";
+
 import UserProfilePage from "../pages/UserProfilePage.jsx";
-import ShipperSignUp from "../components/commons/shipper/ShipperSignUp.jsx";
 import ProductDetailPage from "../pages/ProductDetailPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import ShoppingCardPage from "../pages/ShoppingCardPage.jsx";
 import CheckOutPage from "../pages/CheckOutPage.jsx";
-import ProfilePage from "../pages/ProfilePage.jsx";
 import OrderHistoryPage from "../pages/OrderHistoryPage.jsx";
+import ShipperDashboard from "../components/commons/shipper/ShipperDashboard.jsx";
+import ShipperActiveOrders from "../components/commons/shipper/ShipperActiveOrders.jsx";
+import ShipperOrderHistory from "../components/commons/shipper/ShipperOrderHistory.jsx";
+import ShipperProfile from "../components/commons/profile/ShipperProfile.jsx";
+import ShipperLog from "../components/commons/shipper/ShipperLog.jsx";
+import ShipperLayout from "../components/layouts/ShipperLogLayout.jsx";
 
 const router = createBrowserRouter([
     {
@@ -102,19 +104,49 @@ const router = createBrowserRouter([
     {
         path: "/shipper",
         element: <ShipperLayout />,
+        children : [
+            { path: "log", element: <ShipperLog /> },
+        ]
+    },
+    {
+        path: "/shipper",
+        element: <ShipperDashboardLayout />,
         children: [
-            { path: "log", element: <ShipperLogPage /> },
             {
                 path: "dashboard",
                 element: (
                     <ProtectedRoute allowedRole="shipper">
-                        <div>Shipper Dashboard</div>
+                        <ShipperDashboard />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "active-orders",
+                element: (
+                    <ProtectedRoute allowedRole="shipper">
+                        <ShipperActiveOrders />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "history",
+                element: (
+                    <ProtectedRoute allowedRole="shipper">
+                        <ShipperOrderHistory />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "account",
+                element: (
+                    <ProtectedRoute allowedRole="shipper">
+                        <ShipperProfile />
                     </ProtectedRoute>
                 ),
             },
         ],
     },
-
+   
 
 ]);
 

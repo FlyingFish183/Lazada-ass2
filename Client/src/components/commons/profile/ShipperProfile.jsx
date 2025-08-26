@@ -5,7 +5,7 @@
 // # Author: Jayden Bolth
 // # ID: s4104354
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../features/auth/authSlice.js";
 import { clearShipper } from "../../features/shipper/shipperSlice.js";
@@ -14,25 +14,45 @@ import { resetAll } from "../../../app/store.js";
 
 const ShipperProfile = () => {
     const dispatch = useDispatch();
-    const { username, img, address, phone, password, shippingHub, status } = useSelector((state) => state.shipper);
+    const shipperState = useSelector((state) => state.shipper);
     
-    // Local state for editing
+    // Local state for editing - must be at top level
     const [isEditing, setIsEditing] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [formData, setFormData] = useState({
-        img: img || "",
-        address: address || "",
-        phone: phone || ""
+        img: "",
+        address: "",
+        phone: ""
     });
 
+    // Extract values with defaults to avoid destructuring undefined
+    const username = shipperState?.username || "";
+    const img = shipperState?.img || "";
+    const address = shipperState?.address || "";
+    const phone = shipperState?.phone || "";
+    const password = shipperState?.password || "";
+    const shippingHub = shipperState?.shippingHub || "";
+    const status = shipperState?.status || "idle";
+
     // Update form data when Redux state changes
-    useState(() => {
-        setFormData({
-            img: img || "",
-            address: address || "",
-            phone: phone || ""
-        });
-    }, [img, address, phone]);
+    useEffect(() => {
+        if (shipperState) {
+            setFormData({
+                img: img || "",
+                address: address || "",
+                phone: phone || ""
+            });
+        }
+    }, [img, address, phone, shipperState]);
+
+    // Handle case where shipper state might be undefined
+    if (!shipperState) {
+        return (
+            <div className="flex justify-center items-center h-64">
+                <div className="text-lg text-gray-600">Loading shipper data...</div>
+            </div>
+        );
+    }
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;

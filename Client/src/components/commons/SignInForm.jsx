@@ -30,11 +30,11 @@ const SignInForm = () => {
                 dispatch(hideSignIn())
             } else if (role === "seller") {
                 navigate("/seller");
-            } else if (role === "shiper") {
-                navigate("/shiper");
+            } else if (role === "shipper") {
+                navigate("/shipper/dashboard");
             }
         }
-    }, [status, role, navigate]);
+    }, [status, role, navigate, dispatch]);
 
     return (
         <div className="max-w-sm mx-auto p-6 bg-white rounded-xl shadow-md">
