@@ -5,8 +5,13 @@ import SearchPage from "../pages/SearchPage.jsx";
 import GuessLayout from "../components/layouts/GuessLayout.jsx";
 import SellerLayout from "../components/layouts/SellerLayout.jsx";
 import SellerLog from "../components/commons/seller/SellerLog.jsx";
+import SellerDashboardWithRedux from "../components/commons/seller/vendor/SellerDashboard.jsx";
+import ProductList from "../components/commons/seller/vendor/ProductList.jsx";
+import SellerStatistics from "../components/commons/seller/vendor/SellerStatistics.jsx";
+import ShopProfile from "../components/commons/seller/vendor/ShopProfile.jsx";
 
 import ShipperDashboardLayout from "../components/layouts/ShipperDashboardLayout.jsx";
+import ShipperLogLayout from "../components/layouts/ShipperLogLayout.jsx";
 
 import UserProfilePage from "../pages/UserProfilePage.jsx";
 import ProductDetailPage from "../pages/ProductDetailPage.jsx";
@@ -19,7 +24,6 @@ import ShipperActiveOrders from "../components/commons/shipper/ShipperActiveOrde
 import ShipperOrderHistory from "../components/commons/shipper/ShipperOrderHistory.jsx";
 import ShipperProfile from "../components/commons/profile/ShipperProfile.jsx";
 import ShipperLog from "../components/commons/shipper/ShipperLog.jsx";
-import ShipperLayout from "../components/layouts/ShipperLogLayout.jsx";
 
 const router = createBrowserRouter([
     {
@@ -92,21 +96,51 @@ const router = createBrowserRouter([
         children: [
             { path: "log", element: <SellerLog /> },
             {
-                path: "dashboard",
+                path: "",
                 element: (
                     <ProtectedRoute allowedRole="seller">
-                        <div>Seller Dashboard</div>
+                        <SellerDashboardWithRedux />
                     </ProtectedRoute>
                 ),
+                children: [
+                    {
+                        path: "products",
+                        element: (
+                            <ProtectedRoute allowedRole="seller">
+                                <ProductList />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "profile",
+                        element: (
+                            <ProtectedRoute allowedRole="seller">
+                                <ShopProfile />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "statistics",
+                        element: (
+                            <ProtectedRoute allowedRole="seller">
+                                <SellerStatistics />
+                            </ProtectedRoute>
+                        ),
+                    },
+                ],
             },
         ],
     },
     {
         path: "/shipper",
-        element: <ShipperLayout />,
+        element: <ShipperLogLayout />,
         children : [
-            { path: "log", element: <ShipperLog /> },
+            {
+                path :"log",
+                element : <ShipperLog />
+            }
         ]
+           
     },
     {
         path: "/shipper",

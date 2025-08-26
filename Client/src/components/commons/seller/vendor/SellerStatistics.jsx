@@ -1,6 +1,27 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { FaChartLine, FaDollarSign, FaBox, FaStar, FaEye, FaShoppingCart, FaPlus } from 'react-icons/fa';
+import { fetchSellerInfo, fetchSellerProducts } from '../../../features/shop/shopThunk.js';
+import { selectSellerInfo, selectSellerProducts, selectSellerStatus } from '../../../features/shop/shopInforSlice.js';
 
-const VendorStatistics = ({ products, shopData }) => {
+const SellerStatistics = ({ products: propProducts, shopData: propShopData }) => {
+    const dispatch = useDispatch();
+    const reduxSellerInfo = useSelector(selectSellerInfo);
+    const reduxProducts = useSelector(selectSellerProducts);
+    const status = useSelector(selectSellerStatus);
+    
+    // Use Redux data if available, otherwise fall back to props
+    const products = reduxProducts.length > 0 ? reduxProducts : (propProducts || []);
+    const shopData = reduxSellerInfo.businessName ? reduxSellerInfo : (propShopData || {});
+
+    useEffect(() => {
+        // Only fetch data if we don't have it and we're not already loading
+        if ((!propProducts || !propShopData) && status !== 'loading' && reduxProducts.length === 0 && !reduxSellerInfo.businessName) {
+            const token = localStorage.getItem('sellerToken') || 'dummy-token';
+            dispatch(fetchSellerInfo(token));
+            dispatch(fetchSellerProducts(token));
+        }
+    }, [dispatch, propProducts, propShopData, status, reduxProducts.length, reduxSellerInfo.businessName]);
     // Calculate statistics from products data
     const totalProducts = products.length;
     const activeProducts = products.filter(p => p.status === 'active').length;
@@ -35,9 +56,27 @@ const VendorStatistics = ({ products, shopData }) => {
         { month: 'Jun', sales: 250, revenue: 5000 }
     ];
 
+    if (status === 'loading' && products.length === 0) {
+        return (
+            <div className="flex justify-center items-center h-64">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-800">Statistics & Analytics</h2>
+            <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold text-gray-800">Statistics & Analytics</h2>
+                {shopData.businessName && (
+                    <div className="text-right">
+                        <h3 className="text-lg font-semibold text-gray-700">{shopData.businessName}</h3>
+                        <p className="text-sm text-gray-500">
+                            {shopData.isVerified ? '✓ Verified Seller' : 'Pending Verification'}
+                        </p>
+                    </div>
+                )}
+            </div>
 
             {/* Key Metrics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -116,7 +155,7 @@ const VendorStatistics = ({ products, shopData }) => {
                 <div className="bg-white rounded-lg shadow-md p-6">
                     <h3 className="text-lg font-semibold text-gray-800 mb-4">Monthly Sales Trend</h3>
                     <div className="space-y-3">
-                        {monthlySales.map((month, index) => (
+                        {monthlySales.map((month) => (
                             <div key={month.month} className="flex items-center justify-between">
                                 <span className="text-sm text-gray-600 w-12">{month.month}</span>
                                 <div className="flex-1 mx-4">
@@ -293,4 +332,4 @@ const VendorStatistics = ({ products, shopData }) => {
     );
 };
 
-export default VendorStatistics;
+export default SellerStatistics;

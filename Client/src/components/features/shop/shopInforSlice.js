@@ -1,5 +1,5 @@
 import { getShopStatistic, fetchSellerInfo, fetchSellerProducts, updateSellerInfo } from "./shopThunk.js";
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, createSelector } from "@reduxjs/toolkit";
 
 const initialState = {
     // Shop statistics (public view)
@@ -116,15 +116,31 @@ export default shopSlice.reducer;
 // Selectors
 export const selectShopInfo = (state) => state.shop.shop;
 export const selectShopStatus = (state) => state.shop.shopStatus;
-export const selectSellerInfo = (state) => ({
-    username: state.shop.username,
-    img: state.shop.img,
-    address: state.shop.address,
-    phone: state.shop.phone,
-    businessName: state.shop.businessName,
-    totalSales: state.shop.totalSales,
-    joinedDate: state.shop.joinedDate,
-    isVerified: state.shop.isVerified,
-});
+
+// Base selectors
+const selectUsername = (state) => state.shop.username;
+const selectImg = (state) => state.shop.img;
+const selectAddress = (state) => state.shop.address;
+const selectPhone = (state) => state.shop.phone;
+const selectBusinessName = (state) => state.shop.businessName;
+const selectTotalSales = (state) => state.shop.totalSales;
+const selectJoinedDate = (state) => state.shop.joinedDate;
+const selectIsVerified = (state) => state.shop.isVerified;
+
+// Memoized selector to prevent unnecessary re-renders
+export const selectSellerInfo = createSelector(
+    [selectUsername, selectImg, selectAddress, selectPhone, selectBusinessName, selectTotalSales, selectJoinedDate, selectIsVerified],
+    (username, img, address, phone, businessName, totalSales, joinedDate, isVerified) => ({
+        username,
+        img,
+        address,
+        phone,
+        businessName,
+        totalSales,
+        joinedDate,
+        isVerified,
+    })
+);
+
 export const selectSellerProducts = (state) => state.shop.listingProducts;
 export const selectSellerStatus = (state) => state.shop.sellerStatus;

@@ -1,8 +1,26 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { FaEdit, FaTrash, FaEye, FaEyeSlash } from 'react-icons/fa';
 import EditProductForm from './EditProductForm';
+import { updateProductInListing, removeProductFromListing } from '../../../features/shop/shopInforSlice.js';
+import { fetchSellerProducts } from '../../../features/shop/shopThunk.js';
+import { selectSellerProducts, selectSellerStatus } from '../../../features/shop/shopInforSlice.js';
 
-const ProductList = ({ products, onRemove, onModify }) => {
+const ProductList = ({ products: propProducts, onRemove, onModify }) => {
+    const dispatch = useDispatch();
+    const reduxProducts = useSelector(selectSellerProducts);
+    const status = useSelector(selectSellerStatus);
+    
+    // Use Redux products if available, otherwise fall back to props
+    const products = reduxProducts.length > 0 ? reduxProducts : (propProducts || []);
+
+    useEffect(() => {
+        // Fetch products from Redux store if not using props
+        if (!propProducts || propProducts.length === 0) {
+            const token = localStorage.getItem('sellerToken') || 'dummy-token';
+            dispatch(fetchSellerProducts(token));
+        }
+    }, [dispatch, propProducts]);
     const [editingProduct, setEditingProduct] = useState(null);
     const [showEditForm, setShowEditForm] = useState(false);
 
@@ -12,21 +30,53 @@ const ProductList = ({ products, onRemove, onModify }) => {
     };
 
     const handleSaveEdit = (updatedProduct) => {
-        onModify(editingProduct.id, updatedProduct);
+        if (onModify) {
+            // Use prop function if available (existing pattern)
+            onModify(editingProduct.id, updatedProduct);
+        } else {
+            // Use Redux action
+            dispatch(updateProductInListing({
+                productId: editingProduct.id,
+                updatedProduct
+            }));
+        }
         setShowEditForm(false);
         setEditingProduct(null);
     };
 
     const handleRemove = (productId) => {
         if (window.confirm('Are you sure you want to remove this product?')) {
-            onRemove(productId);
+            if (onRemove) {
+                // Use prop function if available (existing pattern)
+                onRemove(productId);
+            } else {
+                // Use Redux action
+                dispatch(removeProductFromListing({ productId }));
+            }
         }
     };
 
     const toggleStatus = (productId, currentStatus) => {
         const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
-        onModify(productId, { status: newStatus });
+        if (onModify) {
+            // Use prop function if available (existing pattern)
+            onModify(productId, { status: newStatus });
+        } else {
+            // Use Redux action
+            dispatch(updateProductInListing({
+                productId,
+                updatedProduct: { status: newStatus }
+            }));
+        }
     };
+
+    if (status === 'loading') {
+        return (
+            <div className="flex justify-center items-center h-64">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
+            </div>
+        );
+    }
 
     if (products.length === 0) {
         return (

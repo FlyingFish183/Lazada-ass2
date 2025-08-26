@@ -29,7 +29,7 @@ const SignInForm = () => {
                 dispatch(fetchCustomerInfo())
                 dispatch(hideSignIn())
             } else if (role === "seller") {
-                navigate("/seller");
+                navigate("/seller/products");
             } else if (role === "shipper") {
                 navigate("/shipper/dashboard");
             }
