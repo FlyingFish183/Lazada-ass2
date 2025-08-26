@@ -1,0 +1,187 @@
+import { createBrowserRouter } from "react-router-dom";
+import MainLayout from "../components/layouts/MainLayout.jsx";
+import LandingPage from "../pages/LandingPage.jsx";
+import SearchPage from "../pages/SearchPage.jsx";
+import GuessLayout from "../components/layouts/GuessLayout.jsx";
+import SellerLayout from "../components/layouts/SellerLayout.jsx";
+import SellerLog from "../components/commons/seller/SellerLog.jsx";
+import SellerDashboardWithRedux from "../components/commons/seller/vendor/SellerDashboard.jsx";
+import ProductList from "../components/commons/seller/vendor/ProductList.jsx";
+import SellerStatistics from "../components/commons/seller/vendor/SellerStatistics.jsx";
+import ShopProfile from "../components/commons/seller/vendor/ShopProfile.jsx";
+
+import ShipperDashboardLayout from "../components/layouts/ShipperDashboardLayout.jsx";
+import ShipperLogLayout from "../components/layouts/ShipperLogLayout.jsx";
+
+import UserProfilePage from "../pages/UserProfilePage.jsx";
+import ProductDetailPage from "../pages/ProductDetailPage.jsx";
+import ProtectedRoute from "./ProtectedRoute.jsx";
+import ShoppingCardPage from "../pages/ShoppingCardPage.jsx";
+import CheckOutPage from "../pages/CheckOutPage.jsx";
+import OrderHistoryPage from "../pages/OrderHistoryPage.jsx";
+import ShipperDashboard from "../components/commons/shipper/ShipperDashboard.jsx";
+import ShipperActiveOrders from "../components/commons/shipper/ShipperActiveOrders.jsx";
+import ShipperOrderHistory from "../components/commons/shipper/ShipperOrderHistory.jsx";
+import ShipperProfile from "../components/commons/profile/ShipperProfile.jsx";
+import ShipperLog from "../components/commons/shipper/ShipperLog.jsx";
+
+const router = createBrowserRouter([
+    {
+        path: "/",
+        element: <GuessLayout />,
+        children: [
+            { index: true, element: <LandingPage /> },
+            { path: "search", element: <SearchPage /> }, // ✅ public route for guests
+            { path: "customer/productdetail", element: <ProductDetailPage /> }, // also public
+           
+        ],
+    },
+    {
+        path: "/customer",
+        element: <MainLayout />,
+        children: [
+            {
+                index: true,
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <SearchPage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "productdetail",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <ProductDetailPage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "shoppingcart",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <ShoppingCardPage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "profile",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <UserProfilePage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "history",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <OrderHistoryPage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "checkout",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <CheckOutPage />
+                    </ProtectedRoute>
+                ),
+            },
+        ],
+    },
+    {
+        path: "/seller",
+        element: <SellerLayout />,
+        children: [
+            { path: "log", element: <SellerLog /> },
+            {
+                path: "",
+                element: (
+                    <ProtectedRoute allowedRole="seller">
+                        <SellerDashboardWithRedux />
+                    </ProtectedRoute>
+                ),
+                children: [
+                    {
+                        path: "products",
+                        element: (
+                            <ProtectedRoute allowedRole="seller">
+                                <ProductList />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "profile",
+                        element: (
+                            <ProtectedRoute allowedRole="seller">
+                                <ShopProfile />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "statistics",
+                        element: (
+                            <ProtectedRoute allowedRole="seller">
+                                <SellerStatistics />
+                            </ProtectedRoute>
+                        ),
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        path: "/shipper",
+        element: <ShipperLogLayout />,
+        children : [
+            {
+                path :"log",
+                element : <ShipperLog />
+            }
+        ]
+           
+    },
+    {
+        path: "/shipper",
+        element: <ShipperDashboardLayout />,
+        children: [
+            {
+                path: "dashboard",
+                element: (
+                    <ProtectedRoute allowedRole="shipper">
+                        <ShipperDashboard />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "active-orders",
+                element: (
+                    <ProtectedRoute allowedRole="shipper">
+                        <ShipperActiveOrders />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "history",
+                element: (
+                    <ProtectedRoute allowedRole="shipper">
+                        <ShipperOrderHistory />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "account",
+                element: (
+                    <ProtectedRoute allowedRole="shipper">
+                        <ShipperProfile />
+                    </ProtectedRoute>
+                ),
+            },
+        ],
+    },
+   
+
+]);
+
+export default router;
