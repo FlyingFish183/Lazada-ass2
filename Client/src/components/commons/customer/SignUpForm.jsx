@@ -1,6 +1,6 @@
 // SignUpForm.jsx
 import { useEffect, useState } from "react";
-import SignUpContent from "../SignUpContent.jsx";
+import SignUpContent from "../SignUpForm.jsx";
 import {useDispatch} from "react-redux";
 import {hideSignUp} from "../../features/model/signUpSlice.js";
 import {showSignIn} from "../../features/model/signInSlice.js";
@@ -31,7 +31,7 @@ const SignUpForm = () => {
                 >
                     ✕
                 </button>
-                <SignUpContent />
+                <SignUpContent defaultRole="customer" hideRoleSelect={true} />
                 <p className="mt-4 text-sm text-gray-600 text-center">
                     Already have an account?{" "}
                     <button

@@ -1,13 +1,36 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FaBars, FaFacebook, FaInstagram, FaTimes } from "react-icons/fa";
-import { useDispatch } from 'react-redux';
-import { showSignIn } from '../features/model/signInSlice';
-import { showSignUp } from '../features/model/signUpSlice';
-import {Link} from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { showSignIn } from "../features/model/signInSlice";
+import { showSignUp } from "../features/model/signUpSlice";
+import { Link } from "react-router-dom";
+import { clearCustomer } from "../features/customer/customerSlice.js";
+import { logout } from "../features/auth/authSlice.js";
+import { resetAll } from "../../app/store";
 
 const TopNav = () => {
     const [isOpen, setIsOpen] = useState(false);
     const dispatch = useDispatch();
+    const [showUserMenu, setShowUserMenu] = useState(false);
+    const hideTimerRef = useRef(null);
+
+    const openMenu = () => {
+        if (hideTimerRef.current) {
+            clearTimeout(hideTimerRef.current);
+            hideTimerRef.current = null;
+        }
+        setShowUserMenu(true);
+    };
+
+    const scheduleCloseMenu = () => {
+        if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+        hideTimerRef.current = setTimeout(() => {
+            setShowUserMenu(false);
+            hideTimerRef.current = null;
+        }, 100); // 1s grace period after mouse leaves
+    };
+    const { user, role } = useSelector((state) => state.auth); // ✅ get user + role
+    const { username } = useSelector((state) => state.customer); // ✅ get user + role
 
     return (
         <nav className="bg-[#000a4A] text-gray-300 relative">
@@ -45,24 +68,90 @@ const TopNav = () => {
                                 alt="notification"
                                 className="h-[100px] object-contain mb-2"
                             />
-                            <p className="text-center text-gray-500">Login to view notifications </p>
-                            <div className="flex flex-row gap-2 w-full">
-                                <button onClick={() => dispatch(showSignUp())} className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors">
-                                    Sign up
-                                </button>
-                                <button onClick={() => dispatch(showSignIn())} className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors">
-                                    Log in
-                                </button>
-                            </div>
+                            <p className="text-center text-gray-500">
+                                {user && role === "customer"
+                                    ? "No new notifications"
+                                    : "Login to view notifications"}
+                            </p>
+                            {!user && (
+                                <div className="flex flex-row gap-2 w-full">
+                                    <button
+                                        onClick={() => dispatch(showSignUp())}
+                                        className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors"
+                                    >
+                                        Sign up
+                                    </button>
+                                    <button
+                                        onClick={() => dispatch(showSignIn())}
+                                        className="bg-orange-300 hover:bg-orange-500 text-white py-2 px-4 rounded flex-1 transition-colors"
+                                    >
+                                        Log in
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     </a>
                     <a href="#" className="hover:text-white">Help</a>
-                    <a href="#" onClick={() => dispatch(showSignUp())} className="hover:text-white cursor-pointer">
-                        Sign Up
-                    </a>
-                    <a href="#" onClick={() => dispatch(showSignIn())} className="hover:text-white cursor-pointer">
-                        Login
-                    </a>
+
+                    {/* ✅ Show username if logged in, otherwise show auth buttons */}
+                    {user && role === "customer" ? (
+                        <div
+                            className="relative"
+                            onMouseEnter={openMenu}
+                            onMouseLeave={scheduleCloseMenu}
+                        >
+                            <span className="text-yellow-300 font-semibold cursor-pointer">{username}</span>
+                            {showUserMenu && (
+                                <div
+                                    className="absolute right-0 mt-2 w-56 bg-white text-gray-700 rounded-md shadow-lg z-50"
+                                    onMouseEnter={openMenu}
+                                    onMouseLeave={scheduleCloseMenu}
+                                >
+                                    <Link
+                                        to="/customer/profile"
+                                        className="block px-4 py-2 text-sm hover:bg-gray-100"
+                                    >
+                                        View My Profile
+                                    </Link>
+                                    <Link
+                                        to="/customer/shoppingcart"
+                                        className="block px-4 py-2 text-sm hover:bg-gray-100"
+                                    >
+                                        View My Cart
+                                    </Link>
+                                    <Link
+                                        to="/customer/history"
+                                        className="block px-4 py-2 text-sm hover:bg-gray-100"
+                                    >
+                                        View History Order
+                                    </Link>
+                                    <button
+                                        onClick={() => { dispatch(logout()); dispatch(clearCustomer()); dispatch(resetAll()); }}
+                                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                                    >
+                                        Log out
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <>
+                            <a
+                                href="#"
+                                onClick={() => dispatch(showSignUp())}
+                                className="hover:text-white cursor-pointer"
+                            >
+                                Sign Up
+                            </a>
+                            <a
+                                href="#"
+                                onClick={() => dispatch(showSignIn())}
+                                className="hover:text-white cursor-pointer"
+                            >
+                                Login
+                            </a>
+                        </>
+                    )}
                 </div>
 
                 {/* Mobile Hamburger */}
@@ -80,15 +169,13 @@ const TopNav = () => {
             {/* Mobile menu overlay */}
             <div
                 className={`
-    lg:hidden absolute top-10 left-0 w-full 
-    bg-[#1a1c1f]/80 text-gray-200 flex flex-col z-50
-    transition-all duration-500 ease-in-out 
-    ${isOpen ? "max-h-96 p-4 opacity-100" : "max-h-0 p-0 opacity-0"}
-  `}
+                    lg:hidden absolute top-10 left-0 w-full 
+                    bg-[#1a1c1f]/80 text-gray-200 flex flex-col z-50
+                    transition-all duration-500 ease-in-out 
+                    ${isOpen ? "max-h-96 p-4 opacity-100" : "max-h-0 p-0 opacity-0"}
+                `}
             >
-
                 <Link className="hover:text-yellow-400 text-base sm:text-lg" to="/seller/log">Seller Center</Link>
-
                 <Link className="hover:text-yellow-400 text-base sm:text-lg" to="/shipper/log">Shipping Center</Link>
                 <a href="#" className="hover:text-yellow-400 flex items-center gap-2 text-base sm:text-lg">
                     Follow us on Facebook <FaFacebook />
@@ -98,14 +185,32 @@ const TopNav = () => {
                 </a>
                 <a href="#" className="hover:text-yellow-400 text-base sm:text-lg">Notifications</a>
                 <a href="#" className="hover:text-yellow-400 text-base sm:text-lg">Help</a>
-                <a onClick={() => dispatch(showSignUp())} className="hover:text-yellow-400 text-base sm:text-lg cursor-pointer">
-                    Sign Up
-                </a>
-                <a onClick={() => dispatch(showSignIn())} className="hover:text-yellow-400 text-base sm:text-lg cursor-pointer">
-                    Login
-                </a>
-            </div>
 
+                {/* ✅ Mobile: show username if logged in */}
+                {user && role === "customer" ? (
+                    <div className="flex flex-col gap-2">
+                        <Link className="hover:text-yellow-400 text-base sm:text-lg" to="/customer/profile">View My Profile</Link>
+                        <Link className="hover:text-yellow-400 text-base sm:text-lg" to="/customer/shoppingcart">View My Cart</Link>
+                        <Link className="hover:text-yellow-400 text-base sm:text-lg" to="/customer/history">View History Order</Link>
+                        <button onClick={() => { dispatch(logout()); dispatch(clearCustomer()); dispatch(resetAll()); }} className="text-left hover:text-yellow-400 text-base sm:text-lg text-red-300">Log out</button>
+                    </div>
+                ) : (
+                    <>
+                        <a
+                            onClick={() => dispatch(showSignUp())}
+                            className="hover:text-yellow-400 text-base sm:text-lg cursor-pointer"
+                        >
+                            Sign Up
+                        </a>
+                        <a
+                            onClick={() => dispatch(showSignIn())}
+                            className="hover:text-yellow-400 text-base sm:text-lg cursor-pointer"
+                        >
+                            Login
+                        </a>
+                    </>
+                )}
+            </div>
         </nav>
     );
 };
