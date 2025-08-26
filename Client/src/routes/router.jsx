@@ -7,7 +7,9 @@ import SellerLayout from "../components/layouts/SellerLayout.jsx";
 import SellerLog from "../components/commons/seller/SellerLog.jsx";
 import SellerSignUp from "../components/commons/seller/SellerSignUp.jsx";
 import ShipperLayout from "../components/layouts/ShipperLayout.jsx";
+import ProfileLayout from "../components/layouts/ProfileLayout.jsx";
 import ShipperLogPage from "../pages/ShipperLogPage.jsx";
+import UserProfilePage from "../pages/UserProfilePage.jsx";
 import ShipperSignUp from "../components/commons/shipper/ShipperSignUp.jsx";
 import ProductDetailPage from "../pages/ProductDetailPage.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
@@ -111,6 +113,7 @@ const router = createBrowserRouter([
             },
         ],
     },
+
 ]);
 
 export default router;
