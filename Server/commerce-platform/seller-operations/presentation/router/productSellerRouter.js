@@ -1,0 +1,40 @@
+// seller-operations/presentation/router/productSellerRouter.js
+import express from 'express';
+import ProductSellerController from '../controller/productSellerController.js';
+import { addProductValidation, updateProductValidation } from '../middleware/productValidationMiddleware.js';
+import { validationResult } from 'express-validator';
+// Reuse identity-access auth for JWT + role
+import { AuthMiddleware, requireSeller } from '../../../identity-access/presentation/middleware/authMiddleware.js';
+
+const router = express.Router();
+
+const validate = (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ success: false, error: errors.array() });
+  }
+  next();
+};
+
+// POST /seller/products
+router.post(
+  '/products',
+  AuthMiddleware.authenticate,
+  requireSeller,
+  addProductValidation,
+  validate,
+  ProductSellerController.addProduct
+);
+
+// PUT /seller/products/:id
+router.put(
+  '/products/:id',
+  AuthMiddleware.authenticate,
+  requireSeller,
+  updateProductValidation,
+  validate,
+  ProductSellerController.updateProduct
+);
+
+export default router;
+

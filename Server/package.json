@@ -1,14 +1,17 @@
 {
-  "name": "server",
+  "name": "ecommerce-backend",
   "version": "1.0.0",
-  "main": "index.js",
+  "description": "E-commerce backend with DDD architecture",
+  "type": "module",
+  "main": "commerce-platform/server.js",
   "scripts": {
+    "start": "node commerce-platform/server.js",
+    "dev": "nodemon commerce-platform/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "amqplib": "^0.10.9",
     "bcrypt": "^6.0.0",

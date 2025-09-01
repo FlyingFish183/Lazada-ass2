@@ -1,0 +1,15 @@
+// seller-operations/domain/repositories/InterfaceProductRepository.js
+
+export default class InterfaceProductRepository {
+  async create(productData) {
+    throw new Error('Not implemented');
+  }
+
+  async updateByIdAndSeller(id, sellerId, updateData) {
+    throw new Error('Not implemented');
+  }
+
+  async findByIdAndSeller(id, sellerId) {
+    throw new Error('Not implemented');
+  }
+}
