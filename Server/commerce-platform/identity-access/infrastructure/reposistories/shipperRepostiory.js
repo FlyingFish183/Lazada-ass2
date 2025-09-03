@@ -1,5 +1,5 @@
 import {UserRepositoryInterface} from "../../domain/repositories/userRepostioryInterFace.js";
-import {createUserByRole} from "../../domain/entities/User.js";
+import {createUserByRole} from "../../domain/entities/userFactory.js";
 import ShipperModel from "../models/shipperSchema.js";
 
 export class ShipperRepository extends UserRepositoryInterface {
@@ -29,6 +29,11 @@ export class ShipperRepository extends UserRepositoryInterface {
 
     async findByUsername(username) {
         const shipperDoc = await ShipperModel.findOne({ username });
+        return shipperDoc ? this._toDomainEntity(shipperDoc) : null;
+    }
+
+    async findByEmail(email) {
+        const shipperDoc = await ShipperModel.findOne({ email });
         return shipperDoc ? this._toDomainEntity(shipperDoc) : null;
     }
 

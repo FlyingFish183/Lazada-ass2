@@ -4,6 +4,16 @@ import ProductSellerService from '../../application/productSellerService.js';
 const service = new ProductSellerService();
 
 const ProductSellerController = {
+  async listProducts(req, res, next) {
+    try {
+      const sellerId = req.user?.userId;
+      const products = await service.listProducts(sellerId);
+      return res.status(200).json({ success: true, products });
+    } catch (err) {
+      return next(err);
+    }
+  },
+
   async addProduct(req, res, next) {
     try {
       const sellerId = req.user?.userId;

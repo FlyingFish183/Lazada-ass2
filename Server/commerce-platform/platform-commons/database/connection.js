@@ -1,7 +1,30 @@
+/* eslint-env node */
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 
 dotenv.config({ debug: true });
+
+async function runMigrationsOnce() {
+    try {
+        const col = mongoose.connection.db.collection('products');
+        const indexes = await col.indexes();
+        const legacy = indexes.find(i => i.name === 'productID_1');
+        if (legacy) {
+            console.warn('⚙️ Dropping legacy index products.productID_1 to align with current schema...');
+            try {
+                await col.dropIndex('productID_1');
+                console.log('✅ Dropped legacy index products.productID_1');
+            } catch (e) {
+                // If concurrent or already dropped
+                if (e?.codeName !== 'IndexNotFound') {
+                    console.warn('⚠️ Could not drop legacy index productID_1:', e.message || e);
+                }
+            }
+        }
+    } catch (e) {
+        console.warn('⚠️ Migration step skipped or failed:', e.message || e);
+    }
+}
 
 class DatabaseConnection {
     constructor() {
@@ -24,6 +47,9 @@ class DatabaseConnection {
             mongoose.set('debug', true); // Enable Mongoose debug logging
             this.connection = await mongoose.connect(process.env.MONGODB_URI, options);
             console.log('✅ MongoDB connected successfully');
+
+            // One-time lightweight migration to fix legacy indexes
+            await runMigrationsOnce();
 
             mongoose.connection.on('error', (err) => {
                 console.error('❌ MongoDB connection error:', err);

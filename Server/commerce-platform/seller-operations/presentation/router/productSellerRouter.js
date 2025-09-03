@@ -16,6 +16,14 @@ const validate = (req, res, next) => {
   next();
 };
 
+// GET /seller/products
+router.get(
+  '/products',
+  AuthMiddleware.authenticate,
+  requireSeller,
+  ProductSellerController.listProducts
+);
+
 // POST /seller/products
 router.post(
   '/products',

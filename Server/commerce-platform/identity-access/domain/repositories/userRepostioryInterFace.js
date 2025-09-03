@@ -1,9 +1,13 @@
+/* eslint-disable no-unused-vars */
 // domain/repositories/userRepositoryInterface.js
 export class UserRepositoryInterface {
     async findById(_id) {
         throw new Error('Method must be implemented');
     }
     async findByUsername(_username) {
+        throw new Error('Method must be implemented');
+    }
+    async findByEmail(_email) {
         throw new Error('Method must be implemented');
     }
     async create(_userData) {

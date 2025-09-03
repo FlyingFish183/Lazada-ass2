@@ -7,7 +7,10 @@ import { dbConnection } from './platform-commons/database/connection.js';
 import authRouter from './identity-access/presentation/router/authRouter.js';
 import profileRouter from './identity-access/presentation/router/profileRouter.js';
 import productSellerRouter from './seller-operations/presentation/router/productSellerRouter.js';
-
+import catalogRouter from './catalog/presentation/router/catalogRouter.js';
+import cartRouter from './customer-experience/presentation/router/cartRouter.js';
+import orderRouter from './ordering/presentation/router/orderRouter.js';
+import orderRouter from './customer-experience/presentation/router/orderRouter.js';
 dotenv.config();
 
 const app = express();
@@ -36,8 +39,12 @@ app.get('/health', (req, res) => {
 app.use('/auth', authRouter);
 app.use('/updateprofile', profileRouter);
 app.use('/seller', productSellerRouter);
+app.use('/catalog', catalogRouter);
+app.use('/customer/cart', cartRouter);
+app.use('/customer/orders', orderRouter);
+app.use('/orders', orderRouter);
 
-// 404 handler
+// remove the duplicate mount with console.log
 app.use((req, res) => {
     res.status(404).json({
         success: false,

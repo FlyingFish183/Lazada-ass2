@@ -1,5 +1,5 @@
 import {UserRepositoryInterface} from "../../domain/repositories/userRepostioryInterFace.js";
-import {createUserByRole} from "../../domain/entities/User.js";
+import {createUserByRole} from "../../domain/entities/userFactory.js";
 import SellerModel from "../models/sellerSchema.js";
 
 
@@ -32,6 +32,10 @@ export class SellerRepository extends UserRepositoryInterface {
     }
     async findByUsername(username) {
         const sellerDoc = await SellerModel.findOne({ username });
+        return sellerDoc ? this._toDomainEntity(sellerDoc) : null;
+    }
+    async findByEmail(email) {
+        const sellerDoc = await SellerModel.findOne({ email });
         return sellerDoc ? this._toDomainEntity(sellerDoc) : null;
     }
     async create(sellerData) {

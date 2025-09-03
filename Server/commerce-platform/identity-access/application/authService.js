@@ -1,11 +1,14 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import process from 'process';
-import Customer from '../infrastructure/models/customerSchema.js';
-import Seller from '../infrastructure/models/sellerSchema.js';
-import Shipper from '../infrastructure/models/shipperSchema.js';
+import { CustomerRepository } from '../infrastructure/reposistories/customerReposistory.js';
+import { SellerRepository } from '../infrastructure/reposistories/sellerReposistory.js';
+import { ShipperRepository } from '../infrastructure/reposistories/shipperRepostiory.js';
 
 export class AuthService {
+    static customerRepo = new CustomerRepository();
+    static sellerRepo = new SellerRepository();
+    static shipperRepo = new ShipperRepository();
     // Registration methods for each role
     static async registerCustomer(userData) {
         const { username, email, password, fullname, dateOfBirth, image, address, phone } = userData;
@@ -16,8 +19,8 @@ export class AuthService {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
         
-        // Create customer
-        const customer = new Customer({
+        // Create customer via repository
+        const savedCustomer = await this.customerRepo.create({
             username,
             email,
             password: hashedPassword,
@@ -25,10 +28,9 @@ export class AuthService {
             dateOfBirth,
             image,
             address,
-            phone
+            phone,
+            role: 'customer',
         });
-        
-        const savedCustomer = await customer.save();
         const token = this._generateToken(savedCustomer);
         
         return {
@@ -49,8 +51,8 @@ export class AuthService {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
         
-        // Create seller
-        const seller = new Seller({
+        // Create seller via repository
+        const savedSeller = await this.sellerRepo.create({
             username,
             email,
             password: hashedPassword,
@@ -59,12 +61,11 @@ export class AuthService {
             image,
             address,
             phone,
+            role: 'seller',
             // Schema requires these fields
             bussinessName,
-            businessDescription
+            businessDescription,
         });
-        
-        const savedSeller = await seller.save();
         const token = this._generateToken(savedSeller);
         
         return {
@@ -82,8 +83,8 @@ export class AuthService {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
         
-        // Create shipper
-        const shipper = new Shipper({
+        // Create shipper via repository
+        const savedShipper = await this.shipperRepo.create({
             username,
             email,
             password: hashedPassword,
@@ -92,10 +93,9 @@ export class AuthService {
             image,
             address,
             phone,
-            hub
+            hub,
+            role: 'shipper',
         });
-        
-        const savedShipper = await shipper.save();
         const token = this._generateToken(savedShipper);
         
         return {
@@ -106,22 +106,8 @@ export class AuthService {
     
     // Login method
     static async loginUser(loginIdentifier, password) {
-        // Try to find user in all three collections
-        let user = await Customer.findOne({
-            $or: [{ email: loginIdentifier }, { username: loginIdentifier }]
-        });
-        
-        if (!user) {
-            user = await Seller.findOne({
-                $or: [{ email: loginIdentifier }, { username: loginIdentifier }]
-            });
-        }
-        
-        if (!user) {
-            user = await Shipper.findOne({
-                $or: [{ email: loginIdentifier }, { username: loginIdentifier }]
-            });
-        }
+        // Try to find user via repositories for all roles
+        let user = await this._findUserByLoginIdentifier(loginIdentifier);
         
         if (!user) {
             throw new Error('Invalid credentials');
@@ -130,16 +116,8 @@ export class AuthService {
         // Verify password
         const isPasswordValid = await bcrypt.compare(password, user.password);
         if (!isPasswordValid) {
-            // Increment login attempts
-            user.loginAttempts += 1;
-            await user.save();
             throw new Error('Invalid credentials');
         }
-        
-        // Update last login and reset login attempts
-        user.lastLogin = new Date();
-        user.loginAttempts = 0;
-        await user.save();
         
         const token = this._generateToken(user);
         
@@ -151,28 +129,40 @@ export class AuthService {
     
     // Private helper methods
     static async _checkUserExists(username, email) {
-        // Check in all three collections
-        const existingCustomer = await Customer.findOne({
-            $or: [{ email }, { username }]
-        });
-        
-        const existingSeller = await Seller.findOne({
-            $or: [{ email }, { username }]
-        });
-        
-        const existingShipper = await Shipper.findOne({
-            $or: [{ email }, { username }]
-        });
-        
-        if (existingCustomer || existingSeller || existingShipper) {
+        const [cByEmail, cByUser, sByEmail, sByUser, shByEmail, shByUser] = await Promise.all([
+            this.customerRepo.findByEmail(email),
+            this.customerRepo.findByUsername(username),
+            this.sellerRepo.findByEmail(email),
+            this.sellerRepo.findByUsername(username),
+            this.shipperRepo.findByEmail(email),
+            this.shipperRepo.findByUsername(username),
+        ]);
+        if (cByEmail || cByUser || sByEmail || sByUser || shByEmail || shByUser) {
             throw new Error('Email or username already exists');
         }
+    }
+
+    static async _findUserByLoginIdentifier(loginIdentifier) {
+        // Try username first then email for each role
+        const [
+            cByUser, cByEmail,
+            sByUser, sByEmail,
+            shByUser, shByEmail
+        ] = await Promise.all([
+            this.customerRepo.findByUsername(loginIdentifier),
+            this.customerRepo.findByEmail(loginIdentifier),
+            this.sellerRepo.findByUsername(loginIdentifier),
+            this.sellerRepo.findByEmail(loginIdentifier),
+            this.shipperRepo.findByUsername(loginIdentifier),
+            this.shipperRepo.findByEmail(loginIdentifier),
+        ]);
+        return cByUser || cByEmail || sByUser || sByEmail || shByUser || shByEmail || null;
     }
     
     static _generateToken(user) {
         return jwt.sign(
             { 
-                userId: user._id, 
+                userId: user.userID || user._id, 
                 role: user.role,
                 username: user.username 
             },
@@ -182,11 +172,12 @@ export class AuthService {
     }
     
     static _sanitizeUserData(user) {
-        const userObj = user.toObject();
-        delete userObj.password;
-        delete userObj.loginAttempts;
-        delete userObj.lockUntil;
-        return userObj;
+        // Accept both Mongoose docs and domain entities
+        const src = typeof user.toObject === 'function' ? user.toObject() : { ...user };
+        delete src.password;
+        delete src.loginAttempts;
+        delete src.lockUntil;
+        return src;
     }
 }
 

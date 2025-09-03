@@ -1,6 +1,6 @@
 import { UserRepositoryInterface } from '../../domain/repositories/userRepostioryInterFace.js';
 import customerModel from '../models/customerSchema.js';
-import { createUserByRole } from '../../domain/entities/User.js';
+import { createUserByRole } from '../../domain/entities/userFactory.js';
 
 export class CustomerRepository extends UserRepositoryInterface {
     // Convert MongoDB document to domain entity
@@ -29,6 +29,10 @@ export class CustomerRepository extends UserRepositoryInterface {
     }
     async findByUsername(username) {
         const userDoc = await customerModel.findOne({ username });
+        return userDoc ? this._toDomainEntity(userDoc) : null;
+    }
+    async findByEmail(email) {
+        const userDoc = await customerModel.findOne({ email });
         return userDoc ? this._toDomainEntity(userDoc) : null;
     }
     async create(userData) {

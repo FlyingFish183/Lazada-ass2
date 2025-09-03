@@ -24,9 +24,15 @@ export default class ProductRepository extends InterfaceProductRepository {
     return doc ? this._toDomainEntity(doc) : null;
   }
 
+  async findAllBySeller(sellerId) {
+    const docs = await ProductModel.find({ sellerId }).sort({ createdAt: -1 });
+    return docs.map((d) => this._toDomainEntity(d));
+  }
+
   _toDomainEntity(doc) {
     if (!doc) return null;
     const { _id, sellerId, img, name, category, color, size, rating, quantity, status } = doc.toObject();
     return new Product({ id: _id.toString(), sellerId, img, name, category, color, size, rating, quantity, status });
   }
 }
+
