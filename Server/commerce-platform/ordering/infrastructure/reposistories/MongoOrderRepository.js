@@ -1,0 +1,79 @@
+// ordering/infrastructure/repositories/MongoOrderRepository.js
+import OrderRepository from '../../domain/repositories/OrderRepository.js';
+import OrderModel from '../models/orderSchema.js';
+import { Order } from '../../domain/aggregates/Order-aggregate.js';
+import mongoose from 'mongoose';
+
+export default class MongoOrderRepository extends OrderRepository {
+  async save(order) {
+    const orderData = order.toPrimitives();
+    
+    if (order.orderId) {
+      // Update existing order
+      console.log('Updating existing order:', order.orderId);
+      
+      // Convert productId strings to ObjectId for Mongoose in update operation too
+      const itemsWithObjectId = orderData.items.map(item => ({
+        ...item,
+        productId: new mongoose.Types.ObjectId(item.productId)
+      }));
+      
+      const updatedOrder = await OrderModel.findByIdAndUpdate(
+        order.orderId,
+        {
+          customerId: orderData.customerId,
+          items: itemsWithObjectId,
+          address: orderData.address,
+          totalAmount: orderData.totalAmount,
+          deliveryInfo: orderData.deliveryInfo,
+          status: orderData.status.toUpperCase()
+        },
+        { new: true }
+      );
+      return Order.fromPrimitives({ ...updatedOrder.toObject(), orderId: updatedOrder._id });
+    } else {
+      // Create new order - MongoDB will auto-generate _id
+      console.log('Order data being saved:', JSON.stringify(orderData, null, 2));
+      
+      // Convert productId strings to ObjectId for Mongoose
+      const itemsWithObjectId = orderData.items.map(item => ({
+        ...item,
+        productId: new mongoose.Types.ObjectId(item.productId)
+      }));
+      
+      const newOrder = new OrderModel({
+        customerId: orderData.customerId,
+        items: itemsWithObjectId,
+        address: orderData.address,
+        totalAmount: orderData.totalAmount,
+        deliveryInfo: orderData.deliveryInfo,
+        status: orderData.status.toUpperCase()
+      });
+      const savedOrder = await newOrder.save();
+      return Order.fromPrimitives({ ...savedOrder.toObject(), orderId: savedOrder._id });
+    }
+  }
+
+  async findById(orderId) {
+    const order = await OrderModel.findById(orderId);
+    if (!order) return null;
+    return Order.fromPrimitives({ ...order.toObject(), orderId: order._id });
+  }
+
+  async findByCustomerId(customerId) {
+    const orders = await OrderModel.find({ customerId }).sort({ createdAt: -1 });
+    return orders.map(order => 
+      Order.fromPrimitives({ ...order.toObject(), orderId: order._id })
+    );
+  }
+
+  async updateStatus(orderId, status) {
+    const updatedOrder = await OrderModel.findByIdAndUpdate(
+      orderId,
+      { status: status.toUpperCase() },
+      { new: true }
+    );
+    if (!updatedOrder) return null;
+    return Order.fromPrimitives({ ...updatedOrder.toObject(), orderId: updatedOrder._id });
+  }
+}
