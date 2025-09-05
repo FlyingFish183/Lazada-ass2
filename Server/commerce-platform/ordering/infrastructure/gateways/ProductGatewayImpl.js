@@ -1,6 +1,6 @@
 // ordering/infrastructure/gateways/ProductGatewayImpl.js
 import ProductGateway from '../../domain/gateways/ProductGateway.js';
-import ProductModel from '../../../catalog/infrastructure/models/productSchema.js';
+import { ProductModel } from '../../../seller-operations/infrastructure/models/productSchema.js';
 
 export default class ProductGatewayImpl extends ProductGateway {
   async getProductById(productId) {
@@ -11,7 +11,7 @@ export default class ProductGatewayImpl extends ProductGateway {
       id: product._id,
       name: product.name,
       price: product.price,
-      stock: product.stock,
+      stock: product.quantity, 
       description: product.description
     };
   }
@@ -22,14 +22,14 @@ export default class ProductGatewayImpl extends ProductGateway {
       throw new Error('Product not found');
     }
 
-    const newStock = product.stock + quantityChange;
+    const newStock = product.quantity + quantityChange; 
     if (newStock < 0) {
       throw new Error('Insufficient stock');
     }
 
     await ProductModel.findByIdAndUpdate(
       productId,
-      { stock: newStock },
+      { quantity: newStock }, 
       { new: true }
     );
   }

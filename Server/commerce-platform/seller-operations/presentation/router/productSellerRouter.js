@@ -18,7 +18,7 @@ const validate = (req, res, next) => {
 
 // GET /seller/products
 router.get(
-  '/products',
+  '/listproducts',
   AuthMiddleware.authenticate,
   requireSeller,
   ProductSellerController.listProducts
@@ -26,7 +26,7 @@ router.get(
 
 // POST /seller/products
 router.post(
-  '/products',
+  '/addproducts',
   AuthMiddleware.authenticate,
   requireSeller,
   addProductValidation,
@@ -36,7 +36,7 @@ router.post(
 
 // PUT /seller/products/:id
 router.put(
-  '/products/:id',
+  '/updateproducts/:id',
   AuthMiddleware.authenticate,
   requireSeller,
   updateProductValidation,

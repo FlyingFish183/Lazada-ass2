@@ -21,9 +21,6 @@ router.post("/register/shipper", shipperRegistrationValidation, AuthController.r
 
 
 
-// Account management
-router.delete("/deactivate", AuthController.deactivateAccount);
-
 
 
 

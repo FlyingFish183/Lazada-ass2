@@ -1,19 +1,25 @@
 // Server/commerce-platform/ordering/application/OrderService.js
 import OrderDomainService from '../domain/services/OrderDomainService.js';
-import MongoOrderRepository from '../infrastructure/repositories/MongoOrderRepository.js';
 import ProductGatewayImpl from '../infrastructure/gateways/ProductGatewayImpl.js';
 import CustomerGatewayImpl from '../infrastructure/gateways/CustomerGatewayImpl.js';
+import HubGatewayImpl from '../infrastructure/gateways/HubGatewayImpl.js';
+import MongoOrderRepository from "../infrastructure/reposistories/MongoOrderRepository.js";
+import ShoppingCardService from '../../customer-experience/application/ShoppingCardService.js';
 
 export default class OrderService {
-  constructor() {
+  constructor(hubApplicationService) {
     const orderRepository = new MongoOrderRepository();
     const productGateway = new ProductGatewayImpl();
     const customerGateway = new CustomerGatewayImpl();
+    const hubGateway = hubApplicationService ? new HubGatewayImpl(hubApplicationService) : null;
+    const cartService = new ShoppingCardService();
     
     this.domainService = new OrderDomainService({
       orderRepository,
       productGateway,
-      customerGateway
+      customerGateway,
+      hubGateway,
+      cartService
     });
   }
 

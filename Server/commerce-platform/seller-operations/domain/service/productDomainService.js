@@ -16,6 +16,7 @@ export default class ProductDomainService {
       color: payload.color || [],
       size: payload.size || [],
       rating: payload.rating,
+      price: payload.price,
       quantity: payload.quantity ?? 0,
       status: payload.status || 'ACTIVE',
     };
@@ -34,7 +35,7 @@ export default class ProductDomainService {
 
   async updateProductForSeller(sellerId, productId, payload) {
     const update = {};
-    const allowed = ['img', 'name', 'category', 'color', 'size', 'rating', 'quantity', 'status'];
+    const allowed = ['img', 'name', 'category', 'color', 'size', 'rating', 'price', 'quantity', 'status'];
     for (const key of allowed) {
       if (payload[key] !== undefined) update[key] = payload[key];
     }

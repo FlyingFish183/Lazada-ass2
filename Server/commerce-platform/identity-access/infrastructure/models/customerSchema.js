@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-
+import AddressSchema from './AddressSchema.js';
+import ItemDetailSchema from './ItemDetailSchema.js';
 const customerSchema = new mongoose.Schema(
     {
         username: {
@@ -33,7 +34,7 @@ const customerSchema = new mongoose.Schema(
             trim: true,
         },
         address: {
-            type: String,
+            type: mongoose.Schema.Types.Mixed, // Allow both string and object
             required: false,
         },
         phone: {
@@ -49,14 +50,7 @@ const customerSchema = new mongoose.Schema(
             type: Boolean,
             default: true,
         },
-        shoppingCart: [
-            {
-                productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
-                quantity: { type: Number, required: true, min: 1, default: 1 },
-                color: { type: String, required: false },
-                size: { type: String, required: false }
-            }
-        ],
+        shoppingCart: [ItemDetailSchema],
         order: [
             {
                 type: mongoose.Schema.Types.ObjectId,

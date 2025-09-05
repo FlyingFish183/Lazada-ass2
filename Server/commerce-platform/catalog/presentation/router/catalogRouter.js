@@ -26,6 +26,7 @@ router.get('/landing-products', async (req, res, next) => {
     next(err);
   }
 });
+
 // GET /catalog/search
 // query: searchQuery, category, color (comma-separated), rating, priceRange, shipping, sortBy, page, limit
 router.get('/search', async (req, res, next) => {

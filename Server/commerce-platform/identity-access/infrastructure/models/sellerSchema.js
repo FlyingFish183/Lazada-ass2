@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-
+import AddressSchema from './AddressSchema.js';
 const sellerSchema = new mongoose.Schema(
     {
         username: {
@@ -33,7 +33,7 @@ const sellerSchema = new mongoose.Schema(
             trim: true,
         },
         address: {
-            type: String,
+            type: AddressSchema,
             required: false,
         },
         phone: {
@@ -45,7 +45,7 @@ const sellerSchema = new mongoose.Schema(
             default: 'seller',
             immutable: true,
         },
-        bussinessName: {
+        businessName: {
             type: String,
             required: true,
             immutable: true,

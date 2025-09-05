@@ -1,20 +1,24 @@
-// customer-experience/infrastructure/models/orderSchema.js
+// ordering/infrastructure/models/orderSchema.js
 import mongoose from "mongoose";
 import ItemDetailSchema from "./ItemDetailSchema.js";
+import DeliveryInfoSchema from "./DeliveryInfoSchema.js";
 
 const { Schema } = mongoose;
 const AddressSchema = new mongoose.Schema(
   {
+    name: { type: String, required: true },
+    phone: { type: String, required: true },
     street: { type: String, required: true },
     city: { type: String, required: true },
+    district: { type: String, required: true },
     country: { type: String, required: true },
+    postalCode: { type: String }
   },
   { _id: false }
 );
 
 const OrderSchema = new mongoose.Schema(
   {
-    orderId: { type: String, required: true, unique: true },
     customerId: { type: String, required: true },
 
     items: { type: [ItemDetailSchema], required: true },
@@ -23,15 +27,13 @@ const OrderSchema = new mongoose.Schema(
 
     totalAmount: { type: Number, required: true, min: 0 },
 
-    deliveryInfo: { type: DeliveryInfoSchema, default: {} }, // ✅ extra VO for shipper context
+    deliveryInfo: { type: DeliveryInfoSchema, default: {} },
 
     status: {
       type: String,
       enum: ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"],
       default: "PENDING",
     },
-
-    
   },
   { timestamps: true }
 );

@@ -1,17 +1,26 @@
 // ordering/domain/services/OrderDomainService.js
 import { Order } from '../aggregates/Order-aggregate.js';
 import { Address } from '../valueObjects/Address.js';
+import ShoppingCardService from '../../../customer-experience/application/ShoppingCardService.js';
 
 export default class OrderDomainService {
-  constructor({ orderRepository, productGateway, customerGateway }) {
+  constructor({ orderRepository, productGateway, customerGateway, hubGateway, cartService }) {
     this.orderRepository = orderRepository;
     this.productGateway = productGateway;
     this.customerGateway = customerGateway;
+    this.hubGateway = hubGateway;
+    this.cartService = cartService;
   }
 
   async createOrderFromItems(customerId, items, shippingAddress) {
     if (!items || items.length === 0) {
       throw new Error('Order items are required');
+    }
+
+    // Get customer details to use their name and phone
+    const customer = await this.customerGateway.getCustomerById(customerId);
+    if (!customer) {
+      throw new Error('Customer not found');
     }
 
     // Validate products and stock for the specific items
@@ -26,15 +35,19 @@ export default class OrderDomainService {
       }
     }
 
-    // Create address value object
+    // Create address value object using customer info + shipping address
     const address = new Address(
-      shippingAddress.name,
-      shippingAddress.phone,
+      customer.fullname,           // name
+      customer.phone,              // phone
       shippingAddress.street,
       shippingAddress.city,
-      shippingAddress.country,
-      shippingAddress.postalCode
+      shippingAddress.country,     // country (5th parameter)
+      shippingAddress.district,    // district (6th parameter)
+      shippingAddress.postalCode   // postalCode (7th parameter, optional)
     );
+
+    console.log('Address created:', address);
+    console.log('Address toPrimitives:', address.toPrimitives());
 
     // Create order aggregate
     const order = new Order(customerId, address);
@@ -42,24 +55,46 @@ export default class OrderDomainService {
     // Add items to order with current product prices
     for (const item of items) {
       const product = await this.productGateway.getProductById(item.productId);
-      order.addItem(item.productId, item.quantity, item.color, item.size, product.price);
+      // Use a default price if product doesn't have price (for existing products)
+      const price = product.price || 99.99;
+      order.addItem(item.productId, item.quantity, item.color, item.size, price);
     }
 
-    // Save order
+    // Verify hub exists for the district BEFORE proceeding
+    if (this.hubGateway) {
+      await this.hubGateway.verifyHubExistsForDistrict(order.address.district);
+    }
+
+    // Save order with hub information
     const savedOrder = await this.orderRepository.save(order);
 
-    // Update product quantities
-    for (const item of items) {
-      await this.productGateway.updateProductQuantity(item.productId, -item.quantity);
-    }
+    // Allocate order to hub and update deliveryInfo
+    if (this.hubGateway) {
+      const hubAllocationResult = await this.hubGateway.allocateOrderToHub(savedOrder.orderId, savedOrder.address.district);
+      
+      if (hubAllocationResult && hubAllocationResult.id) {
+        savedOrder.updateDeliveryInfo(hubAllocationResult.id);
+        const finalOrder = await this.orderRepository.save(savedOrder);
+        
+        // Update product quantities after successful hub allocation
+        for (const item of items) {
+          await this.productGateway.updateProductQuantity(item.productId, -item.quantity);
+        }
 
-    // Remove specific items from customer cart
-    for (const item of items) {
-      await this.customerGateway.removeItemFromCart(customerId, item.productId, item.color, item.size);
-    }
+        // Remove specific items from customer cart using cart service
+        console.log(`About to remove ${items.length} items from cart for customer ${customerId}`);
+        for (const item of items) {
+          console.log(`Removing item: ${item.productId} for customer: ${customerId}`);
+          await this.cartService.remove(customerId, item.productId);
+        }
+        console.log('Cart removal completed');
 
-    // Add order to customer's order list
-    await this.customerGateway.addOrderToCustomer(customerId, savedOrder.orderId);
+        // Add order to customer's order list
+        await this.customerGateway.addOrderToCustomer(customerId, finalOrder.orderId);
+
+        return finalOrder;
+      }
+    }
 
     return savedOrder;
   }
@@ -84,7 +119,10 @@ export default class OrderDomainService {
 
   async updateOrderStatus(orderId, newStatus, customerId) {
     const order = await this.getOrderById(orderId, customerId);
+    const previousStatus = order.status;
     order.updateStatus(newStatus);
-    return this.orderRepository.save(order);
+    const updatedOrder = await this.orderRepository.save(order);
+
+    return updatedOrder;
   }
 }

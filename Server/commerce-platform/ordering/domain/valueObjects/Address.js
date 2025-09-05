@@ -1,15 +1,16 @@
 // ordering/domain/valueObjects/Address.js
 export class Address {
-  constructor(name, phone, street, city, country, postalCode) {
-    if (!name || !phone || !street || !city || !country) {
-      throw new Error('Address requires name, phone, street, city, and country');
+  constructor(name, phone, street, city, country, district, postalCode = '') {
+    if (!name || !phone || !street || !city || !country || !district) {
+      throw new Error('Address requires name, phone, street, city, district, and country. Postal code is optional.');
     }
     this.name = name;
     this.phone = phone;
     this.street = street;
     this.city = city;
+    this.district = district;
     this.country = country;
-    this.postalCode = postalCode;
+    this.postalCode = postalCode || ''; // Make postalCode optional
   }
 
   equals(other) {
@@ -17,6 +18,7 @@ export class Address {
            this.phone === other.phone &&
            this.street === other.street &&
            this.city === other.city &&
+           this.district === other.district &&
            this.country === other.country &&
            this.postalCode === other.postalCode;
   }
@@ -27,6 +29,7 @@ export class Address {
       phone: this.phone,
       street: this.street,
       city: this.city,
+      district: this.district,
       country: this.country,
       postalCode: this.postalCode
     };

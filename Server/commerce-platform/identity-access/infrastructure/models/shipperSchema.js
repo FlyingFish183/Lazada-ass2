@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-
+import AddressSchema from './AddressSchema.js';
 const shipperSchema = new mongoose.Schema(
     {
         username: {
@@ -33,7 +33,7 @@ const shipperSchema = new mongoose.Schema(
             trim: true,
         },
         address: {
-            type: String,
+            type: AddressSchema,
             required: false,
         },
         phone: {
@@ -50,14 +50,21 @@ const shipperSchema = new mongoose.Schema(
             ref: 'hub',
             default: null,
         },
-        listingProduct: [
-            {
-                type: mongoose.Schema.Types.ObjectId,
-                ref: 'Product', // Assuming a separate Product model
-                default: [],
+        vehicleInfo: {
+            vehicleType: {
+                type: String,
+                required: false,
             },
-        ],
-        order: [
+            licensePlate: {
+                type: String,
+                required: false,
+            }
+        },
+        isActive: {
+            type: Boolean,
+            default: true,
+        },
+        orders: [
             {
                 type: mongoose.Schema.Types.ObjectId,
                 ref: 'Order', // Assuming a separate Order model

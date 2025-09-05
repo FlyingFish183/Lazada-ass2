@@ -1,0 +1,23 @@
+import express from 'express';
+import { ShipperOrderController } from '../controller/ShipperOrderController.js';
+import { AuthMiddleware } from '../../../identity-access/presentation/middleware/authMiddleware.js';
+
+const router = express.Router();
+const controller = new ShipperOrderController();
+
+// All routes require authentication
+router.use(AuthMiddleware.authenticate);
+
+// Get pending orders for a specific hub
+router.get('/hub/:hubId/orders', (req, res) => controller.getHubOrders(req, res));
+
+// Get orders assigned to the authenticated shipper
+router.get('/my-orders', (req, res) => controller.getMyOrders(req, res));
+
+// Accept an order for shipping (PENDING -> SHIPPED)
+router.post('/orders/:orderId/accept', (req, res) => controller.acceptOrder(req, res));
+
+// Update order status (DELIVERED, CANCELLED)
+router.put('/orders/:orderId/status', (req, res) => controller.updateOrderStatus(req, res));
+
+export default router;

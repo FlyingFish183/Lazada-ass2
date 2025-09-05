@@ -9,11 +9,25 @@ import profileRouter from './identity-access/presentation/router/profileRouter.j
 import productSellerRouter from './seller-operations/presentation/router/productSellerRouter.js';
 import catalogRouter from './catalog/presentation/router/catalogRouter.js';
 import cartRouter from './customer-experience/presentation/router/cartRouter.js';
-import orderRouter from './ordering/presentation/router/orderRouter.js';
-import orderRouter from './customer-experience/presentation/router/orderRouter.js';
+import hubRouter from './hub-operations/presentation/router/hubRouter.js';
+import createOrderRouter from './ordering/presentation/router/orderRouter.js';
+import shipperOrderRouter from './shipper-operations/presentation/router/shipperOrderRouter.js';
+// Hub-operations dependencies
+import { HubApplicationService } from './hub-operations/application/HubApplicationService.js';
+import { HubDomainService } from './hub-operations/domain/services/HubDomainService.js';
+import { MongoHubRepository } from './hub-operations/infrastructure/repositories/MongoHubRepository.js';
+
 dotenv.config();
 
 const app = express();
+
+// Initialize hub-operations dependencies
+const hubRepository = new MongoHubRepository();
+const hubDomainService = new HubDomainService(hubRepository);
+const hubApplicationService = new HubApplicationService(hubDomainService);
+
+// Create ordering router with hub dependency injection
+const orderRouter = createOrderRouter(hubApplicationService);
 
 // Middleware
 app.use(cors({
@@ -41,10 +55,11 @@ app.use('/updateprofile', profileRouter);
 app.use('/seller', productSellerRouter);
 app.use('/catalog', catalogRouter);
 app.use('/customer/cart', cartRouter);
-app.use('/customer/orders', orderRouter);
 app.use('/orders', orderRouter);
+app.use('/hubs', hubRouter);
+app.use('/shipper', shipperOrderRouter);
 
-// remove the duplicate mount with console.log
+// 404 handler
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -71,6 +86,7 @@ const initializeApp = async () => {
     try {
         await dbConnection.connect();
         console.log('🚀 Application initialized successfully');
+        console.log('📦 Gateway-based order-hub allocation enabled');
     } catch (error) {
         console.error('❌ Failed to initialize application:', error);
         process.exit(1);

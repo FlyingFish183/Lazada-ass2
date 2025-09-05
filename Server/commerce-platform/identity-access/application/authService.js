@@ -4,11 +4,13 @@ import process from 'process';
 import { CustomerRepository } from '../infrastructure/reposistories/customerReposistory.js';
 import { SellerRepository } from '../infrastructure/reposistories/sellerReposistory.js';
 import { ShipperRepository } from '../infrastructure/reposistories/shipperRepostiory.js';
+import HubGatewayImpl from '../infrastructure/gateways/HubGatewayImpl.js';
 
 export class AuthService {
     static customerRepo = new CustomerRepository();
     static sellerRepo = new SellerRepository();
     static shipperRepo = new ShipperRepository();
+    static hubGateway = new HubGatewayImpl();
     // Registration methods for each role
     static async registerCustomer(userData) {
         const { username, email, password, fullname, dateOfBirth, image, address, phone } = userData;
@@ -42,7 +44,7 @@ export class AuthService {
     static async registerSeller(userData) {
         const { username, email, password, fullname, dateOfBirth, image, address, phone } = userData;
         // Support both payload shapes: direct fields or nested businessInfo
-        const bussinessName = userData.bussinessName || userData.businessName || userData?.businessInfo?.businessName;
+        const businessName = userData.businessName || userData?.businessInfo?.businessName;
         const businessDescription = userData.businessDescription || userData?.businessInfo?.businessDescription || userData?.businessInfo?.description;
         
         // Check if user already exists
@@ -63,7 +65,7 @@ export class AuthService {
             phone,
             role: 'seller',
             // Schema requires these fields
-            bussinessName,
+            businessName,
             businessDescription,
         });
         const token = this._generateToken(savedSeller);
@@ -93,9 +95,20 @@ export class AuthService {
             image,
             address,
             phone,
-            hub,
+            hub, // The hub ID the shipper is assigned to
             role: 'shipper',
         });
+
+        // Add shipper to the hub via the gateway
+        if (savedShipper && hub) {
+            try {
+                await this.hubGateway.addShipperToHub(hub, savedShipper._id.toString());
+            } catch (gatewayError) {
+                // Log the error but don't fail the registration, as the user is already created
+                console.error(`Failed to add shipper ${savedShipper._id} to hub ${hub}:`, gatewayError);
+            }
+        }
+
         const token = this._generateToken(savedShipper);
         
         return {

@@ -4,23 +4,6 @@ import OrderService from '../../application/OrderService.js';
 const service = new OrderService();
 
 class OrderController {
-  static async createOrder(req, res) {
-    try {
-      const customerId = req.user.userId;
-      const order = await service.createOrder(customerId);
-      res.status(201).json({ 
-        success: true, 
-        message: 'Order created successfully',
-        order 
-      });
-    } catch (error) {
-      res.status(400).json({ 
-        success: false, 
-        error: error.message 
-      });
-    }
-  }
-
   static async viewOrders(req, res) {
     try {
       const customerId = req.user.userId;

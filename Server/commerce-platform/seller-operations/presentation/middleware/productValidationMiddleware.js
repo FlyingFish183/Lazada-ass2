@@ -10,6 +10,7 @@ export const addProductValidation = [
     .isString()
     .custom(isEnum(PRODUCT_CATEGORIES))
     .withMessage(`category must be one of: ${PRODUCT_CATEGORIES.join(', ')}`),
+  body('price').isNumeric({ min: 0 }).withMessage('price is required and must be a positive number'),
   body('img').optional().isArray().withMessage('img must be an array'),
   body('img.*.url').optional().isString().trim().notEmpty(),
   body('img.*.alt').optional().isString(),
@@ -49,4 +50,3 @@ export const updateProductValidation = [
     .custom(isEnum(PRODUCT_STATUS))
     .withMessage(`status must be one of: ${PRODUCT_STATUS.join(', ')}`),
 ];
-

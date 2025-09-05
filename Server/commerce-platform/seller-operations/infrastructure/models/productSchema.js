@@ -23,6 +23,7 @@ const productSchema = new Schema(
     color: { type: [String], default: [] },
     size: { type: [String], default: [] },
     rating: { type: Number, default: 5 },
+    price: { type: Number, required: true, min: 0 },
     quantity: { type: Number, default: 0, min: 0 },
     status: { type: String, enum: PRODUCT_STATUS, default: 'ACTIVE' },
   },

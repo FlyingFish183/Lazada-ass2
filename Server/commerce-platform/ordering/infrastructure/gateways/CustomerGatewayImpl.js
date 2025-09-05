@@ -1,6 +1,7 @@
 // ordering/infrastructure/gateways/CustomerGatewayImpl.js
 import CustomerGateway from '../../domain/gateways/CustomerGateway.js';
 import CustomerModel from '../../../identity-access/infrastructure/models/customerSchema.js';
+import mongoose from 'mongoose';
 
 export default class CustomerGatewayImpl extends CustomerGateway {
   async getCustomerCart(customerId) {
@@ -20,26 +21,41 @@ export default class CustomerGatewayImpl extends CustomerGateway {
   }
 
   async removeItemFromCart(customerId, productId, color, size) {
-    const query = { _id: customerId };
-    const pullCondition = { productId };
+    console.log(`Removing item from cart - Customer: ${customerId}, Product: ${productId}, Color: ${color}, Size: ${size}`);
     
-    // Add color and size to pull condition if they exist
-    if (color) pullCondition.color = color;
-    if (size) pullCondition.size = size;
+    // First, let's see what's actually in the cart
+    const customer = await CustomerModel.findById(customerId).select('shoppingCart');
+    console.log('Current cart contents:', JSON.stringify(customer?.shoppingCart, null, 2));
+    
+    // Handle the nested structure we see in the actual data
+    const pullCondition = { 
+      "0.productId": productId, // Match the nested structure
+      "0.color": color,
+      "0.size": size
+    };
 
-    await CustomerModel.findOneAndUpdate(
-      query,
+    console.log('Pull condition:', JSON.stringify(pullCondition, null, 2));
+    
+    const result = await CustomerModel.findOneAndUpdate(
+      { _id: customerId },
       { $pull: { shoppingCart: pullCondition } },
       { new: true }
     );
+    
+    console.log(`Cart updated. Customer now has ${result?.shoppingCart?.length || 0} items in cart`);
+    console.log('Updated cart contents:', JSON.stringify(result?.shoppingCart, null, 2));
+    return result;
   }
 
   async addOrderToCustomer(customerId, orderId) {
-    await CustomerModel.findByIdAndUpdate(
+    console.log(`Adding order ${orderId} to customer ${customerId}`);
+    const result = await CustomerModel.findByIdAndUpdate(
       customerId,
-      { $push: { orders: orderId } },
+      { $push: { order: orderId } }, 
       { new: true }
     );
+    console.log(`Order added to customer. Customer now has ${result?.order?.length || 0} orders`);
+    return result;
   }
 
   async getCustomerById(customerId) {
@@ -49,8 +65,8 @@ export default class CustomerGatewayImpl extends CustomerGateway {
     return {
       id: customer._id,
       email: customer.email,
-      firstName: customer.firstName,
-      lastName: customer.lastName
+      fullname: customer.fullname,
+      phone: customer.phone
     };
   }
 }

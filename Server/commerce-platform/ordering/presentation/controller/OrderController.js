@@ -1,10 +1,12 @@
 // ordering/presentation/controller/OrderController.js
 import OrderService from '../../application/OrderService.js';
 
-const service = new OrderService();
+export default class OrderController {
+  constructor(hubApplicationService) {
+    this.orderService = new OrderService(hubApplicationService);
+  }
 
-class OrderController {
-  static async createOrder(req, res) {
+  async createOrder(req, res) {
     try {
       const customerId = req.user.userId;
       const { items, shippingAddress } = req.body;
@@ -23,7 +25,7 @@ class OrderController {
         });
       }
 
-      const order = await service.createOrder(customerId, items, shippingAddress);
+      const order = await this.orderService.createOrder(customerId, items, shippingAddress);
       res.status(201).json({
         success: true,
         message: 'Order created successfully',
@@ -37,10 +39,10 @@ class OrderController {
     }
   }
 
-  static async getOrders(req, res) {
+  async getOrders(req, res) {
     try {
       const customerId = req.user.userId;
-      const orders = await service.getCustomerOrders(customerId);
+      const orders = await this.orderService.getCustomerOrders(customerId);
       res.json({
         success: true,
         orders: orders.map(order => order.toPrimitives())
@@ -53,11 +55,11 @@ class OrderController {
     }
   }
 
-  static async getOrderById(req, res) {
+  async getOrderById(req, res) {
     try {
       const customerId = req.user.userId;
       const { orderId } = req.params;
-      const order = await service.getOrderById(orderId, customerId);
+      const order = await this.orderService.getOrderById(orderId, customerId);
       res.json({
         success: true,
         order: order.toPrimitives()
@@ -70,13 +72,13 @@ class OrderController {
     }
   }
 
-  static async updateOrderStatus(req, res) {
+  async updateOrderStatus(req, res) {
     try {
       const customerId = req.user.userId;
       const { orderId } = req.params;
       const { status } = req.body;
       
-      const order = await service.updateOrderStatus(orderId, status, customerId);
+      const order = await this.orderService.updateOrderStatus(orderId, status, customerId);
       res.json({
         success: true,
         message: 'Order status updated successfully',
@@ -90,5 +92,3 @@ class OrderController {
     }
   }
 }
-
-export default OrderController;

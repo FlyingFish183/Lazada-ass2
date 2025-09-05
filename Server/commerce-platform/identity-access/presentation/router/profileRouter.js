@@ -24,7 +24,7 @@ const validate = (req, res, next) => {
   next();
 };
 
-// PUT /updateprofile/customer
+// PUT /profile/customer
 router.put(
   "/customer",
   AuthMiddleware.authenticate,
@@ -34,7 +34,7 @@ router.put(
   ProfileController.updateCustomer
 );
 
-// PUT /updateprofile/seller
+// PUT /profile/seller
 router.put(
   "/seller",
   AuthMiddleware.authenticate,
@@ -44,7 +44,7 @@ router.put(
   ProfileController.updateSeller
 );
 
-// PUT /updateprofile/shipper
+// PUT /profile/shipper
 router.put(
   "/shipper",
   AuthMiddleware.authenticate,

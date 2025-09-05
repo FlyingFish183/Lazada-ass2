@@ -23,8 +23,9 @@ export class AuthController {
                 });
             }
 
-            const { loginIdentifier, password } = req.body;
-            const result = await AuthService.loginUser(loginIdentifier, password);
+            const { loginIdentifier, username, password } = req.body;
+            const identifier = loginIdentifier || username;
+            const result = await AuthService.loginUser(identifier, password);
 
             res.json({
                 success: true,
@@ -143,25 +144,6 @@ export class AuthController {
         }
     }
 
-    // Deactivate account
-    static async deactivateAccount(req, res) {
-        try {
-            const userId = req.user.userId;
-            const role = req.user.role;
-            
-            const result = await ProfileService.deactivateAccount(userId, role);
-
-            res.json({
-                success: true,
-                message: result.message
-            });
-        } catch (error) {
-            res.status(400).json({ 
-                success: false,
-                error: error.message 
-            });
-        }
-    }
 
     // Role-specific registration controllers
     static async registerCustomer(req, res) {

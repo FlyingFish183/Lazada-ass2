@@ -14,9 +14,10 @@ export default class ShoppingCardService {
     return this.domain.getCartForCustomer(userId);
   }
 
-  async add(userId, productId, itemDetails = {}) {
-    return this.domain.addItem(userId, productId, itemDetails);
-  }
+ // In ShoppingCardService.js - update the add method:
+async add(userId, productId, itemDetails = {}) {
+  return this.domain.addItem(userId, productId, itemDetails);
+}
 
   async update(userId, productId, itemDetails) {
     return this.domain.updateItem(userId, productId, itemDetails);

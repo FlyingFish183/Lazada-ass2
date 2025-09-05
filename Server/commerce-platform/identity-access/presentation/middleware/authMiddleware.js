@@ -95,7 +95,11 @@ export const customerRegistrationValidation = [
     body('password').isLength({ min: 6 }),
     body('fullname').optional().isLength({ min: 1, max: 100 }).trim(),
     body('phone').optional().isLength({ min: 10, max: 15 }),
-    body('address').optional().isLength({ min: 1, max: 200 }).trim(),
+    body('address').optional().isObject(),
+    body('address.street').optional().isLength({ min: 1, max: 100 }),
+    body('address.district').optional().isLength({ min: 1, max: 50 }),
+    body('address.city').optional().isLength({ min: 1, max: 50 }),
+    body('address.country').optional().isLength({ min: 1, max: 50 }),
     body('dateOfBirth').optional().isISO8601(),
     body('image').optional().isURL()
 ];
@@ -104,15 +108,17 @@ export const sellerRegistrationValidation = [
     body('email').isEmail().normalizeEmail(),
     body('username').isLength({ min: 3, max: 20 }).trim(),
     body('password').isLength({ min: 6 }),
-    body('fullname').optional().isLength({ min: 1, max: 100 }).trim(),
+    body('name').isLength({ min: 1, max: 100 }).trim(),
     body('phone').optional().isLength({ min: 10, max: 15 }),
-    body('address').optional().isLength({ min: 1, max: 200 }).trim(),
+    body('address').optional().isObject(),
+    body('address.street').optional().isLength({ min: 1, max: 100 }),
+    body('address.district').optional().isLength({ min: 1, max: 50 }),
+    body('address.city').optional().isLength({ min: 1, max: 50 }),
+    body('address.country').optional().isLength({ min: 1, max: 50 }),
     body('dateOfBirth').optional().isISO8601(),
     body('image').optional().isURL(),
-    body('businessInfo').optional().isObject(),
-    body('businessInfo.businessName').optional().isLength({ min: 1, max: 100 }),
-    body('businessInfo.businessType').optional().isLength({ min: 1, max: 50 }),
-    body('businessInfo.taxId').optional().isLength({ min: 1, max: 20 })
+    body('businessName').isLength({ min: 1, max: 100 }).trim(),
+    body('businessDescription').isLength({ min: 1, max: 500 }).trim()
 ];
 
 export const shipperRegistrationValidation = [
@@ -121,7 +127,11 @@ export const shipperRegistrationValidation = [
     body('password').isLength({ min: 6 }),
     body('fullname').optional().isLength({ min: 1, max: 100 }).trim(),
     body('phone').optional().isLength({ min: 10, max: 15 }),
-    body('address').optional().isLength({ min: 1, max: 200 }).trim(),
+    body('address').optional().isObject(),
+    body('address.street').optional().isLength({ min: 1, max: 100 }),
+    body('address.district').optional().isLength({ min: 1, max: 50 }),
+    body('address.city').optional().isLength({ min: 1, max: 50 }),
+    body('address.country').optional().isLength({ min: 1, max: 50 }),
     body('dateOfBirth').optional().isISO8601(),
     body('image').optional().isURL(),
     body('hub').optional().isLength({ min: 1, max: 100 }),
@@ -135,4 +145,3 @@ export const shipperRegistrationValidation = [
 export const requireCustomer = AuthMiddleware.requireRole('customer');
 export const requireSeller = AuthMiddleware.requireRole('seller');
 export const requireShipper = AuthMiddleware.requireRole('shipper');
-
