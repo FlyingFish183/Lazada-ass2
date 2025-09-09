@@ -16,7 +16,7 @@ export const updateProfileAPI = async (profileData) => {
     console.log('API address type:', typeof profileData.address);
     console.log('API address value:', profileData.address);
 
-    const { data } = await axios.put(`${BASE_URL}/updateprofile/customer`, profileData, {
+    const { data } = await axios.put(`${BASE_URL}/profile/customer`, profileData, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'

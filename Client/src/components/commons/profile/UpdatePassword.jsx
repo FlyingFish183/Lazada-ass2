@@ -2,11 +2,16 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { updateCustomerPassword } from "../../features/customer/customerThunk.js";
+import { updateShipperPassword } from "../../features/shipper/shipperThunk.js";
 
-const UpdatePassword = () => {
+const UpdatePassword = ({ userType = "customer", onCancel }) => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const { status, error } = useSelector((state) => state.customer);
+    
+    // Select the appropriate state based on user type
+    const customerState = useSelector((state) => state.customer);
+    const shipperState = useSelector((state) => state.shipper);
+    const { status, error } = userType === "shipper" ? shipperState : customerState;
     
     const [formData, setFormData] = useState({
         currentPassword: "",
@@ -79,14 +84,30 @@ const UpdatePassword = () => {
         }
         
         try {
-            const result = await dispatch(updateCustomerPassword({
+            const updateAction = userType === "shipper" ? updateShipperPassword : updateCustomerPassword;
+            const result = await dispatch(updateAction({
                 currentPassword: formData.currentPassword,
                 newPassword: formData.newPassword
             }));
             
-            if (result.type === 'customer/updatePassword/fulfilled') {
+            console.log("Password update result:", result);
+            
+            if (result.type.endsWith('/fulfilled')) {
                 alert("Password updated successfully!");
-                navigate('/customer/profile');
+                // Reset form
+                setFormData({
+                    currentPassword: "",
+                    newPassword: "",
+                    confirmPassword: ""
+                });
+                if (onCancel) {
+                    onCancel(); // Close the form if onCancel is provided
+                } else {
+                    navigate(`/${userType}/profile`);
+                }
+            } else if (result.type.endsWith('/rejected')) {
+                console.error("Password update failed:", result.payload);
+                // Error will be displayed via the error state from Redux
             }
         } catch (error) {
             console.error("Password update error:", error);
@@ -200,7 +221,13 @@ const UpdatePassword = () => {
                     <div className="flex justify-center space-x-3 pt-4">
                         <button
                             type="button"
-                            onClick={() => navigate('/customer/profile')}
+                            onClick={() => {
+                                if (onCancel) {
+                                    onCancel();
+                                } else {
+                                    navigate(`/${userType}/profile`);
+                                }
+                            }}
                             className="px-6 py-2 bg-gray-600 text-white font-semibold rounded-md hover:bg-gray-700 transition-all duration-200"
                         >
                             Cancel

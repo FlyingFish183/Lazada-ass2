@@ -11,7 +11,18 @@ const commonOptionalValidators = [
   body('address.city').optional().isLength({ min: 0, max: 100 }).trim(),
   body('address.country').optional().isLength({ min: 0, max: 100 }).trim(),
   body('dateOfBirth').optional().isISO8601(),
-  body('image').optional().isURL(),
+  body('image').optional().custom((value) => {
+    // Allow empty string or valid URL
+    if (value === '' || value === null || value === undefined) {
+      return true;
+    }
+    // If value is provided and not empty, it must be a valid URL
+    const urlRegex = /^https?:\/\/.+/;
+    if (!urlRegex.test(value)) {
+      throw new Error('Image must be a valid URL or empty string');
+    }
+    return true;
+  }),
 ];
 
 export const customerProfileUpdateValidation = [
@@ -42,7 +53,9 @@ export const sellerProfileUpdateValidation = [
 
 export const shipperProfileUpdateValidation = [
   ...commonOptionalValidators,
-  body('hub').optional().matches(/^[a-fA-F0-9]{24}$/).withMessage('hub must be a valid ObjectId'),
+  body('vehicleInfo').optional().isObject(),
+  body('vehicleInfo.vehicleType').optional().isLength({ min: 0, max: 50 }).trim(),
+  body('vehicleInfo.licensePlate').optional().isLength({ min: 0, max: 20 }).trim(),
 ];
 
 export default {

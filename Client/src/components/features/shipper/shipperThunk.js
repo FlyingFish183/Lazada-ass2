@@ -5,7 +5,9 @@ import {
     fetchOrderHistoryAPI, 
     fetchCurrentOrdersAPI,
     updateOrderStatusAPI,
-    updateShipperInfoAPI
+    updateShipperInfoAPI,
+    updateShipperProfileAPI,
+    updateShipperPasswordAPI
 } from "./shipperAPI.js";
 
 // Fetch shipper info
@@ -104,6 +106,32 @@ export const updateShipperInfo = createAsyncThunk(
             return data;
         } catch (err) {
             return rejectWithValue(err.message || "Failed to update shipper info");
+        }
+    }
+);
+
+// Update shipper profile
+export const updateShipperProfile = createAsyncThunk(
+    "shipper/updateShipperProfile",
+    async (updatedInfo, { rejectWithValue }) => {
+        try {
+            const data = await updateShipperProfileAPI(updatedInfo);
+            return data;
+        } catch (err) {
+            return rejectWithValue(err.message || "Failed to update shipper profile");
+        }
+    }
+);
+
+// Update shipper password
+export const updateShipperPassword = createAsyncThunk(
+    "shipper/updateShipperPassword",
+    async (passwordData, { rejectWithValue }) => {
+        try {
+            const data = await updateShipperPasswordAPI(passwordData);
+            return data;
+        } catch (err) {
+            return rejectWithValue(err.message || "Failed to update password");
         }
     }
 );

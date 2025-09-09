@@ -5,12 +5,14 @@
 // # Author: Jayden Bolth
 // # ID: s4104354
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../features/auth/authSlice.js";
 import { clearShipper } from "../../features/shipper/shipperSlice.js";
-import { updateShipperInfo } from "../../features/shipper/shipperThunk.js";
+import { fetchShipperInfo, updateShipperProfile } from "../../features/shipper/shipperThunk.js";
 import { resetAll } from "../../../app/store.js";
+import { formatAddressForDisplay, parseAddressString } from "../../../utils/addressUtils.js";
+import UpdatePassword from "./UpdatePassword.jsx";
 
 const ShipperProfile = () => {
     const dispatch = useDispatch();
@@ -18,32 +20,52 @@ const ShipperProfile = () => {
     
     // Local state for editing - must be at top level
     const [isEditing, setIsEditing] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
+    const [showPasswordForm, setShowPasswordForm] = useState(false);
     const [formData, setFormData] = useState({
-        img: "",
+        fullname: "",
+        email: "",
+        image: "",
         address: "",
-        phone: ""
+        phone: "",
+        vehicleType: "",
+        licensePlate: ""
     });
 
     // Extract values with defaults to avoid destructuring undefined
     const username = shipperState?.username || "";
-    const img = shipperState?.img || "";
-    const address = shipperState?.address || "";
+    const fullname = shipperState?.fullname || "";
+    const email = shipperState?.email || "";
+    const image = shipperState?.image || "";
+    const address = shipperState?.address || null;
     const phone = shipperState?.phone || "";
-    const password = shipperState?.password || "";
-    const shippingHub = shipperState?.shippingHub || "";
+    const hub = shipperState?.hub || "";
     const status = shipperState?.status || "idle";
+
+    // Memoize vehicleInfo to prevent useEffect dependency issues
+    const vehicleInfo = useMemo(() => 
+        shipperState?.vehicleInfo || { vehicleType: "", licensePlate: "" }, 
+        [shipperState?.vehicleInfo]
+    );
+
+    // Fetch shipper info on component mount
+    useEffect(() => {
+        dispatch(fetchShipperInfo());
+    }, [dispatch]);
 
     // Update form data when Redux state changes
     useEffect(() => {
         if (shipperState) {
             setFormData({
-                img: img || "",
-                address: address || "",
-                phone: phone || ""
+                fullname: fullname || "",
+                email: email || "",
+                image: image || "",
+                address: formatAddressForDisplay(address) || "",
+                phone: phone || "",
+                vehicleType: vehicleInfo?.vehicleType || "",
+                licensePlate: vehicleInfo?.licensePlate || ""
             });
         }
-    }, [img, address, phone, shipperState]);
+    }, [fullname, email, image, address, phone, vehicleInfo, shipperState]);
 
     // Handle case where shipper state might be undefined
     if (!shipperState) {
@@ -62,36 +84,62 @@ const ShipperProfile = () => {
         }));
     };
 
-    const handleSave = () => {
-        dispatch(updateShipperInfo({
-            token: "dummy-token", // In real app, get from auth state
-            updatedInfo: formData
-        }));
-        setIsEditing(false);
+    const handleSave = async () => {
+        try {
+            // Convert address string back to object for backend
+            const parsedAddress = parseAddressString(formData.address);
+            
+            // Create update data with proper address object
+            const updateData = {
+                fullname: String(formData.fullname || ''),
+                email: String(formData.email || ''),
+                phone: String(formData.phone || ''),
+                address: {
+                    street: String(parsedAddress.street || ''),
+                    district: String(parsedAddress.district || ''),
+                    city: String(parsedAddress.city || ''),
+                    country: String(parsedAddress.country || '')
+                },
+                image: String(formData.image || ''),
+                vehicleInfo: {
+                    vehicleType: String(formData.vehicleType || ''),
+                    licensePlate: String(formData.licensePlate || '')
+                }
+            };
+            
+            console.log('Saving shipper profile with data:', updateData);
+            
+            const result = await dispatch(updateShipperProfile(updateData));
+            
+            if (result.type.endsWith('/fulfilled')) {
+                alert('Profile updated successfully!');
+                setIsEditing(false);
+            } else if (result.type.endsWith('/rejected')) {
+                console.error('Profile update failed:', result.payload);
+                const errorMessage = typeof result.payload === 'string' ? result.payload : 
+                                   result.payload?.message || 'Unknown error occurred';
+                alert(`Failed to update profile: ${errorMessage}`);
+            }
+        } catch (error) {
+            console.error('Profile update error:', error);
+            alert('Failed to update profile. Please try again.');
+        }
     };
 
     const handleCancel = () => {
         setFormData({
-            img: img || "",
-            address: address || "",
-            phone: phone || ""
+            fullname: fullname || "",
+            email: email || "",
+            image: image || "",
+            address: formatAddressForDisplay(address) || "",
+            phone: phone || "",
+            vehicleType: vehicleInfo?.vehicleType || "",
+            licensePlate: vehicleInfo?.licensePlate || ""
         });
         setIsEditing(false);
     };
 
-    const handleImageChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                setFormData(prev => ({
-                    ...prev,
-                    img: e.target.result
-                }));
-            };
-            reader.readAsDataURL(file);
-        }
-    };
+
 
     const handleLogout = () => {
         dispatch(logout());
@@ -99,160 +147,241 @@ const ShipperProfile = () => {
         dispatch(resetAll());
     };
 
+    // Show password update component if requested
+    if (showPasswordForm) {
+        return <UpdatePassword userType="shipper" onCancel={() => setShowPasswordForm(false)} />;
+    }
+
     return (
-        <div className="container mx-auto py-4">
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-4 text-center">
-                My Account (Shipper)
-            </h2>
+        <div className="container mx-auto py-4 px-4">
+            <div className="max-w-4xl mx-auto">
+                <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
+                    Shipper Profile
+                </h2>
 
-            <div className="max-w-md mx-auto bg-white border border-gray-200 rounded-md shadow-sm p-4 sm:p-6">
-
-                {/* Profile Image */}
-                <div className="flex flex-col items-center mb-4">
-                    <img
-                        src={formData.img || img || "profile.jpg"}
-                        alt="Profile"
-                        className="w-24 h-24 rounded-full mb-3 object-cover"
-                    />
-                    {isEditing && (
-                        <>
-                            <label
-                                htmlFor="file-upload"
-                                className="px-3 py-1.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition-all duration-200"
-                            >
-                                Upload Image
-                            </label>
-                            <input
-                                id="file-upload"
-                                type="file"
-                                accept="image/*"
-                                onChange={handleImageChange}
-                                className="hidden"
-                            />
-                        </>
-                    )}
-                </div>
-
-                {/* Username */}
-                <div className="mb-3">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Username
-                    </label>
-                    <input
-                        type="text"
-                        value={username || ""}
-                        disabled
-                        className="w-full border border-gray-300 rounded-md p-2 text-gray-600 bg-gray-50 cursor-not-allowed"
-                    />
-                </div>
-
-                {/* Password */}
-                <div className="mb-3">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Password
-                    </label>
-                    <div className="relative">
-                        <input
-                            type={showPassword ? "text" : "password"}
-                            value={showPassword ? (password || "") : "••••••••"}
-                            disabled
-                            className="w-full border border-gray-300 rounded-md p-2 text-gray-600 bg-gray-50 cursor-not-allowed pr-10"
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                        >
-                            {showPassword ? "👁️" : "👁️‍🗨️"}
-                        </button>
+                <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                    {/* Header Section */}
+                    <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
+                        <div className="flex items-center space-x-4">
+                            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                                {image ? (
+                                    <img src={image} alt="Profile" className="w-14 h-14 rounded-full object-cover" />
+                                ) : (
+                                    <div className="w-14 h-14 bg-gray-300 rounded-full flex items-center justify-center">
+                                        <span className="text-gray-600 text-xl font-bold">
+                                            {fullname ? fullname.charAt(0).toUpperCase() : 'S'}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+                            <div className="text-white">
+                                <h3 className="text-xl font-semibold">{fullname || 'Shipper Name'}</h3>
+                                <p className="text-blue-100">@{username}</p>
+                                <p className="text-blue-100 text-sm">{hub || 'No hub assigned'}</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                {/* Phone */}
-                <div className="mb-3">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Phone
-                    </label>
-                    <input
-                        type="text"
-                        name="phone"
-                        value={isEditing ? formData.phone : (phone || "")}
-                        onChange={handleInputChange}
-                        disabled={!isEditing}
-                        className={`w-full border border-gray-300 rounded-md p-2 ${
-                            isEditing 
-                                ? "text-gray-900 bg-white" 
-                                : "text-gray-600 bg-gray-50 cursor-not-allowed"
-                        }`}
-                    />
-                </div>
+                    {/* Content Section */}
+                    <div className="p-6">
+                        {/* Action Buttons */}
+                        <div className="flex flex-wrap gap-3 mb-6">
+                            {!isEditing ? (
+                                <>
+                                    <button
+                                        onClick={() => setIsEditing(true)}
+                                        className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors duration-200 font-medium"
+                                    >
+                                        Edit Profile
+                                    </button>
+                                    <button
+                                        onClick={() => setShowPasswordForm(true)}
+                                        className="flex-1 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors duration-200 font-medium"
+                                    >
+                                        Change Password
+                                    </button>
+                                    <button
+                                        onClick={handleLogout}
+                                        className="flex-1 bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors duration-200 font-medium"
+                                    >
+                                        Logout
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <button
+                                        onClick={handleSave}
+                                        className="flex-1 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors duration-200 font-medium"
+                                    >
+                                        Save Changes
+                                    </button>
+                                    <button
+                                        onClick={handleCancel}
+                                        className="flex-1 bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200 font-medium"
+                                    >
+                                        Cancel
+                                    </button>
+                                </>
+                            )}
+                        </div>
 
-                {/* Address */}
-                <div className="mb-3">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Address
-                    </label>
-                    <input
-                        type="text"
-                        name="address"
-                        value={isEditing ? formData.address : (address || "")}
-                        onChange={handleInputChange}
-                        disabled={!isEditing}
-                        className={`w-full border border-gray-300 rounded-md p-2 ${
-                            isEditing 
-                                ? "text-gray-900 bg-white" 
-                                : "text-gray-600 bg-gray-50 cursor-not-allowed"
-                        }`}
-                    />
-                </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Personal Information */}
+                            <div className="space-y-4">
+                                <h4 className="text-lg font-semibold text-gray-800 border-b pb-2">Personal Information</h4>
+                                
+                                {/* Full Name */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Full Name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="fullname"
+                                        value={isEditing ? formData.fullname : (fullname || "")}
+                                        onChange={handleInputChange}
+                                        disabled={!isEditing}
+                                        className={`w-full border rounded-md p-3 transition-colors duration-200 ${
+                                            isEditing 
+                                                ? "border-gray-300 text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                                : "border-gray-200 text-gray-600 bg-gray-50 cursor-not-allowed"
+                                        }`}
+                                    />
+                                </div>
 
-                {/* Shipping Hub (read-only) */}
-                <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Shipping Hub
-                    </label>
-                    <input
-                        type="text"
-                        value={shippingHub || ""}
-                        disabled
-                        className="w-full border border-gray-300 rounded-md p-2 text-gray-600 bg-gray-50 cursor-not-allowed"
-                    />
-                </div>
+                                {/* Email */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Email
+                                    </label>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={isEditing ? formData.email : (email || "")}
+                                        onChange={handleInputChange}
+                                        disabled={!isEditing}
+                                        className={`w-full border rounded-md p-3 transition-colors duration-200 ${
+                                            isEditing 
+                                                ? "border-gray-300 text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                                : "border-gray-200 text-gray-600 bg-gray-50 cursor-not-allowed"
+                                        }`}
+                                    />
+                                </div>
 
-                {/* Action Buttons */}
-                <div className="flex justify-center gap-3">
-                    {!isEditing ? (
-                        <>
-                            <button
-                                onClick={() => setIsEditing(true)}
-                                className="px-6 py-2 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 transition-all duration-200"
-                            >
-                                Edit Profile
-                            </button>
-                            <button
-                                onClick={handleLogout}
-                                className="px-6 py-2 text-gray-700 font-semibold rounded-md shadow-sm border border-transparent hover:scale-102 hover:bg-gray-200 hover:shadow-md transition-all duration-200"
-                            >
-                                Logout
-                            </button>
-                        </>
-                    ) : (
-                        <>
-                            <button
-                                onClick={handleSave}
-                                disabled={status === "loading"}
-                                className="px-6 py-2 bg-green-600 text-white font-semibold rounded-md hover:bg-green-700 disabled:opacity-50 transition-all duration-200"
-                            >
-                                {status === "loading" ? "Saving..." : "Save"}
-                            </button>
-                            <button
-                                onClick={handleCancel}
-                                className="px-6 py-2 bg-gray-600 text-white font-semibold rounded-md hover:bg-gray-700 transition-all duration-200"
-                            >
-                                Cancel
-                            </button>
-                        </>
-                    )}
+                                {/* Phone */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Phone
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="phone"
+                                        value={isEditing ? formData.phone : (phone || "")}
+                                        onChange={handleInputChange}
+                                        disabled={!isEditing}
+                                        className={`w-full border rounded-md p-3 transition-colors duration-200 ${
+                                            isEditing 
+                                                ? "border-gray-300 text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                                : "border-gray-200 text-gray-600 bg-gray-50 cursor-not-allowed"
+                                        }`}
+                                    />
+                                </div>
+
+                                {/* Address */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Address
+                                    </label>
+                                    <textarea
+                                        name="address"
+                                        rows="3"
+                                        value={isEditing ? formData.address : (formatAddressForDisplay(address) || "")}
+                                        onChange={handleInputChange}
+                                        disabled={!isEditing}
+                                        className={`w-full border rounded-md p-3 transition-colors duration-200 resize-none ${
+                                            isEditing 
+                                                ? "border-gray-300 text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                                : "border-gray-200 text-gray-600 bg-gray-50 cursor-not-allowed"
+                                        }`}
+                                        placeholder="Street, District, City, Country"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Work Information */}
+                            <div className="space-y-4">
+                                <h4 className="text-lg font-semibold text-gray-800 border-b pb-2">Work Information</h4>
+                                
+                                {/* Hub */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Assigned Hub
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={hub || "Not assigned"}
+                                        disabled
+                                        className="w-full border border-gray-200 rounded-md p-3 text-gray-600 bg-gray-50 cursor-not-allowed"
+                                    />
+                                </div>
+
+                                {/* Vehicle Type */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Vehicle Type
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="vehicleType"
+                                        value={isEditing ? formData.vehicleType : (vehicleInfo?.vehicleType || "")}
+                                        onChange={handleInputChange}
+                                        disabled={!isEditing}
+                                        className={`w-full border rounded-md p-3 transition-colors duration-200 ${
+                                            isEditing 
+                                                ? "border-gray-300 text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                                : "border-gray-200 text-gray-600 bg-gray-50 cursor-not-allowed"
+                                        }`}
+                                        placeholder="e.g., Motorcycle, Car, Van"
+                                    />
+                                </div>
+
+                                {/* License Plate */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        License Plate
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="licensePlate"
+                                        value={isEditing ? formData.licensePlate : (vehicleInfo?.licensePlate || "")}
+                                        onChange={handleInputChange}
+                                        disabled={!isEditing}
+                                        className={`w-full border rounded-md p-3 transition-colors duration-200 ${
+                                            isEditing 
+                                                ? "border-gray-300 text-gray-900 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                                : "border-gray-200 text-gray-600 bg-gray-50 cursor-not-allowed"
+                                        }`}
+                                        placeholder="e.g., 59A1-12345"
+                                    />
+                                </div>
+
+                                {/* Status */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        Status
+                                    </label>
+                                    <div className="flex items-center space-x-2">
+                                        <div className={`w-3 h-3 rounded-full ${
+                                            status === 'active' ? 'bg-green-500' : 
+                                            status === 'busy' ? 'bg-yellow-500' : 
+                                            'bg-gray-400'
+                                        }`}></div>
+                                        <span className="text-gray-700 capitalize">{status}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

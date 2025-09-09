@@ -4,10 +4,25 @@
 const dummyShipper = {
     username: "shipper_express",
     password: "shipper123", // only for dummy
-    img: "https://images.unsplash.com/photo-1566492031773-4f4e44671d66?w=150",
+    fullname: "John Express Delivery",
+    dateOfBirth: "1990-05-15",
+    image: "https://images.unsplash.com/photo-1566492031773-4f4e44671d66?w=150",
+    email: "john.express@lazada.com",
+    address: {
+        street: "456 Delivery Street",
+        district: "District 3",
+        city: "Ho Chi Minh City",
+        country: "Vietnam"
+    },
     phone: "+84-905-123-456",
-    address: "456 Delivery Street, District 3, Ho Chi Minh City, Vietnam",
-    shippingHub: "HCMC Central Hub - Zone A",
+    hub: "HCMC Central Hub - Zone A",
+    vehicleInfo: {
+        vehicleType: "Motorcycle",
+        licensePlate: "59A1-12345"
+    },
+    isActive: true,
+    orders: [],
+    lastLogin: "2025-09-09T05:00:00Z",
     historyOrderList: [
         {
             id: 1001,
@@ -88,9 +103,35 @@ const simulateNetworkDelay = (data, delay = 500) =>
 
 // API functions
 export const fetchShipperInfoAPI = async (token) => {
-    console.log("Token received:", token);
-    // You could simulate failure: throw new Error("Unauthorized") based on token
-    return simulateNetworkDelay(dummyShipper);
+    try {
+        console.log("Fetching shipper info with token:", token);
+        
+        // Real API call to backend
+        const response = await fetch('http://localhost:5000/auth/shipper', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('Shipper info API response:', result);
+        
+        if (result.success) {
+            return result.data;
+        } else {
+            throw new Error(result.error || 'Failed to fetch shipper info');
+        }
+    } catch (error) {
+        console.error('fetchShipperInfoAPI error:', error);
+        throw error;
+    }
 };
 
 export const fetchOrderHistoryAPI = async (token) => {
@@ -114,7 +155,80 @@ export const updateShipperInfoAPI = async (token, updatedInfo) => {
     console.log("Updating shipper info for token:", token, updatedInfo);
     // In a real backend, you would update shipper data
     // Here we update the dummy data (excluding sensitive fields)
-    const { password, ...safeUpdates } = updatedInfo;
+    const { password: _, ...safeUpdates } = updatedInfo;
     Object.assign(dummyShipper, safeUpdates);
     return simulateNetworkDelay(dummyShipper);
+};
+
+// Profile update API functions
+export const updateShipperProfileAPI = async (profileData) => {
+    try {
+        const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
+        
+        if (!token) {
+            throw new Error("No authentication token found");
+        }
+
+        console.log('API sending shipper profileData:', JSON.stringify(profileData, null, 2));
+        
+        // Real API call to backend
+        const response = await fetch('http://localhost:5000/profile/shipper', {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(profileData)
+        });
+
+        if (!response.ok) {
+            let errorMessage = `Profile update failed: ${response.status}`;
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.error || errorData.message || errorMessage;
+            } catch (parseError) {
+                console.error('Failed to parse error response:', parseError);
+            }
+            throw new Error(errorMessage);
+        }
+
+        const data = await response.json();
+        console.log('API response data:', data);
+        return data.data || data.user || data;
+    } catch (error) {
+        throw new Error(error.message || "Failed to update shipper profile");
+    }
+};
+
+// Password update API function
+export const updateShipperPasswordAPI = async (passwordData) => {
+    try {
+        const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
+        
+        if (!token) {
+            throw new Error("No authentication token found");
+        }
+
+        console.log('API updating shipper password');
+        
+        // Real API call to backend
+        const response = await fetch('http://localhost:5000/profile/shipper/password', {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(passwordData)
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `Password update failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        throw new Error(error.message || "Failed to update password");
+    }
 };

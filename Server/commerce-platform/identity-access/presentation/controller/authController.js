@@ -215,6 +215,19 @@ export class AuthController {
     static async getSellerInfo(req, res) {
         try {
             const userId = req.user.userId;
+            const userRole = req.user.role;
+            
+            console.log('getSellerInfo - userId from token:', userId);
+            console.log('getSellerInfo - role from token:', userRole);
+            
+            // Verify the user is actually a seller
+            if (userRole !== 'seller') {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Access denied. User is not a seller.'
+                });
+            }
+            
             const userProfile = await ProfileService.getUserProfile(userId, 'seller');
 
             res.json({
@@ -222,6 +235,7 @@ export class AuthController {
                 data: userProfile
             });
         } catch (error) {
+            console.error('getSellerInfo error:', error);
             res.status(404).json({ 
                 success: false,
                 error: error.message 
@@ -232,6 +246,19 @@ export class AuthController {
     static async getShipperInfo(req, res) {
         try {
             const userId = req.user.userId;
+            const userRole = req.user.role;
+            
+            console.log('getShipperInfo - userId from token:', userId);
+            console.log('getShipperInfo - role from token:', userRole);
+            
+            // Verify the user is actually a shipper
+            if (userRole !== 'shipper') {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Access denied. User is not a shipper.'
+                });
+            }
+            
             const userProfile = await ProfileService.getUserProfile(userId, 'shipper');
 
             res.json({
@@ -239,6 +266,7 @@ export class AuthController {
                 data: userProfile
             });
         } catch (error) {
+            console.error('getShipperInfo error:', error);
             res.status(404).json({ 
                 success: false,
                 error: error.message 

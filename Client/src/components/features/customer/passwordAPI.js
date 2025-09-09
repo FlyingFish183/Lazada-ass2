@@ -12,7 +12,7 @@ export const updatePasswordAPI = async (passwordData) => {
       throw new Error("No authentication token found");
     }
 
-    const { data } = await axios.put(`${BASE_URL}/updateprofile/customer/password`, passwordData, {
+    const { data } = await axios.put(`${BASE_URL}/profile/customer/password`, passwordData, {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'

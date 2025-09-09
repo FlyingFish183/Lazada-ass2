@@ -51,7 +51,7 @@ app.get('/health', (req, res) => {
 
 // API Routes
 app.use('/auth', authRouter);
-app.use('/updateprofile', profileRouter);
+app.use('/profile', profileRouter);
 app.use('/seller', productSellerRouter);
 app.use('/catalog', catalogRouter);
 app.use('/customer/cart', cartRouter);

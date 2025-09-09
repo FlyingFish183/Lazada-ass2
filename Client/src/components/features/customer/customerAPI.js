@@ -49,7 +49,7 @@ export const updateCustomerInfoAPI = async (token, updatedInfo) => {
     try {
         console.log("Updating customer info for token:", token, updatedInfo);
         
-        const { data } = await axios.put(`${BASE_URL}/updateprofile/customer`, updatedInfo, {
+        const { data } = await axios.put(`${BASE_URL}/profile/customer`, updatedInfo, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }
