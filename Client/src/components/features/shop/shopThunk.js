@@ -23,8 +23,15 @@ export const getShopStatistic = createAsyncThunk(
 // Async thunk for fetching seller information (for seller dashboard)
 export const fetchSellerInfo = createAsyncThunk(
     "shop/fetchSellerInfo",
-    async (token, { rejectWithValue }) => {
+    async (_, { rejectWithValue, getState }) => {
         try {
+            const { auth } = getState();
+            const token = auth.token;
+            
+            if (!token) {
+                return rejectWithValue("No authentication token found");
+            }
+            
             const response = await fetchSellerInfoAPI(token);
             return response;
         } catch (err) {
@@ -36,8 +43,15 @@ export const fetchSellerInfo = createAsyncThunk(
 // Async thunk for fetching seller products
 export const fetchSellerProducts = createAsyncThunk(
     "shop/fetchSellerProducts",
-    async (token, { rejectWithValue }) => {
+    async (_, { rejectWithValue, getState }) => {
         try {
+            const { auth } = getState();
+            const token = auth.token;
+            
+            if (!token) {
+                return rejectWithValue("No authentication token found");
+            }
+            
             const response = await fetchSellerProductsAPI(token);
             return response;
         } catch (err) {
@@ -49,8 +63,15 @@ export const fetchSellerProducts = createAsyncThunk(
 // Async thunk for updating seller information
 export const updateSellerInfo = createAsyncThunk(
     "shop/updateSellerInfo",
-    async ({ token, updatedInfo }, { rejectWithValue }) => {
+    async (updatedInfo, { rejectWithValue, getState }) => {
         try {
+            const { auth } = getState();
+            const token = auth.token;
+            
+            if (!token) {
+                return rejectWithValue("No authentication token found");
+            }
+            
             const response = await updateSellerInfoAPI(token, updatedInfo);
             return response;
         } catch (err) {

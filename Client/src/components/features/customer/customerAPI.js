@@ -1,55 +1,67 @@
-// shipperAPI.js
+// customerAPI.js
+import axios from 'axios';
 
-// Dummy data
-const dummyCustomer = {
-    username: "slice",
-    password: "123", // only for dummy
-    img: "https://qtac-3ok3ye.s3.ap-southeast-2.amazonaws.com/wp-content/uploads/2024/11/26094411/RMITLogo.png",
-    phone: "01234567898",
-    address: "123 Main Street, HCMC",
-    shoppingCart: [
-        { id: 1, name: "Laptop", price: 999.99, quantity: 1 },
-        { id: 2, name: "Headphones", price: 199.99, quantity: 2 },
-    ],
-    shoppingHistory: [
-        { id: 1, name: "Smartphone", price: 699.99, date: "2025-08-20" },
-        { id: 2, name: "Keyboard", price: 49.99, date: "2025-08-21" },
-    ],
-};
-
-// Helper to simulate network delay
-const simulateNetworkDelay = (data, delay = 500) =>
-    new Promise((resolve) => setTimeout(() => resolve(data), delay));
+// Base API URL
+const BASE_URL = "http://localhost:5000";
 
 // API functions
 export const fetchCustomerInfoAPI = async (token) => {
-    console.log("Token received:", token);
-    // You could simulate failure: throw new Error("Unauthorized") based on token
-    return simulateNetworkDelay(dummyCustomer);
+    try {
+        console.log("Fetching customer info with token:", token);
+        
+        const { data } = await axios.get(`${BASE_URL}/auth/customer`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        console.log('Customer info response:', data);
+        
+        // Extract the actual customer data from the response
+        const customerData = data.data || data;
+        return customerData;
+    } catch (error) {
+        console.error('Fetch customer info error:', error);
+        console.error('Error response:', error.response?.data);
+        throw new Error(error.response?.data?.error || 'Failed to fetch customer info');
+    }
 };
 
 export const fetchShoppingCartAPI = async (token) => {
+    // TODO: Implement shopping cart API when backend is ready
     console.log("Fetching shopping cart for token:", token);
-    return simulateNetworkDelay(dummyCustomer.shoppingCart);
+    return [];
 };
 
 export const fetchShoppingHistoryAPI = async (token) => {
+    // TODO: Implement shopping history API when backend is ready
     console.log("Fetching shopping history for token:", token);
-    return simulateNetworkDelay(dummyCustomer.shoppingHistory);
+    return [];
 };
 
 export const updateShoppingCartAPI = async (token, newCart) => {
+    // TODO: Implement update shopping cart API when backend is ready
     console.log("Updating shopping cart for token:", token);
-    // In a real backend, you would update data. Here we just replace dummy cart
-    dummyCustomer.shoppingCart = newCart;
-    return simulateNetworkDelay(dummyCustomer.shoppingCart);
+    return newCart;
 };
 
 export const updateCustomerInfoAPI = async (token, updatedInfo) => {
-    console.log("Updating customer info for token:", token, updatedInfo);
-    // In a real backend, you would update customer data
-    // Here we update the dummy data (excluding sensitive fields like password change)
-    const { password, ...safeUpdates } = updatedInfo;
-    Object.assign(dummyCustomer, safeUpdates);
-    return simulateNetworkDelay(dummyCustomer);
+    try {
+        console.log("Updating customer info for token:", token, updatedInfo);
+        
+        const { data } = await axios.put(`${BASE_URL}/updateprofile/customer`, updatedInfo, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        
+        console.log('Update customer info response:', data);
+        
+        const customerData = data.data || data;
+        return customerData;
+    } catch (error) {
+        console.error('Update customer info error:', error);
+        console.error('Error response:', error.response?.data);
+        throw new Error(error.response?.data?.error || 'Failed to update customer info');
+    }
 };

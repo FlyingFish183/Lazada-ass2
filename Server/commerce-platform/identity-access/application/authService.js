@@ -137,7 +137,8 @@ export class AuthService {
         
         return {
             user: this._sanitizeUserData(user),
-            token
+            token,
+            userId: user.userID || user._id
         };
     }
     

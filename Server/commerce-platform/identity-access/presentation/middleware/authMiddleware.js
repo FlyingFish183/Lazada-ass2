@@ -145,3 +145,6 @@ export const shipperRegistrationValidation = [
 export const requireCustomer = AuthMiddleware.requireRole('customer');
 export const requireSeller = AuthMiddleware.requireRole('seller');
 export const requireShipper = AuthMiddleware.requireRole('shipper');
+
+// Export the main authentication middleware
+export const authenticateToken = AuthMiddleware.authenticate;

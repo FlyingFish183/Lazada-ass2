@@ -3,7 +3,7 @@ import express from "express";
 
 import {
     customerRegistrationValidation
-    , sellerRegistrationValidation, shipperRegistrationValidation
+    , sellerRegistrationValidation, shipperRegistrationValidation, authenticateToken
 } from "../middleware/authMiddleware.js";
 import {AuthController} from "../controller/authController.js";
 
@@ -18,6 +18,10 @@ router.post("/register/customer", customerRegistrationValidation, AuthController
 router.post("/register/seller", sellerRegistrationValidation, AuthController.registerSeller);
 router.post("/register/shipper", shipperRegistrationValidation, AuthController.registerShipper);
 
+// Role-specific information routes (protected)
+router.get("/customer", authenticateToken, AuthController.getCustomerInfo);
+router.get("/seller", authenticateToken, AuthController.getSellerInfo);
+router.get("/shipper", authenticateToken, AuthController.getShipperInfo);
 
 
 

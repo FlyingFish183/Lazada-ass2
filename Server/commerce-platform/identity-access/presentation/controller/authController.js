@@ -66,7 +66,7 @@ export class AuthController {
         }
     }
 
-    // Get user profile (for admin further development)
+    // Get user profile 
     static async getProfile(req, res) {
         try {
             const userId = req.user.userId;
@@ -190,6 +190,58 @@ export class AuthController {
             res.status(400).json({
                 success: false,
                 error: error.message
+            });
+        }
+    }
+
+    // Role-specific info endpoints
+    static async getCustomerInfo(req, res) {
+        try {
+            const userId = req.user.userId;
+            const userProfile = await ProfileService.getUserProfile(userId, 'customer');
+
+            res.json({
+                success: true,
+                data: userProfile
+            });
+        } catch (error) {
+            res.status(404).json({ 
+                success: false,
+                error: error.message 
+            });
+        }
+    }
+
+    static async getSellerInfo(req, res) {
+        try {
+            const userId = req.user.userId;
+            const userProfile = await ProfileService.getUserProfile(userId, 'seller');
+
+            res.json({
+                success: true,
+                data: userProfile
+            });
+        } catch (error) {
+            res.status(404).json({ 
+                success: false,
+                error: error.message 
+            });
+        }
+    }
+
+    static async getShipperInfo(req, res) {
+        try {
+            const userId = req.user.userId;
+            const userProfile = await ProfileService.getUserProfile(userId, 'shipper');
+
+            res.json({
+                success: true,
+                data: userProfile
+            });
+        } catch (error) {
+            res.status(404).json({ 
+                success: false,
+                error: error.message 
             });
         }
     }

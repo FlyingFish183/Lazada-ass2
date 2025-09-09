@@ -32,7 +32,7 @@ const CategoriesSection = () => {
 
     const handleCategoryClick = (categoryName) => {
         dispatch(setCategoryFilter(categoryName)); // ✅ update filter in slice
-        navigate("/customer")
+        navigate("/search")
     };
 
     return (

@@ -3,6 +3,7 @@ import axios from "axios";
 // Base API URL
 const BASE_URL = "http://localhost:5000";
 
+
 const registrationAPI = async (role, formData) => {
   try {
     // Map form data to match backend expectations

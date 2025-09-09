@@ -1,9 +1,10 @@
 import ProfileService from '../../application/profileService.js';
 
-export class ProfileController {
+class ProfileController {
   static async updateCustomer(req, res) {
     try {
       const userId = req.user.userId;
+      console.log('asdas' ,req.body);
       const updated = await ProfileService.updateCustomerProfile(userId, req.body);
       res.json({ success: true, user: updated });
     } catch (error) {
@@ -26,6 +27,25 @@ export class ProfileController {
       const userId = req.user.userId;
       const updated = await ProfileService.updateShipperProfile(userId, req.body);
       res.json({ success: true, user: updated });
+    } catch (error) {
+      res.status(400).json({ success: false, error: error.message });
+    }
+  }
+
+  static async updateCustomerPassword(req, res) {
+    try {
+      const userId = req.user.userId;
+      const { currentPassword, newPassword } = req.body;
+      
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ 
+          success: false, 
+          error: "Current password and new password are required" 
+        });
+      }
+
+      await ProfileService.updateCustomerPassword(userId, currentPassword, newPassword);
+      res.json({ success: true, message: "Password updated successfully" });
     } catch (error) {
       res.status(400).json({ success: false, error: error.message });
     }

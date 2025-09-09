@@ -5,34 +5,60 @@
 // # Author: Jayden Bolth
 // # ID: s4104354
 
-import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import React, { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { useNavigate } from "react-router-dom";
+import { updateCustomerInfo } from '../../features/customer/customerThunk';
+import { parseAddressString, formatAddressForDisplay } from '../../../utils/addressUtils';
 import { logout } from "../../features/auth/authSlice.js";
 import { clearCustomer } from "../../features/customer/customerSlice.js";
-import { updateCustomerInfo } from "../../features/customer/customerThunk.js";
 import { resetAll } from "../../../app/store.js";
 
 const CustomerProfile = () => {
     const dispatch = useDispatch();
-    const { username, img, address, phone, password, status } = useSelector((state) => state.customer);
+    const navigate = useNavigate();
+    const { username, img, email, address, phone, status } = useSelector((state) => state.customer);
+    const { user } = useSelector((state) => state.auth);
     
     // Local state for editing
     const [isEditing, setIsEditing] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
     const [formData, setFormData] = useState({
         img: img || "",
-        address: address || "",
+        fullname: user?.fullname || "",
+        email: email || user?.email || "",
+        address: "",
         phone: phone || ""
     });
 
     // Update form data when Redux state changes
-    useState(() => {
+    useEffect(() => {
+        // Handle address properly - if it's corrupted as [object Object], start fresh
+        let addressValue = '';
+        const primaryAddress = address || user?.address;
+        
+        if (primaryAddress && typeof primaryAddress === 'object' && primaryAddress !== null) {
+            // If it's a proper address object, format it
+            const parts = [
+                primaryAddress.street,
+                primaryAddress.district, 
+                primaryAddress.city,
+                primaryAddress.country
+            ].filter(part => part && part.trim() !== '');
+            addressValue = parts.join(', ');
+        } else if (typeof primaryAddress === 'string' && primaryAddress !== '[object Object]') {
+            // If it's a valid string, use it
+            addressValue = primaryAddress;
+        }
+        // If it's [object Object] or invalid, leave empty for manual entry
+        
         setFormData({
             img: img || "",
-            address: address || "",
+            fullname: user?.fullname || "",
+            email: email || user?.email || "",
+            address: addressValue,
             phone: phone || ""
         });
-    }, [img, address, phone]);
+    }, [img, email, address, phone, user?.fullname, user?.address, user?.email]);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -43,17 +69,55 @@ const CustomerProfile = () => {
     };
 
     const handleSave = () => {
-        dispatch(updateCustomerInfo({
-            token: "dummy-token", // In real app, get from auth state
-            updatedInfo: formData
-        }));
+        // Convert address string back to object for backend
+        const parsedAddress = parseAddressString(formData.address);
+        
+        console.log('Frontend handleSave - formData.address:', formData.address);
+        console.log('Frontend handleSave - parsedAddress:', parsedAddress);
+        console.log('Frontend handleSave - parsedAddress type:', typeof parsedAddress);
+        
+        // Create update data with proper address object - ensure deep copy to avoid reference issues
+        const updateData = {
+            fullname: String(formData.fullname || ''),
+            email: String(formData.email || ''),
+            phone: String(formData.phone || ''),
+            address: {
+                street: String(parsedAddress.street || ''),
+                district: String(parsedAddress.district || ''),
+                city: String(parsedAddress.city || ''),
+                country: String(parsedAddress.country || '')
+            },
+            img: String(formData.img || '')
+        };
+        
+        console.log('Frontend handleSave - final updateData:', JSON.stringify(updateData, null, 2));
+        console.log('Frontend handleSave - updateData.address type:', typeof updateData.address);
+        dispatch(updateCustomerInfo(updateData));
         setIsEditing(false);
     };
 
     const handleCancel = () => {
+        // Handle address properly for cancel - same logic as useEffect
+        let addressValue = '';
+        const primaryAddress = address || user?.address;
+        
+        if (primaryAddress && typeof primaryAddress === 'object' && primaryAddress !== null) {
+            const parts = [
+                primaryAddress.street,
+                primaryAddress.district, 
+                primaryAddress.city,
+                primaryAddress.country
+            ].filter(part => part && part.trim() !== '');
+            addressValue = parts.join(', ');
+        } else if (typeof primaryAddress === 'string' && primaryAddress !== '[object Object]') {
+            addressValue = primaryAddress;
+        }
+        
         setFormData({
             img: img || "",
-            address: address || "",
+            fullname: user?.fullname || "",
+            email: email || user?.email || "",
+            address: addressValue,
             phone: phone || ""
         });
         setIsEditing(false);
@@ -119,27 +183,44 @@ const CustomerProfile = () => {
                     />
                 </div>
 
-                {/* Password */}
+                {/* Full Name */}
                 <div className="mb-3">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Password
+                        Full Name
                     </label>
-                    <div className="relative">
-                        <input
-                            type={showPassword ? "text" : "password"}
-                            value={showPassword ? (password || "") : "••••••••"}
-                            disabled
-                            className="w-full border border-gray-300 rounded-md p-2 text-gray-600 bg-gray-50 cursor-not-allowed pr-10"
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                        >
-                            {showPassword ? "👁️" : "👁️‍🗨️"}
-                        </button>
-                    </div>
+                    <input
+                        type="text"
+                        name="fullname"
+                        value={isEditing ? formData.fullname : (user?.fullname || "")}
+                        onChange={handleInputChange}
+                        disabled={!isEditing}
+                        className={`w-full border border-gray-300 rounded-md p-2 ${
+                            isEditing 
+                                ? "text-gray-900 bg-white" 
+                                : "text-gray-600 bg-gray-50 cursor-not-allowed"
+                        }`}
+                    />
                 </div>
+
+                {/* Email */}
+                <div className="mb-3">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Email
+                    </label>
+                    <input
+                        type="email"
+                        name="email"
+                        value={isEditing ? formData.email : (email || user?.email || "")}
+                        onChange={handleInputChange}
+                        disabled={!isEditing}
+                        className={`w-full border border-gray-300 rounded-md p-2 ${
+                            isEditing 
+                                ? "text-gray-900 bg-white" 
+                                : "text-gray-600 bg-gray-50 cursor-not-allowed"
+                        }`}
+                    />
+                </div>
+
 
                 {/* Phone */}
                 <div className="mb-3">
@@ -168,7 +249,7 @@ const CustomerProfile = () => {
                     <input
                         type="text"
                         name="address"
-                        value={isEditing ? formData.address : (address || "")}
+                        value={isEditing ? (formData.address || "") : formatAddressForDisplay(address || user?.address)}
                         onChange={handleInputChange}
                         disabled={!isEditing}
                         className={`w-full border border-gray-300 rounded-md p-2 ${
@@ -180,18 +261,29 @@ const CustomerProfile = () => {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex justify-center gap-3">
+                <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3">
                     {!isEditing ? (
                         <>
                             <button
                                 onClick={() => setIsEditing(true)}
-                                className="px-6 py-2 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 transition-all duration-200"
+                                className="px-4 py-2 text-sm bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-all duration-200"
                             >
                                 Edit Profile
                             </button>
                             <button
-                                onClick={() => { dispatch(logout()); dispatch(clearCustomer()); dispatch(resetAll()); }}
-                                className="px-6 py-2 text-gray-700 font-semibold rounded-md shadow-sm border border-transparent hover:scale-102 hover:bg-gray-200 hover:shadow-md transition-all duration-200"
+                                onClick={() => navigate('/customer/profile/update-password')}
+                                className="px-4 py-2 text-sm bg-orange-500 text-white font-medium rounded-md hover:bg-orange-600 transition-all duration-200"
+                            >
+                                Update Password
+                            </button>
+                            <button
+                                onClick={() => { 
+                                    dispatch(clearCustomer()); 
+                                    dispatch(logout()); 
+                                    dispatch(resetAll()); 
+                                    window.location.href = '/';
+                                }}
+                                className="px-4 py-2 text-sm text-gray-700 font-medium rounded-md shadow-sm border border-gray-300 hover:bg-gray-100 hover:shadow-md transition-all duration-200"
                             >
                                 Logout
                             </button>
@@ -201,13 +293,13 @@ const CustomerProfile = () => {
                             <button
                                 onClick={handleSave}
                                 disabled={status === "loading"}
-                                className="px-6 py-2 bg-green-600 text-white font-semibold rounded-md hover:bg-green-700 disabled:opacity-50 transition-all duration-200"
+                                className="px-4 py-2 text-sm bg-green-600 text-white font-medium rounded-md hover:bg-green-700 disabled:opacity-50 transition-all duration-200"
                             >
                                 {status === "loading" ? "Saving..." : "Save"}
                             </button>
                             <button
                                 onClick={handleCancel}
-                                className="px-6 py-2 bg-gray-600 text-white font-semibold rounded-md hover:bg-gray-700 transition-all duration-200"
+                                className="px-4 py-2 text-sm bg-gray-600 text-white font-medium rounded-md hover:bg-gray-700 transition-all duration-200"
                             >
                                 Cancel
                             </button>
@@ -215,6 +307,7 @@ const CustomerProfile = () => {
                     )}
                 </div>
             </div>
+
         </div>
     );
 };

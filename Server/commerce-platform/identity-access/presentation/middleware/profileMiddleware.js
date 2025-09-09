@@ -4,7 +4,12 @@ import { body } from 'express-validator';
 const commonOptionalValidators = [
   body('fullname').optional().isLength({ min: 1, max: 100 }).trim(),
   body('phone').optional().isLength({ min: 10, max: 15 }),
-  body('address').optional().isLength({ min: 1, max: 200 }).trim(),
+  // Address should be an object, not a string
+  body('address').optional().isObject(),
+  body('address.street').optional().isLength({ min: 0, max: 100 }).trim(),
+  body('address.district').optional().isLength({ min: 0, max: 100 }).trim(),
+  body('address.city').optional().isLength({ min: 0, max: 100 }).trim(),
+  body('address.country').optional().isLength({ min: 0, max: 100 }).trim(),
   body('dateOfBirth').optional().isISO8601(),
   body('image').optional().isURL(),
 ];

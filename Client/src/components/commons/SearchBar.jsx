@@ -14,7 +14,7 @@ const SearchBar = () => {
         if (!query.trim()) return;
 
         dispatch(setSearchQuery(query));
-        navigate("/customer");
+        navigate("/search");
     };
 
     return (
