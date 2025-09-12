@@ -58,6 +58,18 @@ const ShipperNavigationBar = () => {
                             Active Orders
                         </NavLink>
                         <NavLink
+                            to="/shipper/available-orders"
+                            className={({ isActive }) =>
+                                `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                                    isActive
+                                        ? "bg-gray-700 text-white"
+                                        : "text-gray-300 hover:text-white hover:bg-gray-700"
+                                }`
+                            }
+                        >
+                            Available Orders
+                        </NavLink>
+                        <NavLink
                             to="/shipper/history"
                             className={({ isActive }) =>
                                 `px-3 py-2 rounded-md text-sm font-medium transition-colors ${

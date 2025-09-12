@@ -6,7 +6,7 @@ import {addProductToCart} from "../../features/customer/customerSlice.js";
 
 const ProductInfo = ({ product }) => {
     const [quantityNumber, setQuantityNumber] = useState(0);
-    const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || '');
+    const [selectedColor, setSelectedColor] = useState(product.color?.[0] || '');
 
     const dispatch = useDispatch();
     const { role, token } = useSelector((state) => state.auth);
@@ -51,15 +51,15 @@ const ProductInfo = ({ product }) => {
                 {/* Left: Product Images */}
                 <div className="flex flex-col gap-2 w-full md:w-1/3">
                     <img
-                        src={product.img}
+                        src={product.img?.[0]?.url || product.img || "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg"}
                         alt="Main Product Image"
                         className="w-full h-auto rounded-lg shadow-md object-cover"
                     />
                     <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-                        {[...Array(4)].map((_, i) => (
+                        {(product.img || []).slice(0, 4).map((img, i) => (
                             <img
                                 key={i}
-                                src={product.img}
+                                src={img.url || img}
                                 alt={`Thumbnail ${i + 1}`}
                                 className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
                             />
@@ -85,7 +85,7 @@ const ProductInfo = ({ product }) => {
                         <p className="text-sm md:text-base text-gray-700">
                             Color:
                             <span className="ml-2 flex gap-2">
-                                {product.colors?.map((color, index) => (
+                                {product.color?.map((color, index) => (
                                     <span
                                         key={index}
                                         onClick={() => setSelectedColor(color)}

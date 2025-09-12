@@ -1,26 +1,37 @@
 import {useEffect, useState} from "react";
 import { useSelector, useDispatch } from "react-redux";
+import { useLocation } from "react-router-dom";
 import ProductCard from "./ProductCard.jsx";
-import { selectProductsStatus} from "../features/products/productSlice.js";
-import fetchProductsDummy from "../features/products/productThunk.js";
+import { selectProductsStatus, selectAllProducts, selectSearchResults, selectSearchStatus } from "../features/products/productSlice.js";
+import { fetchLandingProducts } from "../features/products/productThunk.js";
 import {selectFilteredProducts} from "../features/products/productSelector.js";
 
 const Products = () => {
     const dispatch = useDispatch();
+    const location = useLocation();
     const products = useSelector(selectFilteredProducts);
+    const searchResults = useSelector(selectSearchResults);
     const status = useSelector(selectProductsStatus);
+    const searchStatus = useSelector(selectSearchStatus);
+    
+    // Determine if we're on search page or landing page
+    const isSearchPage = location.pathname.includes('/search');
+    
+    // Use search results if on search page, otherwise use regular products
+    const displayProducts = isSearchPage ? searchResults.items : products;
+    const displayStatus = isSearchPage ? searchStatus : status;
 
     useEffect(() => {
-        if (status === 'idle') {
-            dispatch(fetchProductsDummy());
+        if (status === 'idle' && !isSearchPage) {
+            dispatch(fetchLandingProducts(20));
         }
-    }, [dispatch, status]);
+    }, [dispatch, status, isSearchPage]);
 
-    if (status === 'loading') {
+    if (displayStatus === 'loading') {
         return <div className="text-center py-10">Loading products...</div>;
     }
 
-    if (status === 'failed') {
+    if (displayStatus === 'failed') {
         return <div className="text-center py-10 text-red-500">Failed to load products.</div>;
     }
 
@@ -30,10 +41,10 @@ const Products = () => {
                 Products
             </h2>
             <div className="grid sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-1">
-                {products.map((product) => (
+                {displayProducts.map((product) => (
                     <ProductCard key={product.id} product={product} />
                 ))}
-                {products.length === 0 && "NO FOUND PRODUCT"}
+                {displayProducts.length === 0 && "NO FOUND PRODUCT"}
             </div>
 
             {/* Load More Button */}

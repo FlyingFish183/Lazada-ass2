@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchShipperInfo, fetchCurrentOrders, updateOrderStatus, updateShipperInfo, updateShipperProfile, updateShipperPassword } from "./shipperThunk.js";
+import { fetchShipperInfo, fetchCurrentOrders, fetchAvailableOrders, updateOrderStatus, acceptOrderThunk, updateShipperInfo, updateShipperProfile, updateShipperPassword } from "./shipperThunk.js";
 
 // Reducer state
 const initialState = {
@@ -21,6 +21,7 @@ const initialState = {
     lastLogin: null,
     historyOrderList: [],  // Orders that have been completed/delivered
     currentResponsibleOrderList: [],  // Orders currently being handled
+    availableOrdersList: [],  // Available orders for the shipper's hub
     status: "idle",
     error: null,
 };
@@ -146,6 +147,36 @@ export const shipperSlice = createSlice({
                 // Password updated successfully - no state changes needed
             })
             .addCase(updateShipperPassword.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
+            })
+            // Available orders cases
+            .addCase(fetchAvailableOrders.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(fetchAvailableOrders.fulfilled, (state, action) => {
+                state.status = "succeeded";
+                state.availableOrdersList = action.payload;
+            })
+            .addCase(fetchAvailableOrders.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
+            })
+            // Accept order cases
+            .addCase(acceptOrderThunk.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(acceptOrderThunk.fulfilled, (state, action) => {
+                state.status = "succeeded";
+                // Remove the accepted order from available orders
+                const acceptedOrderId = action.payload._id || action.payload.id;
+                state.availableOrdersList = state.availableOrdersList.filter(
+                    order => (order._id || order.id) !== acceptedOrderId
+                );
+                // Add to current responsible orders
+                state.currentResponsibleOrderList.push(action.payload);
+            })
+            .addCase(acceptOrderThunk.rejected, (state, action) => {
                 state.status = "failed";
                 state.error = action.payload;
             });
