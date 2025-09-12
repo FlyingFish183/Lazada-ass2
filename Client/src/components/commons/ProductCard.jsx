@@ -4,8 +4,8 @@ const ProductCard = ({ product }) => {
     const navigate = useNavigate();
 
     const handleClick = () => {
-        // Navigate with query params (productId & shopId)
-        navigate(`/customer/productdetail?productId=${product.id}&shopId=${product.shopId}`);
+        // Navigate with query params (productId & sellerId)
+        navigate(`/customer/productdetail?productId=${product.id}&shopId=${product.sellerId}`);
     };
 
     return (
@@ -15,7 +15,7 @@ const ProductCard = ({ product }) => {
         >
             <div>
                 <img
-                    src={product.img}
+                    src={product.img?.[0]?.url || product.img || "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg"}
                     alt={product.name}
                     className="w-full h-42 object-cover rounded-md mb-2"
                 />

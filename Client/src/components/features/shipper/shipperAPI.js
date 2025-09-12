@@ -135,20 +135,166 @@ export const fetchShipperInfoAPI = async (token) => {
 };
 
 export const fetchOrderHistoryAPI = async (token) => {
-    console.log("Fetching order history for token:", token);
-    return simulateNetworkDelay(dummyShipper.historyOrderList);
+    try {
+        console.log("Fetching order history for token:", token);
+        
+        // Real API call to backend - get orders assigned to shipper
+        const response = await fetch('http://localhost:5000/shipper/my-orders', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('Order history API response:', result);
+        
+        if (result.success) {
+            return result.data;
+        } else {
+            throw new Error(result.error || 'Failed to fetch order history');
+        }
+    } catch (error) {
+        console.error('fetchOrderHistoryAPI error:', error);
+        throw error;
+    }
 };
 
 export const fetchCurrentOrdersAPI = async (token) => {
-    console.log("Fetching current orders for token:", token);
-    return simulateNetworkDelay(dummyShipper.currentResponsibleOrderList);
+    try {
+        console.log("Fetching current orders for token:", token);
+        
+        // Real API call to backend - get orders assigned to shipper
+        const response = await fetch('http://localhost:5000/shipper/my-orders', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('Current orders API response:', result);
+        
+        if (result.success) {
+            return result.data;
+        } else {
+            throw new Error(result.error || 'Failed to fetch current orders');
+        }
+    } catch (error) {
+        console.error('fetchCurrentOrdersAPI error:', error);
+        throw error;
+    }
+};
+
+// New API function to fetch available orders for a specific hub
+export const fetchAvailableOrdersAPI = async (token, hubId) => {
+    try {
+        console.log("Fetching available orders for hub:", hubId, "with token:", token);
+        
+        // Real API call to backend - get pending orders for hub
+        const response = await fetch(`http://localhost:5000/shipper/hub/${hubId}/orders`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('Available orders API response:', result);
+        
+        if (result.success) {
+            return result.data;
+        } else {
+            throw new Error(result.error || 'Failed to fetch available orders');
+        }
+    } catch (error) {
+        console.error('fetchAvailableOrdersAPI error:', error);
+        throw error;
+    }
 };
 
 export const updateOrderStatusAPI = async (token, orderId, status) => {
-    console.log("Updating order status for token:", token, "Order ID:", orderId, "Status:", status);
-    // In a real backend, you would update the order status
-    // Here we just simulate the response
-    return simulateNetworkDelay({ orderId, status, updatedAt: new Date().toISOString() });
+    try {
+        console.log("Updating order status for token:", token, "Order ID:", orderId, "Status:", status);
+        
+        // Real API call to backend
+        const response = await fetch(`http://localhost:5000/shipper/orders/${orderId}/status`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('Update order status API response:', result);
+        
+        if (result.success) {
+            return result.data;
+        } else {
+            throw new Error(result.error || 'Failed to update order status');
+        }
+    } catch (error) {
+        console.error('updateOrderStatusAPI error:', error);
+        throw error;
+    }
+};
+
+// New API function to accept an order
+export const acceptOrderAPI = async (token, orderId) => {
+    try {
+        console.log("Accepting order for token:", token, "Order ID:", orderId);
+        
+        // Real API call to backend
+        const response = await fetch(`http://localhost:5000/shipper/orders/${orderId}/accept`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('Accept order API response:', result);
+        
+        if (result.success) {
+            return result.data;
+        } else {
+            throw new Error(result.error || 'Failed to accept order');
+        }
+    } catch (error) {
+        console.error('acceptOrderAPI error:', error);
+        throw error;
+    }
 };
 
 export const updateShipperInfoAPI = async (token, updatedInfo) => {

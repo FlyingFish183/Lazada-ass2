@@ -21,6 +21,7 @@ import CheckOutPage from "../pages/CheckOutPage.jsx";
 import OrderHistoryPage from "../pages/OrderHistoryPage.jsx";
 import ShipperDashboard from "../components/commons/shipper/ShipperDashboard.jsx";
 import ShipperActiveOrders from "../components/commons/shipper/ShipperActiveOrders.jsx";
+import ShipperAvailableOrders from "../components/commons/shipper/ShipperAvailableOrders.jsx";
 import ShipperOrderHistory from "../components/commons/shipper/ShipperOrderHistory.jsx";
 import ShipperProfile from "../components/commons/profile/ShipperProfile.jsx";
 import ShipperLog from "../components/commons/shipper/ShipperLog.jsx";
@@ -169,6 +170,14 @@ const router = createBrowserRouter([
                 element: (
                     <ProtectedRoute allowedRole="shipper">
                         <ShipperActiveOrders />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "available-orders",
+                element: (
+                    <ProtectedRoute allowedRole="shipper">
+                        <ShipperAvailableOrders />
                     </ProtectedRoute>
                 ),
             },

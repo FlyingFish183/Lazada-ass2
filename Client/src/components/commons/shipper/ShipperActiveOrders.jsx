@@ -6,7 +6,8 @@
 // # ID: s4104354
 
 import { useSelector, useDispatch } from "react-redux";
-import { updateOrderStatus } from "../../features/shipper/shipperThunk.js";
+import { useEffect } from "react";
+import { fetchCurrentOrders, updateOrderStatus } from "../../features/shipper/shipperThunk.js";
 import { completeOrder } from "../../features/shipper/shipperSlice.js";
 
 const ShipperActiveOrders = () => {
@@ -24,15 +25,19 @@ const ShipperActiveOrders = () => {
 
     const { currentResponsibleOrderList, status } = shipperState;
 
+    // Fetch current orders when component mounts
+    useEffect(() => {
+        dispatch(fetchCurrentOrders());
+    }, [dispatch]);
+
     const handleStatusUpdate = (orderId, newStatus) => {
         dispatch(updateOrderStatus({
-            token: "dummy-token",
             orderId,
             status: newStatus
         }));
 
         // If delivered, move to history
-        if (newStatus === "delivered") {
+        if (newStatus === "DELIVERED") {
             dispatch(completeOrder({ orderId }));
         }
     };
@@ -63,82 +68,84 @@ const ShipperActiveOrders = () => {
             ) : (
                 <div className="space-y-4">
                     {currentResponsibleOrderList?.map((order) => (
-                        <div key={order.id} className="bg-white rounded-lg shadow p-6">
+                        <div key={order._id || order.id} className="bg-white rounded-lg shadow p-6">
                             <div className="flex justify-between items-start mb-4">
                                 <div className="flex-1">
-                                    <h3 className="text-lg font-semibold text-gray-900">{order.customerName}</h3>
-                                    <p className="text-gray-600 mt-1">{order.customerAddress}</p>
-                                    {order.customerPhone && (
-                                        <p className="text-gray-600">📞 {order.customerPhone}</p>
+                                    <h3 className="text-lg font-semibold text-gray-900">
+                                        {order.address?.name || order.customerName || 'Customer'}
+                                    </h3>
+                                    <p className="text-gray-600 mt-1">
+                                        {order.address?.street || order.customerAddress || 'Address not available'}
+                                    </p>
+                                    {order.address?.phone && (
+                                        <p className="text-gray-600">📞 {order.address.phone}</p>
                                     )}
                                 </div>
                                 <div className="text-right">
-                                    <span className={`inline-flex px-3 py-1 text-sm font-semibold rounded-full ${
-                                        order.priority === 'high' ? 'bg-red-100 text-red-800' :
-                                        order.priority === 'normal' ? 'bg-blue-100 text-blue-800' :
-                                        'bg-gray-100 text-gray-800'
-                                    }`}>
-                                        {order.priority?.toUpperCase() || 'NORMAL'} PRIORITY
+                                    <span className="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-blue-100 text-blue-800">
+                                        ACTIVE ORDER
                                     </span>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                 <div>
-                                    <p className="text-sm text-gray-600">Product</p>
-                                    <p className="font-medium">{order.product}</p>
+                                    <p className="text-sm text-gray-600">Order ID</p>
+                                    <p className="font-medium">{order._id || order.id}</p>
                                 </div>
                                 <div>
-                                    <p className="text-sm text-gray-600">Order Value</p>
-                                    <p className="font-medium">${order.orderValue}</p>
+                                    <p className="text-sm text-gray-600">Total Amount</p>
+                                    <p className="font-medium">${order.totalAmount || 'N/A'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-sm text-gray-600">Distance</p>
-                                    <p className="font-medium">{order.distance}</p>
+                                    <p className="text-sm text-gray-600">Items</p>
+                                    <p className="font-medium">
+                                        {order.items?.length || 0} item(s)
+                                    </p>
                                 </div>
                                 <div>
-                                    <p className="text-sm text-gray-600">Delivery Fee</p>
-                                    <p className="font-medium text-green-600">${order.deliveryFee}</p>
+                                    <p className="text-sm text-gray-600">Status</p>
+                                    <p className="font-medium text-blue-600">
+                                        {order.status || 'SHIPPED'}
+                                    </p>
                                 </div>
                             </div>
+
+                            {/* Items List */}
+                            {order.items && order.items.length > 0 && (
+                                <div className="mb-4">
+                                    <p className="text-sm text-gray-600 mb-2">Order Items:</p>
+                                    <div className="space-y-2">
+                                        {order.items.map((item, index) => (
+                                            <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                                                <span className="text-sm">Product ID: {item.productId}</span>
+                                                <span className="text-sm text-gray-600">
+                                                    Qty: {item.quantity} × ${item.price}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
 
                             <div className="flex items-center justify-between">
                                 <div>
                                     <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                                        order.status === 'picked_up' ? 'bg-blue-100 text-blue-800' :
-                                        order.status === 'in_transit' ? 'bg-yellow-100 text-yellow-800' :
-                                        order.status === 'delivered' ? 'bg-green-100 text-green-800' :
+                                        order.status === 'SHIPPED' ? 'bg-blue-100 text-blue-800' :
+                                        order.status === 'DELIVERED' ? 'bg-green-100 text-green-800' :
                                         'bg-gray-100 text-gray-800'
                                     }`}>
-                                        {order.status.replace('_', ' ').toUpperCase()}
+                                        {order.status || 'SHIPPED'}
                                     </span>
-                                    {order.estimatedDelivery && (
-                                        <p className="text-sm text-gray-500 mt-1">
-                                            ETA: {new Date(order.estimatedDelivery).toLocaleTimeString()}
-                                        </p>
-                                    )}
+                                    <p className="text-sm text-gray-500 mt-1">
+                                        Created: {new Date(order.createdAt || order.orderDate).toLocaleString()}
+                                    </p>
                                 </div>
 
                                 <div className="flex space-x-2">
-                                    {order.status === 'assigned' && (
+                                    {order.status === 'SHIPPED' && (
                                         <button
-                                            onClick={() => handleStatusUpdate(order.id, 'picked_up')}
-                                            className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors"
-                                        >
-                                            Pick Up
-                                        </button>
-                                    )}
-                                    {order.status === 'picked_up' && (
-                                        <button
-                                            onClick={() => handleStatusUpdate(order.id, 'in_transit')}
-                                            className="px-4 py-2 bg-yellow-600 text-white text-sm font-medium rounded-md hover:bg-yellow-700 transition-colors"
-                                        >
-                                            In Transit
-                                        </button>
-                                    )}
-                                    {order.status === 'in_transit' && (
-                                        <button
-                                            onClick={() => handleStatusUpdate(order.id, 'delivered')}
+                                            onClick={() => handleStatusUpdate(order._id || order.id, 'DELIVERED')}
                                             className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 transition-colors"
                                         >
                                             Mark Delivered

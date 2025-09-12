@@ -14,7 +14,7 @@ const SearchBar = () => {
         if (!query.trim()) return;
 
         dispatch(setSearchQuery(query));
-        navigate("/search");
+        navigate(`/search?q=${encodeURIComponent(query)}`);
     };
 
     return (
