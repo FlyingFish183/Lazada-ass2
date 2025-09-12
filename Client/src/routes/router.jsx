@@ -147,6 +147,14 @@ const router = createBrowserRouter([
                     },
                 ],
             },
+            {
+                path: "*",
+                element: (
+                    <ProtectedRoute allowedRole="seller">
+                        <SellerDashboardWithRedux />
+                    </ProtectedRoute>
+                ),
+            },
         ],
     },
     {

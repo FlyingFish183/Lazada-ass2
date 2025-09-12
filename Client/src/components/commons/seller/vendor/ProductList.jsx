@@ -1,25 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FaEdit, FaTrash, FaEye, FaEyeSlash } from 'react-icons/fa';
 import EditProductForm from './EditProductForm';
-import { updateProductInListing, removeProductFromListing } from '../../../features/shop/shopInforSlice.js';
-import { fetchSellerProducts } from '../../../features/shop/shopThunk.js';
-import { selectSellerProducts, selectSellerStatus } from '../../../features/shop/shopInforSlice.js';
+import { addProduct, updateProduct, deleteProduct } from '../../../features/shop/shopThunk.js';
+import { selectSellerProducts } from '../../../features/shop/shopInforSlice.js';
 
 const ProductList = ({ products: propProducts, onRemove, onModify }) => {
     const dispatch = useDispatch();
     const reduxProducts = useSelector(selectSellerProducts);
-    const status = useSelector(selectSellerStatus);
     
     // Use Redux products if available, otherwise fall back to props
     const products = reduxProducts.length > 0 ? reduxProducts : (propProducts || []);
+    
+    // Debug logging
+    console.log('ProductList: reduxProducts:', reduxProducts);
+    console.log('ProductList: propProducts:', propProducts);
+    console.log('ProductList: final products:', products);
 
-    useEffect(() => {
-        // Fetch products from Redux store if not using props
-        if (!propProducts || propProducts.length === 0) {
-            dispatch(fetchSellerProducts());
-        }
-    }, [dispatch, propProducts]);
+    // ProductList is now a pure display component - products are fetched by parent
     const [editingProduct, setEditingProduct] = useState(null);
     const [showEditForm, setShowEditForm] = useState(false);
 
@@ -28,44 +26,60 @@ const ProductList = ({ products: propProducts, onRemove, onModify }) => {
         setShowEditForm(true);
     };
 
-    const handleSaveEdit = (updatedProduct) => {
+    const handleSaveEdit = async (updatedProduct) => {
         if (onModify) {
             // Use prop function if available (existing pattern)
             onModify(editingProduct.id, updatedProduct);
         } else {
-            // Use Redux action
-            dispatch(updateProductInListing({
-                productId: editingProduct.id,
-                updatedProduct
-            }));
+            // Use Redux thunk for API call
+            try {
+                await dispatch(updateProduct({
+                    productId: editingProduct.id,
+                    productData: updatedProduct
+                }));
+            } catch (error) {
+                console.error('Error updating product:', error);
+                alert('Failed to update product: ' + error.message);
+                return;
+            }
         }
         setShowEditForm(false);
         setEditingProduct(null);
     };
 
-    const handleRemove = (productId) => {
+    const handleRemove = async (productId) => {
         if (window.confirm('Are you sure you want to remove this product?')) {
             if (onRemove) {
                 // Use prop function if available (existing pattern)
                 onRemove(productId);
             } else {
-                // Use Redux action
-                dispatch(removeProductFromListing({ productId }));
+                // Use Redux thunk for API call
+                try {
+                    await dispatch(deleteProduct(productId));
+                } catch (error) {
+                    console.error('Error deleting product:', error);
+                    alert('Failed to delete product: ' + error.message);
+                }
             }
         }
     };
 
-    const toggleStatus = (productId, currentStatus) => {
+    const toggleStatus = async (productId, currentStatus) => {
         const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
         if (onModify) {
             // Use prop function if available (existing pattern)
             onModify(productId, { status: newStatus });
         } else {
-            // Use Redux action
-            dispatch(updateProductInListing({
-                productId,
-                updatedProduct: { status: newStatus }
-            }));
+            // Use Redux thunk for API call
+            try {
+                await dispatch(updateProduct({
+                    productId,
+                    productData: { status: newStatus === 'active' ? 'ACTIVE' : 'INACTIVE' }
+                }));
+            } catch (error) {
+                console.error('Error updating product status:', error);
+                alert('Failed to update product status: ' + error.message);
+            }
         }
     };
 
@@ -91,14 +105,18 @@ const ProductList = ({ products: propProducts, onRemove, onModify }) => {
         <div>
             {/* Product Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {products.map((product) => (
-                    <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden">
+                {products.map((product, index) => (
+                    <div key={product.id || `product-${index}`} className="bg-white rounded-lg shadow-md overflow-hidden">
                         {/* Product Image */}
                         <div className="relative">
                             <img 
-                                src={product.image} 
-                                alt={product.name}
+                                src={product.image || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='} 
+                                alt={product.name || 'Product'}
                                 className="w-full h-48 object-cover"
+                                onError={(e) => {
+                                    console.log('Image load error for product:', product);
+                                    e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==';
+                                }}
                             />
                             <div className="absolute top-2 right-2">
                                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${

@@ -279,16 +279,6 @@ export const fetchSellerInfoAPI = async (token) => {
     }
 };
 
-// New API: Fetch seller's listing products
-export const fetchSellerProductsAPI = async (token) => {
-    console.log("Fetching seller products for token:", token);
-    const sellerId = 1; // Simulated from token
-    const seller = sellersInfo.find(s => s.id === sellerId);
-    if (!seller) {
-        throw new Error("Seller not found");
-    }
-    return simulateNetworkDelay(seller.listingProducts);
-};
 
 // New API: Update seller information
 export const updateSellerInfoAPI = async (token, updatedInfo) => {
@@ -376,6 +366,118 @@ export const updateSellerPasswordAPI = async (token, passwordData) => {
         return data;
     } catch (error) {
         console.error('Error updating seller password:', error);
+        throw error;
+    }
+};
+
+// Product Management API Functions
+
+// Fetch seller's products
+export const fetchSellerProductsAPI = async (token) => {
+    console.log("Fetching seller products for token:", token);
+    
+    try {
+        const response = await fetch('http://localhost:5000/seller/listproducts', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to fetch products');
+        }
+
+        const data = await response.json();
+        console.log('Fetched products:', data);
+        return data.products || [];
+    } catch (error) {
+        console.error('Error fetching seller products:', error);
+        throw error;
+    }
+};
+
+// Add new product
+export const addProductAPI = async (token, productData) => {
+    console.log("Adding product for token:", token, productData);
+    
+    try {
+        const response = await fetch('http://localhost:5000/seller/addproducts', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(productData),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to add product');
+        }
+
+        const data = await response.json();
+        console.log('Product added successfully:', data);
+        return data.product;
+    } catch (error) {
+        console.error('Error adding product:', error);
+        throw error;
+    }
+};
+
+// Update existing product
+export const updateProductAPI = async (token, productId, productData) => {
+    console.log("Updating product for token:", token, productId, productData);
+    
+    try {
+        const response = await fetch(`http://localhost:5000/seller/updateproducts/${productId}`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(productData),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to update product');
+        }
+
+        const data = await response.json();
+        console.log('Product updated successfully:', data);
+        return data.product;
+    } catch (error) {
+        console.error('Error updating product:', error);
+        throw error;
+    }
+};
+
+// Delete product
+export const deleteProductAPI = async (token, productId) => {
+    console.log("Deleting product for token:", token, productId);
+    
+    try {
+        const response = await fetch(`http://localhost:5000/seller/deleteproducts/${productId}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to delete product');
+        }
+
+        const data = await response.json();
+        console.log('Product deleted successfully:', data);
+        return data;
+    } catch (error) {
+        console.error('Error deleting product:', error);
         throw error;
     }
 };

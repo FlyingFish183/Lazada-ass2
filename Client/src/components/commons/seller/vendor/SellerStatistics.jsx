@@ -15,12 +15,12 @@ const SellerStatistics = ({ products: propProducts, shopData: propShopData }) =>
     const shopData = reduxSellerInfo.businessName ? reduxSellerInfo : (propShopData || {});
 
     useEffect(() => {
-        // Only fetch data if we don't have it and we're not already loading
-        if ((!propProducts || !propShopData) && status !== 'loading' && reduxProducts.length === 0 && !reduxSellerInfo.businessName) {
+        // Only fetch seller info if we don't have it and we're not already loading
+        if (!propShopData && status !== 'loading' && !reduxSellerInfo.businessName) {
             dispatch(fetchSellerInfo());
-            dispatch(fetchSellerProducts());
         }
-    }, [dispatch, propProducts, propShopData, status, reduxProducts.length, reduxSellerInfo.businessName]);
+        // Note: ProductList component will handle fetching products
+    }, [dispatch, propShopData, status, reduxSellerInfo.businessName]);
     // Calculate statistics from products data
     const totalProducts = products.length;
     const activeProducts = products.filter(p => p.status === 'active').length;

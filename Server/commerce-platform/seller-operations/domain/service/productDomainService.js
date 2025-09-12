@@ -30,7 +30,10 @@ export default class ProductDomainService {
   }
 
   async listProductsForSeller(sellerId) {
-    return await this.productRepository.findAllBySeller(sellerId);
+    console.log('ProductDomainService: Listing products for sellerId:', sellerId);
+    const products = await this.productRepository.findAllBySeller(sellerId);
+    console.log('ProductDomainService: Retrieved products:', products);
+    return products;
   }
 
   async updateProductForSeller(sellerId, productId, payload) {
@@ -43,5 +46,19 @@ export default class ProductDomainService {
     const updated = await this.productRepository.updateByIdAndSeller(productId, sellerId, update);
     if (!updated) throw new Error('Product not found or not owned by seller');
     return updated;
+  }
+
+  async deleteProductForSeller(sellerId, productId) {
+    // First verify the product belongs to the seller
+    const product = await this.productRepository.findByIdAndSeller(productId, sellerId);
+    if (!product) throw new Error('Product not found or not owned by seller');
+    
+    // Delete the product
+    await this.productRepository.deleteById(productId);
+    
+    // Remove reference from seller aggregate
+    await this.sellerGateway.removeListingProduct(sellerId, productId);
+    
+    return { success: true };
   }
 }

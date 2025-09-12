@@ -5,7 +5,10 @@ import {
     fetchSellerInfoAPI, 
     fetchSellerProductsAPI, 
     updateSellerInfoAPI,
-    updateSellerPasswordAPI
+    updateSellerPasswordAPI,
+    addProductAPI,
+    updateProductAPI,
+    deleteProductAPI
 } from "./shopStatictisAPI.js";
 
 // Async thunk for fetching shop statistics (for public view)
@@ -59,6 +62,7 @@ export const fetchSellerProducts = createAsyncThunk(
             }
             
             const response = await fetchSellerProductsAPI(token);
+            console.log('Thunk: fetchSellerProducts response:', response);
             return response;
         } catch (err) {
             return rejectWithValue(err.message || "Failed to fetch seller products");
@@ -117,6 +121,89 @@ export const updateSellerPassword = createAsyncThunk(
             return response;
         } catch (err) {
             return rejectWithValue(err.message || "Failed to update password");
+        }
+    }
+);
+
+// Product Management Thunks
+
+// Add new product
+export const addProduct = createAsyncThunk(
+    "shop/addProduct",
+    async (productData, { rejectWithValue, getState }) => {
+        try {
+            const { auth } = getState();
+            let token = auth.token;
+            
+            // If token is not in Redux state, try to get it from localStorage
+            if (!token) {
+                token = localStorage.getItem('authToken');
+                if (!token) {
+                    return rejectWithValue("No authentication token found");
+                }
+            }
+            
+            console.log('Thunk: addProduct called with:', { token, productData });
+            
+            const response = await addProductAPI(token, productData);
+            return response;
+        } catch (err) {
+            console.error('Thunk: addProduct error:', err);
+            return rejectWithValue(err.message || "Failed to add product");
+        }
+    }
+);
+
+// Update existing product
+export const updateProduct = createAsyncThunk(
+    "shop/updateProduct",
+    async ({ productId, productData }, { rejectWithValue, getState }) => {
+        try {
+            const { auth } = getState();
+            let token = auth.token;
+            
+            // If token is not in Redux state, try to get it from localStorage
+            if (!token) {
+                token = localStorage.getItem('authToken');
+                if (!token) {
+                    return rejectWithValue("No authentication token found");
+                }
+            }
+            
+            console.log('Thunk: updateProduct called with:', { token, productId, productData });
+            
+            const response = await updateProductAPI(token, productId, productData);
+            return response;
+        } catch (err) {
+            console.error('Thunk: updateProduct error:', err);
+            return rejectWithValue(err.message || "Failed to update product");
+        }
+    }
+);
+
+// Delete product
+export const deleteProduct = createAsyncThunk(
+    "shop/deleteProduct",
+    async (productId, { rejectWithValue, getState }) => {
+        try {
+            const { auth } = getState();
+            let token = auth.token;
+            
+            // If token is not in Redux state, try to get it from localStorage
+            if (!token) {
+                token = localStorage.getItem('authToken');
+                if (!token) {
+                    return rejectWithValue("No authentication token found");
+                }
+            }
+            
+            console.log('Thunk: deleteProduct called with:', { token, productId });
+            
+            const response = await deleteProductAPI(token, productId);
+            return { productId, response };
+        } catch (err) {
+            console.error('Thunk: deleteProduct error:', err);
+            return rejectWithValue(err.message || "Failed to delete product");
         }
     }
 );
