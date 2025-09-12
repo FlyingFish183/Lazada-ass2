@@ -30,7 +30,7 @@ export const fetchCustomerInfoAPI = async (token) => {
 // API Connection to retrieve shopping cart information
 export const fetchShoppingCartAPI = async (token) => {
   try {
-    const res = await fetch("http://localhost:3000/customer/cart", {
+    const res = await fetch(`${BASE_URL}/customer/cart`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -53,7 +53,7 @@ export const fetchShoppingCartAPI = async (token) => {
 // API Connection to add an item to the cart
 export const addToShoppingCartAPI = async (token, productId, itemData) => {
   try {
-    const res = await fetch(`http://localhost:3000/customer/cart/${productId}`, {
+    const res = await fetch(`${BASE_URL}/customer/cart/${productId}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -77,7 +77,7 @@ export const addToShoppingCartAPI = async (token, productId, itemData) => {
 // API Connection to retrieve Customer Shopping History
 export const fetchShoppingHistoryAPI = async (token) => {
   try {
-    const res = await fetch("http://localhost:3000/orders", {
+    const res = await fetch(`${BASE_URL}/orders`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -100,7 +100,7 @@ export const fetchShoppingHistoryAPI = async (token) => {
 // API Connection to retrieve Active Orders
 export const fetchActiveOrdersAPI = async (token) => {
   try {
-    const res = await fetch("http://localhost:3000/orders/active", {
+    const res = await fetch(`${BASE_URL}/orders/active`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -123,7 +123,7 @@ export const fetchActiveOrdersAPI = async (token) => {
 // API Connection to Update Shopping Cart Information
 export const updateShoppingCartAPI = async (token, productId, updateData) => {
   try {
-    const res = await fetch(`http://localhost:3000/customer/cart/${productId}`, {
+    const res = await fetch(`${BASE_URL}/customer/cart/${productId}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -147,7 +147,7 @@ export const updateShoppingCartAPI = async (token, productId, updateData) => {
 //API Connection to delete information from the Shopping Cart
 export const deleteShoppingCartItemAPI = async (token, productId) => {
   try {
-    const res = await fetch(`http://localhost:3000/customer/cart/${productId}`, {
+    const res = await fetch(`${BASE_URL}/customer/cart/${productId}`, {
       method: "DELETE",
       headers: {
         "Authorization": `Bearer ${token}`, 
@@ -169,7 +169,7 @@ export const deleteShoppingCartItemAPI = async (token, productId) => {
 // API Connection to create an order and proceed to checkout
 export const createOrderAPI = async (token, orderData) => {
   try {
-    const res = await fetch("http://localhost:3000/orders", {
+    const res = await fetch(`${BASE_URL}/orders`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
