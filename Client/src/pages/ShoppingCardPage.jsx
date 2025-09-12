@@ -20,11 +20,28 @@ const ShoppingCartPage = () => {
 
     // Fetch product details when the component mounts or cart items change
     useEffect(() => {
-        if (productsStatus === "idle" && cartItems.length > 0) {
-            const productIds = cartItems.map((item) => item.productId);
-            dispatch(fetchProductsDummy(productIds)); // Fetch products for the cart
-        }
-    }, [dispatch, productsStatus, cartItems]);
+        const loadCart = async () => {
+            if (productsStatus === "idle") {
+                try {
+                    const token = localStorage.getItem("token");
+                    const cart = await fetchShoppingCartAPI(token);
+
+                    // Dispatch Redux action to store cart items
+                    dispatch(setCartItems(cart));
+
+                    // Now fetch product details
+                    if (cart.length > 0) {
+                        const productIds = cart.map((item) => item.productId);
+                        dispatch(fetchProducts(productIds));
+                    }
+                } catch (error) {
+                    console.error("Failed to load cart:", error);
+                }
+            }
+        };
+
+        loadCart();
+    }, [dispatch, productsStatus]);
 
     // Map cart items to include product details
     const cartWithDetails = cartItems

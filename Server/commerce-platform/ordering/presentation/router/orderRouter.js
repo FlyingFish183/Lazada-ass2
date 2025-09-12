@@ -53,6 +53,14 @@ export default function createOrderRouter(hubApplicationService) {
     (req, res) => orderController.getOrders(req, res)
   );
 
+  // GET /orders/active - Get all active orders
+  router.get(
+    '/active',
+    AuthMiddleware.authenticate,
+    requireCustomer,
+    (req, res) => orderController.getActiveOrders(req, res)
+  );
+
   // GET /orders/:orderId - Get specific order
   router.get(
     '/:orderId',

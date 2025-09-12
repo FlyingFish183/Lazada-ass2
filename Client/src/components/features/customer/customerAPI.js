@@ -27,22 +27,167 @@ export const fetchCustomerInfoAPI = async (token) => {
     }
 };
 
+// API Connection to retrieve shopping cart information
 export const fetchShoppingCartAPI = async (token) => {
-    // TODO: Implement shopping cart API when backend is ready
-    console.log("Fetching shopping cart for token:", token);
+  try {
+    const res = await fetch("http://localhost:3000/customer/cart", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`, 
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to fetch cart: ${res.status}`);
+    }
+
+    const data = await res.json();
+    return data;
+  } catch (error) {
+    console.error("Error fetching shopping cart:", error);
     return [];
+  }
 };
 
+// API Connection to add an item to the cart
+export const addToShoppingCartAPI = async (token, productId, itemData) => {
+  try {
+    const res = await fetch(`http://localhost:3000/customer/cart/${productId}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`, 
+      },
+      body: JSON.stringify(itemData),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to add to cart: ${res.status}`);
+    }
+
+    const data = await res.json();
+    return data;
+  } catch (error) {
+    console.error("Error adding to shopping cart:", error);
+    throw error;
+  }
+};
+
+// API Connection to retrieve Customer Shopping History
 export const fetchShoppingHistoryAPI = async (token) => {
-    // TODO: Implement shopping history API when backend is ready
-    console.log("Fetching shopping history for token:", token);
+  try {
+    const res = await fetch("http://localhost:3000/orders", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`, 
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to fetch shopping history: ${res.status}`);
+    }
+
+    const data = await res.json();
+    return data; 
+  } catch (error) {
+    console.error("Error fetching shopping history:", error);
     return [];
+  }
 };
 
-export const updateShoppingCartAPI = async (token, newCart) => {
-    // TODO: Implement update shopping cart API when backend is ready
-    console.log("Updating shopping cart for token:", token);
-    return newCart;
+// API Connection to retrieve Active Orders
+export const fetchActiveOrdersAPI = async (token) => {
+  try {
+    const res = await fetch("http://localhost:3000/orders/active", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to fetch active orders: ${res.status}`);
+    }
+
+    const data = await res.json();
+    return data; 
+  } catch (error) {
+    console.error("Error fetching active orders:", error);
+    return [];
+  }
+};
+
+// API Connection to Update Shopping Cart Information
+export const updateShoppingCartAPI = async (token, productId, updateData) => {
+  try {
+    const res = await fetch(`http://localhost:3000/customer/cart/${productId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+      body: JSON.stringify(updateData), 
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to update cart: ${res.status}`);
+    }
+
+    const data = await res.json();
+    return data;
+  } catch (error) {
+    console.error("Error updating shopping cart:", error);
+    throw error;
+  }
+};
+
+//API Connection to delete information from the Shopping Cart
+export const deleteShoppingCartItemAPI = async (token, productId) => {
+  try {
+    const res = await fetch(`http://localhost:3000/customer/cart/${productId}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": `Bearer ${token}`, 
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to delete cart item: ${res.status}`);
+    }
+
+    const data = await res.json(); 
+    return data;
+  } catch (error) {
+    console.error("Error deleting shopping cart item:", error);
+    throw error;
+  }
+};
+
+// API Connection to create an order and proceed to checkout
+export const createOrderAPI = async (token, orderData) => {
+  try {
+    const res = await fetch("http://localhost:3000/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+      body: JSON.stringify(orderData),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to create order: ${res.status}`);
+    }
+
+    const data = await res.json();
+    return data; 
+  } catch (error) {
+    console.error("Error creating order:", error);
+    throw error;
+  }
 };
 
 export const updateCustomerInfoAPI = async (token, updatedInfo) => {
