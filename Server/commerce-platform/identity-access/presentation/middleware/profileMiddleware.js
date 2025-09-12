@@ -36,17 +36,13 @@ export const sellerProfileUpdateValidation = [
   body('businessInfo').optional().isObject(),
   body('businessInfo.businessDescription').optional().isLength({ min: 1, max: 500 }).trim(),
   body('businessInfo.description').optional().isLength({ min: 1, max: 500 }).trim(),
-  // Forbid updating immutable bussinessName
-  body('bussinessName').custom((v) => {
-    if (v !== undefined) throw new Error('bussinessName cannot be updated');
-    return true;
-  }),
+  // Forbid updating immutable businessName
   body('businessName').custom((v) => {
-    if (v !== undefined) throw new Error('bussinessName cannot be updated');
+    if (v !== undefined) throw new Error('businessName cannot be updated');
     return true;
   }),
   body('businessInfo.businessName').custom((v) => {
-    if (v !== undefined) throw new Error('bussinessName cannot be updated');
+    if (v !== undefined) throw new Error('businessName cannot be updated');
     return true;
   }),
 ];

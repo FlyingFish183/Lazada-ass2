@@ -73,6 +73,25 @@ class ProfileController {
       res.status(400).json({ success: false, error: error.message });
     }
   }
+
+  static async updateSellerPassword(req, res) {
+    try {
+      const userId = req.user.userId;
+      const { currentPassword, newPassword } = req.body;
+      
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ 
+          success: false, 
+          error: "Current password and new password are required" 
+        });
+      }
+
+      await ProfileService.updateSellerPassword(userId, currentPassword, newPassword);
+      res.json({ success: true, message: "Password updated successfully" });
+    } catch (error) {
+      res.status(400).json({ success: false, error: error.message });
+    }
+  }
 }
 
 export default ProfileController;

@@ -8,7 +8,6 @@ import SellerLog from "../components/commons/seller/SellerLog.jsx";
 import SellerDashboardWithRedux from "../components/commons/seller/vendor/SellerDashboard.jsx";
 import ProductList from "../components/commons/seller/vendor/ProductList.jsx";
 import SellerStatistics from "../components/commons/seller/vendor/SellerStatistics.jsx";
-import ShopProfile from "../components/commons/seller/vendor/ShopProfile.jsx";
 
 import ShipperDashboardLayout from "../components/layouts/ShipperDashboardLayout.jsx";
 import ShipperLogLayout from "../components/layouts/ShipperLogLayout.jsx";
@@ -25,6 +24,7 @@ import ShipperOrderHistory from "../components/commons/shipper/ShipperOrderHisto
 import ShipperProfile from "../components/commons/profile/ShipperProfile.jsx";
 import ShipperLog from "../components/commons/shipper/ShipperLog.jsx";
 import CustomerProfile from "../components/commons/profile/CustomerProfile.jsx";
+import VendorProfile from "../components/commons/profile/VendorProfile.jsx";
 import UpdatePassword from "../components/commons/profile/UpdatePassword.jsx";
 
 const router = createBrowserRouter([
@@ -106,6 +106,14 @@ const router = createBrowserRouter([
         children: [
             { path: "log", element: <SellerLog /> },
             {
+                path: "profile/update-password",
+                element: (
+                    <ProtectedRoute allowedRole="seller">
+                        <UpdatePassword userType="seller" />
+                    </ProtectedRoute>
+                ),
+            },
+            {
                 path: "",
                 element: (
                     <ProtectedRoute allowedRole="seller">
@@ -125,7 +133,7 @@ const router = createBrowserRouter([
                         path: "profile",
                         element: (
                             <ProtectedRoute allowedRole="seller">
-                                <ShopProfile />
+                               <VendorProfile />
                             </ProtectedRoute>
                         ),
                     },

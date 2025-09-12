@@ -17,8 +17,7 @@ const ProductList = ({ products: propProducts, onRemove, onModify }) => {
     useEffect(() => {
         // Fetch products from Redux store if not using props
         if (!propProducts || propProducts.length === 0) {
-            const token = localStorage.getItem('sellerToken') || 'dummy-token';
-            dispatch(fetchSellerProducts(token));
+            dispatch(fetchSellerProducts());
         }
     }, [dispatch, propProducts]);
     const [editingProduct, setEditingProduct] = useState(null);

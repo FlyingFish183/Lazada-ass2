@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { updateCustomerPassword } from "../../features/customer/customerThunk.js";
 import { updateShipperPassword } from "../../features/shipper/shipperThunk.js";
+import { updateSellerPassword } from "../../features/shop/shopThunk.js";
 
 const UpdatePassword = ({ userType = "customer", onCancel }) => {
     const dispatch = useDispatch();
@@ -11,7 +12,19 @@ const UpdatePassword = ({ userType = "customer", onCancel }) => {
     // Select the appropriate state based on user type
     const customerState = useSelector((state) => state.customer);
     const shipperState = useSelector((state) => state.shipper);
-    const { status, error } = userType === "shipper" ? shipperState : customerState;
+    const shopState = useSelector((state) => state.shop);
+    
+    let status, error;
+    if (userType === "shipper") {
+        status = shipperState.status;
+        error = shipperState.error;
+    } else if (userType === "seller") {
+        status = shopState.sellerStatus;
+        error = shopState.error;
+    } else {
+        status = customerState.status;
+        error = customerState.error;
+    }
     
     const [formData, setFormData] = useState({
         currentPassword: "",
@@ -84,7 +97,15 @@ const UpdatePassword = ({ userType = "customer", onCancel }) => {
         }
         
         try {
-            const updateAction = userType === "shipper" ? updateShipperPassword : updateCustomerPassword;
+            let updateAction;
+            if (userType === "shipper") {
+                updateAction = updateShipperPassword;
+            } else if (userType === "seller") {
+                updateAction = updateSellerPassword;
+            } else {
+                updateAction = updateCustomerPassword;
+            }
+            
             const result = await dispatch(updateAction({
                 currentPassword: formData.currentPassword,
                 newPassword: formData.newPassword

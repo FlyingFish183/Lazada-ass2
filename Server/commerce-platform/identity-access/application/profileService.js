@@ -50,26 +50,36 @@ export class ProfileService {
     }
 
     static async updateSellerProfile(userId, updateData) {
+        console.log('Backend updateSellerProfile called with:', { userId, updateData });
+        
         const allowedFields = ['fullname', 'dateOfBirth', 'image', 'address', 'phone', 'businessDescription'];
         const inputData = { ...updateData };
+        
         // Map businessDescription from businessInfo if present
         const mappedBusinessDescription = inputData.businessDescription ?? inputData?.businessInfo?.businessDescription ?? inputData?.businessInfo?.description;
         if (mappedBusinessDescription !== undefined) inputData.businessDescription = mappedBusinessDescription;
-        // Forbid updating immutable bussinessName
+        
+        // Forbid updating immutable businessName
         if (
-            Object.prototype.hasOwnProperty.call(inputData, 'bussinessName') ||
             Object.prototype.hasOwnProperty.call(inputData, 'businessName') ||
             (inputData.businessInfo && Object.prototype.hasOwnProperty.call(inputData.businessInfo, 'businessName'))
         ) {
-            throw new Error('bussinessName cannot be updated');
+            throw new Error('businessName cannot be updated');
         }
+        
         const filteredData = {};
         allowedFields.forEach(field => {
             if (inputData[field] !== undefined) filteredData[field] = inputData[field];
         });
+        
+        console.log('Backend filteredData for update:', filteredData);
+        
         if (Object.keys(filteredData).length === 0) throw new Error('No valid fields to update');
+        
         const updated = await Seller.findByIdAndUpdate(userId, filteredData, { new: true, runValidators: true });
         if (!updated) throw new Error('User not found');
+        
+        console.log('Backend update successful, returning:', updated);
         return this._sanitizeUserData(updated);
     }
 
@@ -123,6 +133,30 @@ export class ProfileService {
     // Update shipper password specifically
     static async updateShipperPassword(userId, currentPassword, newPassword) {
         const user = await Shipper.findById(userId);
+        
+        if (!user) {
+            throw new Error('User not found');
+        }
+        
+        // Verify current password
+        const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
+        if (!isCurrentPasswordValid) {
+            throw new Error('Current password is incorrect');
+        }
+        
+        // Hash new password
+        const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+        
+        // Update password
+        user.password = hashedNewPassword;
+        await user.save();
+        
+        return { message: 'Password updated successfully' };
+    }
+
+    // Update seller password specifically
+    static async updateSellerPassword(userId, currentPassword, newPassword) {
+        const user = await Seller.findById(userId);
         
         if (!user) {
             throw new Error('User not found');

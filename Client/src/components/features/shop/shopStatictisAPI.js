@@ -237,14 +237,46 @@ export function fetchShopStatisticById(shopId) {
 // New API: Fetch seller information by token (for seller dashboard)
 export const fetchSellerInfoAPI = async (token) => {
     console.log("Fetching seller info for token:", token);
-    // Simulate token validation and return seller info
-    // In real implementation, you'd decode the token to get seller ID
-    const sellerId = 1; // Simulated from token
-    const seller = sellersInfo.find(s => s.id === sellerId);
-    if (!seller) {
-        throw new Error("Seller not found");
+    
+    try {
+        const response = await fetch('http://localhost:5000/auth/seller', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to fetch seller info');
+        }
+
+        const data = await response.json();
+        
+        // Map backend response to frontend format
+        const mappedData = {
+            username: data.data.username,
+            password: data.data.password, // Only for display purposes
+            img: data.data.image,
+            address: data.data.address ? 
+                (typeof data.data.address === 'string' ? data.data.address : 
+                 `${data.data.address.street || ''}${data.data.address.district ? ', ' + data.data.address.district : ''}${data.data.address.city ? ', ' + data.data.address.city : ''}${data.data.address.country ? ', ' + data.data.address.country : ''}`) : 
+                '',
+            phone: data.data.phone,
+            businessName: data.data.businessName,
+            businessDescription: data.data.businessDescription,
+            listingProducts: data.data.listingProduct || [],
+            totalSales: 0, // This would need to be calculated from orders
+            joinedDate: data.data.createdAt ? new Date(data.data.createdAt).toISOString().split('T')[0] : null,
+            isVerified: data.data.isActive || false,
+        };
+
+        return mappedData;
+    } catch (error) {
+        console.error('Error fetching seller info:', error);
+        throw error;
     }
-    return simulateNetworkDelay(seller);
 };
 
 // New API: Fetch seller's listing products
@@ -261,15 +293,89 @@ export const fetchSellerProductsAPI = async (token) => {
 // New API: Update seller information
 export const updateSellerInfoAPI = async (token, updatedInfo) => {
     console.log("Updating seller info for token:", token, updatedInfo);
-    const sellerId = 1; // Simulated from token
-    const sellerIndex = sellersInfo.findIndex(s => s.id === sellerId);
-    if (sellerIndex === -1) {
-        throw new Error("Seller not found");
+    
+    try {
+        // Map frontend format to backend format
+        const backendUpdateData = {
+            image: updatedInfo.img || '',
+            address: updatedInfo.address,
+            phone: updatedInfo.phone,
+            businessDescription: updatedInfo.businessDescription,
+            // Note: businessName is immutable in backend, so we don't include it
+        };
+
+        console.log('Sending update data to backend:', JSON.stringify(backendUpdateData, null, 2));
+        
+        const response = await fetch('http://localhost:5000/profile/seller', {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(backendUpdateData),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            console.error('Backend validation error:', errorData);
+            throw new Error(Array.isArray(errorData.error) ? errorData.error.map(e => e.msg).join(', ') : errorData.error || 'Failed to update seller info');
+        }
+
+        const data = await response.json();
+        console.log('Backend update response data:', data);
+        console.log('Backend update response data.user:', data.user);
+        
+        // Map backend response back to frontend format
+        const mappedData = {
+            username: data.user?.username || data.username,
+            password: data.user?.password || data.password, // Only for display purposes
+            img: data.user?.image || data.image,
+            address: data.user?.address || data.address,
+            phone: data.user?.phone || data.phone,
+            businessName: data.user?.businessName || data.businessName,
+            businessDescription: data.user?.businessDescription || data.businessDescription,
+            listingProducts: data.user?.listingProduct || data.listingProduct || [],
+            totalSales: 0, // This would need to be calculated from orders
+            joinedDate: data.user?.createdAt || data.createdAt ? new Date(data.user?.createdAt || data.createdAt).toISOString().split('T')[0] : null,
+            isVerified: data.user?.isActive || data.isActive || false,
+        };
+        
+        console.log('Mapped update response data:', mappedData);
+        console.log('Mapped update response data fields:', {
+            img: mappedData.img,
+            phone: mappedData.phone,
+            businessDescription: mappedData.businessDescription,
+            address: mappedData.address
+        });
+
+        return mappedData;
+    } catch (error) {
+        console.error('Error updating seller info:', error);
+        throw error;
     }
-    
-    // Update seller info (excluding sensitive fields)
-    const { password, ...safeUpdates } = updatedInfo;
-    sellersInfo[sellerIndex] = { ...sellersInfo[sellerIndex], ...safeUpdates };
-    
-    return simulateNetworkDelay(sellersInfo[sellerIndex]);
+};
+
+// API: Update seller password
+export const updateSellerPasswordAPI = async (token, passwordData) => {
+    try {
+        const response = await fetch('http://localhost:5000/profile/seller/password', {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(passwordData),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to update password');
+        }
+
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Error updating seller password:', error);
+        throw error;
+    }
 };

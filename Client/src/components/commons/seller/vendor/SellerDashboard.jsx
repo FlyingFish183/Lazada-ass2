@@ -8,7 +8,7 @@ import { fetchSellerInfo, fetchSellerProducts, updateSellerInfo } from '../../..
 import { selectSellerInfo, selectSellerProducts, selectSellerStatus, addProductToListing } from '../../../features/shop/shopInforSlice.js';
 import ProductList from './ProductList.jsx';
 import AddProductForm from './AddProductForm.jsx';
-import ShopProfile from './ShopProfile.jsx';
+import VendorProfile from '../../profile/VendorProfile.jsx';
 import SellerStatistics from './SellerStatistics.jsx';
 import { FaStore, FaChartBar, FaPlus, FaList, FaUser, FaSignOutAlt, FaHome } from 'react-icons/fa';
 import { logout } from '../../../features/auth/authSlice.js';
@@ -29,10 +29,13 @@ const SellerDashboardWithRedux = () => {
 
     useEffect(() => {
         // Fetch seller data when component mounts
-        const token = localStorage.getItem('sellerToken') || 'dummy-token';
-        dispatch(fetchSellerInfo(token));
-        dispatch(fetchSellerProducts(token));
-    }, [dispatch]);
+        const token = localStorage.getItem('authToken') || 'dummy-token';
+        // Only fetch if not already loaded
+        if (sellerInfo.businessName === null) {
+            dispatch(fetchSellerInfo());
+        }
+        dispatch(fetchSellerProducts());
+    }, [dispatch, sellerInfo.businessName]);
 
     // Transform Redux data to match existing component props format
     const shopData = {
@@ -62,10 +65,6 @@ const SellerDashboardWithRedux = () => {
         setShowAddProduct(false);
     };
 
-    const updateShopProfile = (updatedData) => {
-        // Dispatch action to update seller info via Redux slice
-        dispatch(updateSellerInfo(updatedData));
-    };
 
     // Component for Products page
     const ProductsPage = () => (
@@ -85,7 +84,7 @@ const SellerDashboardWithRedux = () => {
     );
 
     // Component for Profile page
-    const ProfilePage = () => <ShopProfile shopData={shopData} onUpdate={updateShopProfile} />;
+    const ProfilePage = () => <VendorProfile />;
 
     // Component for Statistics page
     const StatisticsPage = () => <SellerStatistics />;

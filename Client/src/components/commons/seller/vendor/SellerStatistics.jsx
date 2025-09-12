@@ -17,9 +17,8 @@ const SellerStatistics = ({ products: propProducts, shopData: propShopData }) =>
     useEffect(() => {
         // Only fetch data if we don't have it and we're not already loading
         if ((!propProducts || !propShopData) && status !== 'loading' && reduxProducts.length === 0 && !reduxSellerInfo.businessName) {
-            const token = localStorage.getItem('sellerToken') || 'dummy-token';
-            dispatch(fetchSellerInfo(token));
-            dispatch(fetchSellerProducts(token));
+            dispatch(fetchSellerInfo());
+            dispatch(fetchSellerProducts());
         }
     }, [dispatch, propProducts, propShopData, status, reduxProducts.length, reduxSellerInfo.businessName]);
     // Calculate statistics from products data

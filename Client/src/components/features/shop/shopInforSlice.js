@@ -13,6 +13,7 @@ const initialState = {
     address: null,
     phone: null,
     businessName: null,
+    businessDescription: null,
     listingProducts: [],
     totalSales: 0,
     joinedDate: null,
@@ -77,6 +78,7 @@ export const shopSlice = createSlice({
                 state.address = action.payload.address;
                 state.phone = action.payload.phone;
                 state.businessName = action.payload.businessName;
+                state.businessDescription = action.payload.businessDescription;
                 state.listingProducts = action.payload.listingProducts;
                 state.totalSales = action.payload.totalSales;
                 state.joinedDate = action.payload.joinedDate;
@@ -93,13 +95,54 @@ export const shopSlice = createSlice({
             })
             
             // Update seller info
+            .addCase(updateSellerInfo.pending, (state) => {
+                state.sellerStatus = "loading";
+            })
             .addCase(updateSellerInfo.fulfilled, (state, action) => {
                 const updatedInfo = action.payload;
-                Object.keys(updatedInfo).forEach(key => {
-                    if (key in state) {
-                        state[key] = updatedInfo[key];
-                    }
+                console.log('Redux: updateSellerInfo fulfilled with payload:', updatedInfo);
+                console.log('Redux: Current state before update:', {
+                    img: state.img,
+                    phone: state.phone,
+                    businessDescription: state.businessDescription,
+                    address: state.address
                 });
+                
+                // Update individual fields
+                if (updatedInfo.img !== undefined) {
+                    console.log('Redux: Updating img from', state.img, 'to', updatedInfo.img);
+                    state.img = updatedInfo.img;
+                }
+                if (updatedInfo.phone !== undefined) {
+                    console.log('Redux: Updating phone from', state.phone, 'to', updatedInfo.phone);
+                    state.phone = updatedInfo.phone;
+                }
+                if (updatedInfo.businessDescription !== undefined) {
+                    console.log('Redux: Updating businessDescription from', state.businessDescription, 'to', updatedInfo.businessDescription);
+                    state.businessDescription = updatedInfo.businessDescription;
+                }
+                
+                // Handle address as object
+                if (updatedInfo.address !== undefined) {
+                    console.log('Redux: Updating address from', state.address, 'to', updatedInfo.address);
+                    state.address = updatedInfo.address;
+                }
+                
+                // Set status to succeeded
+                state.sellerStatus = "succeeded";
+                
+                console.log('Redux: Final state after seller info update:', {
+                    img: state.img,
+                    phone: state.phone,
+                    businessDescription: state.businessDescription,
+                    address: state.address,
+                    sellerStatus: state.sellerStatus
+                });
+            })
+            .addCase(updateSellerInfo.rejected, (state, action) => {
+                console.log('Redux: updateSellerInfo rejected with error:', action.payload);
+                state.sellerStatus = "failed";
+                state.error = action.payload;
             });
     },
 });
