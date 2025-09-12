@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 import { useEffect, useState } from "react";
 import CartControls from "../components/commons/shoppingCard/CardControls.jsx";
 import CartItem from "../components/commons/shoppingCard/CardItem.jsx";

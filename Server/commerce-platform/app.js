@@ -1,4 +1,10 @@
-// app.js
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
@@ -12,7 +18,6 @@ import cartRouter from './customer-experience/presentation/router/cartRouter.js'
 import hubRouter from './hub-operations/presentation/router/hubRouter.js';
 import createOrderRouter from './ordering/presentation/router/orderRouter.js';
 import shipperOrderRouter from './shipper-operations/presentation/router/shipperOrderRouter.js';
-// Hub-operations dependencies
 import { HubApplicationService } from './hub-operations/application/HubApplicationService.js';
 import { HubDomainService } from './hub-operations/domain/services/HubDomainService.js';
 import { MongoHubRepository } from './hub-operations/infrastructure/repositories/MongoHubRepository.js';
@@ -85,10 +90,10 @@ app.use((err, req, res, next) => {
 const initializeApp = async () => {
     try {
         await dbConnection.connect();
-        console.log('🚀 Application initialized successfully');
-        console.log('📦 Gateway-based order-hub allocation enabled');
+        console.log('Application initialized successfully');
+        console.log('Gateway-based order-hub allocation enabled');
     } catch (error) {
-        console.error('❌ Failed to initialize application:', error);
+        console.error('Failed to initialize application:', error);
         process.exit(1);
     }
 };

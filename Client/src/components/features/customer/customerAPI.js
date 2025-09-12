@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 // customerAPI.js
 import axios from 'axios';
 
@@ -190,6 +197,7 @@ export const createOrderAPI = async (token, orderData) => {
   }
 };
 
+// API Connection to Update Customer Information
 export const updateCustomerInfoAPI = async (token, updatedInfo) => {
     try {
         console.log("Updating customer info for token:", token, updatedInfo);
