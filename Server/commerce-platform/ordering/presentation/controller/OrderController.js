@@ -55,6 +55,16 @@ export default class OrderController {
     }
   }
 
+  getActiveOrders(req, res) {
+    const orders = this.service
+      .getOrdersForCustomer(req.user.id)
+      .filter(order =>
+        ["PENDING", "CONFIRMED", "SHIPPED"].includes(order.status)
+      );
+
+    res.json(orders);
+  }
+
   async getOrderById(req, res) {
     try {
       const customerId = req.user.userId;

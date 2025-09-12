@@ -17,6 +17,7 @@ export default class CartDomainService {
     // Combine cart items with product details
     return cartItems.map(item => {
       const product = products.find(p => String(p._id) === String(item.productId));
+      console.log("hellow")
       return {
         ...item,
         product: product || null
