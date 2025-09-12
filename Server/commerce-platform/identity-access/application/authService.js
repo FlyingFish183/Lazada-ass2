@@ -77,7 +77,7 @@ export class AuthService {
     }
     
     static async registerShipper(userData) {
-        const { username, email, password, fullname, dateOfBirth, image, address, phone, hub } = userData;
+        const { username, email, password, fullname, dateOfBirth, image, address, phone, hub, vehicleInfo } = userData;
         
         // Check if user already exists
         await this._checkUserExists(username, email);
@@ -96,16 +96,17 @@ export class AuthService {
             address,
             phone,
             hub, // The hub ID the shipper is assigned to
+            vehicleInfo, // Include vehicle information
             role: 'shipper',
         });
 
         // Add shipper to the hub via the gateway
         if (savedShipper && hub) {
             try {
-                await this.hubGateway.addShipperToHub(hub, savedShipper._id.toString());
+                await this.hubGateway.addShipperToHub(hub, savedShipper.userID);
             } catch (gatewayError) {
                 // Log the error but don't fail the registration, as the user is already created
-                console.error(`Failed to add shipper ${savedShipper._id} to hub ${hub}:`, gatewayError);
+                console.error(`Failed to add shipper ${savedShipper.userID} to hub ${hub}:`, gatewayError);
             }
         }
 
@@ -136,7 +137,8 @@ export class AuthService {
         
         return {
             user: this._sanitizeUserData(user),
-            token
+            token,
+            userId: user.userID || user._id
         };
     }
     

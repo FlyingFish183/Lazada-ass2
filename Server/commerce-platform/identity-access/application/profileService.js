@@ -31,11 +31,18 @@ export class ProfileService {
     
     // Update profiles by role (split by your request)
     static async updateCustomerProfile(userId, updateData) {
-        const allowedFields = ['fullname', 'dateOfBirth', 'image', 'address', 'phone'];
+        console.log('Backend received updateData:', JSON.stringify(updateData, null, 2));
+        console.log('Backend address type:', typeof updateData.address);
+        console.log('Backend address value:', updateData.address);
+        
+        const allowedFields = ['fullname', 'dateOfBirth', 'image', 'email', 'address', 'phone'];
         const filteredData = {};
         allowedFields.forEach(field => {
             if (updateData[field] !== undefined) filteredData[field] = updateData[field];
         });
+        
+        console.log('Filtered data before save:', JSON.stringify(filteredData, null, 2));
+        
         if (Object.keys(filteredData).length === 0) throw new Error('No valid fields to update');
         const updated = await Customer.findByIdAndUpdate(userId, filteredData, { new: true, runValidators: true });
         if (!updated) throw new Error('User not found');
@@ -67,20 +74,74 @@ export class ProfileService {
     }
 
     static async updateShipperProfile(userId, updateData) {
-        const allowedFields = ['fullname', 'dateOfBirth', 'image', 'address', 'phone', 'hub'];
+        console.log('updateShipperProfile called with:', { userId, updateData });
+        
+        const allowedFields = ['fullname', 'dateOfBirth', 'image', 'email', 'address', 'phone', 'vehicleInfo'];
         const inputData = { ...updateData };
-        if (inputData.hub !== undefined) {
-            const isObjectId = typeof inputData.hub === 'string' && /^[a-fA-F0-9]{24}$/.test(inputData.hub);
-            if (!isObjectId) throw new Error('hub must be a valid ObjectId');
-        }
+        
+        // Remove hub validation since we're not updating hub from frontend
         const filteredData = {};
         allowedFields.forEach(field => {
             if (inputData[field] !== undefined) filteredData[field] = inputData[field];
         });
+        
+        console.log('Filtered data for update:', filteredData);
+        
         if (Object.keys(filteredData).length === 0) throw new Error('No valid fields to update');
+        
         const updated = await Shipper.findByIdAndUpdate(userId, filteredData, { new: true, runValidators: true });
         if (!updated) throw new Error('User not found');
+        
+        console.log('Profile updated successfully');
         return this._sanitizeUserData(updated);
+    }
+    
+    // Update customer password specifically
+    static async updateCustomerPassword(userId, currentPassword, newPassword) {
+        const user = await Customer.findById(userId);
+        
+        if (!user) {
+            throw new Error('User not found');
+        }
+        
+        // Verify current password
+        const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
+        if (!isCurrentPasswordValid) {
+            throw new Error('Current password is incorrect');
+        }
+        
+        // Hash new password
+        const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+        
+        // Update password
+        user.password = hashedNewPassword;
+        await user.save();
+        
+        return { message: 'Password updated successfully' };
+    }
+
+    // Update shipper password specifically
+    static async updateShipperPassword(userId, currentPassword, newPassword) {
+        const user = await Shipper.findById(userId);
+        
+        if (!user) {
+            throw new Error('User not found');
+        }
+        
+        // Verify current password
+        const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
+        if (!isCurrentPasswordValid) {
+            throw new Error('Current password is incorrect');
+        }
+        
+        // Hash new password
+        const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+        
+        // Update password
+        user.password = hashedNewPassword;
+        await user.save();
+        
+        return { message: 'Password updated successfully' };
     }
     
     // Change password

@@ -5,14 +5,23 @@ import {
     fetchOrderHistoryAPI, 
     fetchCurrentOrdersAPI,
     updateOrderStatusAPI,
-    updateShipperInfoAPI
+    updateShipperInfoAPI,
+    updateShipperProfileAPI,
+    updateShipperPasswordAPI
 } from "./shipperAPI.js";
 
 // Fetch shipper info
 export const fetchShipperInfo = createAsyncThunk(
     "shipper/fetchShipperInfo",
-    async (token, { rejectWithValue }) => {
+    async (_, { rejectWithValue, getState }) => {
         try {
+            const { auth } = getState();
+            const token = auth.token;
+            
+            if (!token) {
+                return rejectWithValue("No authentication token found");
+            }
+            
             const data = await fetchShipperInfoAPI(token);
             return data;
         } catch (err) {
@@ -24,12 +33,19 @@ export const fetchShipperInfo = createAsyncThunk(
 // Fetch order history
 export const fetchOrderHistory = createAsyncThunk(
     "shipper/fetchOrderHistory",
-    async (token, { rejectWithValue }) => {
+    async (_, { rejectWithValue, getState }) => {
         try {
+            const { auth } = getState();
+            const token = auth.token;
+            
+            if (!token) {
+                return rejectWithValue("No authentication token found");
+            }
+            
             const data = await fetchOrderHistoryAPI(token);
             return data;
         } catch (err) {
-            return rejectWithValue("Failed to fetch order history info");
+            return rejectWithValue(err.message || "Failed to fetch order history info");
         }
     }
 );
@@ -37,12 +53,19 @@ export const fetchOrderHistory = createAsyncThunk(
 // Fetch current orders
 export const fetchCurrentOrders = createAsyncThunk(
     "shipper/fetchCurrentOrders",
-    async (token, { rejectWithValue }) => {
+    async (_, { rejectWithValue, getState }) => {
         try {
+            const { auth } = getState();
+            const token = auth.token;
+            
+            if (!token) {
+                return rejectWithValue("No authentication token found");
+            }
+            
             const data = await fetchCurrentOrdersAPI(token);
             return data;
         } catch (err) {
-            return rejectWithValue("Failed to fetch current orders");
+            return rejectWithValue(err.message || "Failed to fetch current orders");
         }
     }
 );
@@ -50,8 +73,15 @@ export const fetchCurrentOrders = createAsyncThunk(
 // Update order status
 export const updateOrderStatus = createAsyncThunk(
     "shipper/updateOrderStatus",
-    async ({ token, orderId, status }, { rejectWithValue }) => {
+    async ({ orderId, status }, { rejectWithValue, getState }) => {
         try {
+            const { auth } = getState();
+            const token = auth.token;
+            
+            if (!token) {
+                return rejectWithValue("No authentication token found");
+            }
+            
             const data = await updateOrderStatusAPI(token, orderId, status);
             return data;
         } catch (err) {
@@ -63,12 +93,45 @@ export const updateOrderStatus = createAsyncThunk(
 // Update shipper information
 export const updateShipperInfo = createAsyncThunk(
     "shipper/updateShipperInfo",
-    async ({ token, updatedInfo }, { rejectWithValue }) => {
+    async (updatedInfo, { rejectWithValue, getState }) => {
         try {
+            const { auth } = getState();
+            const token = auth.token;
+            
+            if (!token) {
+                return rejectWithValue("No authentication token found");
+            }
+            
             const data = await updateShipperInfoAPI(token, updatedInfo);
             return data;
         } catch (err) {
             return rejectWithValue(err.message || "Failed to update shipper info");
+        }
+    }
+);
+
+// Update shipper profile
+export const updateShipperProfile = createAsyncThunk(
+    "shipper/updateShipperProfile",
+    async (updatedInfo, { rejectWithValue }) => {
+        try {
+            const data = await updateShipperProfileAPI(updatedInfo);
+            return data;
+        } catch (err) {
+            return rejectWithValue(err.message || "Failed to update shipper profile");
+        }
+    }
+);
+
+// Update shipper password
+export const updateShipperPassword = createAsyncThunk(
+    "shipper/updateShipperPassword",
+    async (passwordData, { rejectWithValue }) => {
+        try {
+            const data = await updateShipperPasswordAPI(passwordData);
+            return data;
+        } catch (err) {
+            return rejectWithValue(err.message || "Failed to update password");
         }
     }
 );

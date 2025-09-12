@@ -1,14 +1,24 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchShipperInfo, fetchCurrentOrders, updateOrderStatus, updateShipperInfo } from "./shipperThunk.js";
+import { fetchShipperInfo, fetchCurrentOrders, updateOrderStatus, updateShipperInfo, updateShipperProfile, updateShipperPassword } from "./shipperThunk.js";
 
 // Reducer state
 const initialState = {
     username: null,
     password: null,   // only for dummy, usually don't store this
-    img: null,
+    fullname: null,
+    dateOfBirth: null,
+    image: null,
+    email: null,
     address: null,
     phone: null,
-    shippingHub: null,
+    hub: null,
+    vehicleInfo: {
+        vehicleType: null,
+        licensePlate: null
+    },
+    isActive: true,
+    orders: [],
+    lastLogin: null,
     historyOrderList: [],  // Orders that have been completed/delivered
     currentResponsibleOrderList: [],  // Orders currently being handled
     status: "idle",
@@ -67,10 +77,17 @@ export const shipperSlice = createSlice({
                 state.status = "succeeded";
                 state.username = action.payload.username;
                 state.password = action.payload.password;
-                state.img = action.payload.img;
-                state.phone = action.payload.phone;
+                state.fullname = action.payload.fullname;
+                state.dateOfBirth = action.payload.dateOfBirth;
+                state.image = action.payload.image;
+                state.email = action.payload.email;
                 state.address = action.payload.address;
-                state.shippingHub = action.payload.shippingHub;
+                state.phone = action.payload.phone;
+                state.hub = action.payload.hub;
+                state.vehicleInfo = action.payload.vehicleInfo;
+                state.isActive = action.payload.isActive;
+                state.orders = action.payload.orders;
+                state.lastLogin = action.payload.lastLogin;
                 state.historyOrderList = action.payload.historyOrderList;
                 state.currentResponsibleOrderList = action.payload.currentResponsibleOrderList;
             })
@@ -104,6 +121,31 @@ export const shipperSlice = createSlice({
                 state.currentResponsibleOrderList = action.payload.currentResponsibleOrderList;
             })
             .addCase(updateShipperInfo.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
+            })
+            // Profile update cases
+            .addCase(updateShipperProfile.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(updateShipperProfile.fulfilled, (state, action) => {
+                state.status = "succeeded";
+                // Update all profile fields
+                Object.assign(state, action.payload);
+            })
+            .addCase(updateShipperProfile.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
+            })
+            // Password update cases
+            .addCase(updateShipperPassword.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(updateShipperPassword.fulfilled, (state) => {
+                state.status = "succeeded";
+                // Password updated successfully - no state changes needed
+            })
+            .addCase(updateShipperPassword.rejected, (state, action) => {
                 state.status = "failed";
                 state.error = action.payload;
             });

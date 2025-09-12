@@ -19,6 +19,8 @@ const router = express.Router();
 const validate = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
+    console.log('Validation errors:', errors.array());
+    console.log('Request body that failed validation:', JSON.stringify(req.body, null, 2));
     return res.status(400).json({ success: false, error: errors.array() });
   }
   next();
@@ -52,6 +54,22 @@ router.put(
   shipperProfileUpdateValidation,
   validate,
   ProfileController.updateShipper
+);
+
+// PUT /profile/customer/password
+router.put(
+  "/customer/password",
+  AuthMiddleware.authenticate,
+  requireCustomer,
+  ProfileController.updateCustomerPassword
+);
+
+// PUT /profile/shipper/password
+router.put(
+  "/shipper/password",
+  AuthMiddleware.authenticate,
+  requireShipper,
+  ProfileController.updateShipperPassword
 );
 
 export default router;

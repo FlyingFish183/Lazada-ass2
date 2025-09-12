@@ -1,10 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchCustomerInfo, updateCustomerInfo } from "./customerThunk";
+import { fetchCustomerInfo, updateCustomerInfo, updateCustomerPassword } from "./customerThunk";
 
 const initialState = {
     username: null,
-    password: null,   // only for dummy, usually don’t store this
+    password: null,   // only for dummy, usually don't store this
     img: null,
+    email: null,
     address: null,
     phone: null,
     // Cart stores productId, quantity, and optional selected attributes (e.g., color)
@@ -64,16 +65,13 @@ export const customerSlice = createSlice({
                 state.status = "succeeded";
                 state.username = action.payload.username;
                 state.password = action.payload.password;
-                state.img = action.payload.img;
+                state.img = action.payload.image || action.payload.img;
+                state.email = action.payload.email;
                 state.phone = action.payload.phone;
                 state.address = action.payload.address;
-                // Ensure only productId, quantity, and color are stored
-                state.shoppingCart = action.payload.shoppingCart.map(p => ({
-                    productId: p.id,
-                    quantity: p.quantity || 1,
-                    color: p.color ?? null
-                }));
-                state.shoppingHistory = action.payload.shoppingHistory;
+                // Initialize shopping cart and history if not present
+                state.shoppingCart = action.payload.shoppingCart || [];
+                state.shoppingHistory = action.payload.shoppingHistory || [];
             })
             .addCase(fetchCustomerInfo.rejected, (state, action) => {
                 state.status = "failed";
@@ -84,19 +82,29 @@ export const customerSlice = createSlice({
             })
             .addCase(updateCustomerInfo.fulfilled, (state, action) => {
                 state.status = "succeeded";
-                state.username = action.payload.username;
-                state.password = action.payload.password;
-                state.img = action.payload.img;
-                state.phone = action.payload.phone;
-                state.address = action.payload.address;
-                state.shoppingCart = action.payload.shoppingCart.map(p => ({
-                    productId: p.id,
-                    quantity: p.quantity || 1,
-                    color: p.color ?? null
-                }));
-                state.shoppingHistory = action.payload.shoppingHistory;
+                state.error = null;
+                // Update customer info from server response
+                if (action.payload.user) {
+                    const updatedUser = action.payload.user;
+                    state.username = updatedUser.username || state.username;
+                    state.img = updatedUser.image || updatedUser.img || state.img;
+                    state.email = updatedUser.email || state.email;
+                    state.phone = updatedUser.phone || state.phone;
+                    state.address = updatedUser.address || state.address;
+                }
             })
             .addCase(updateCustomerInfo.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
+            })
+            .addCase(updateCustomerPassword.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(updateCustomerPassword.fulfilled, (state) => {
+                state.status = "succeeded";
+                state.error = null;
+            })
+            .addCase(updateCustomerPassword.rejected, (state, action) => {
                 state.status = "failed";
                 state.error = action.payload;
             });

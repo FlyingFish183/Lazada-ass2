@@ -24,6 +24,8 @@ import ShipperActiveOrders from "../components/commons/shipper/ShipperActiveOrde
 import ShipperOrderHistory from "../components/commons/shipper/ShipperOrderHistory.jsx";
 import ShipperProfile from "../components/commons/profile/ShipperProfile.jsx";
 import ShipperLog from "../components/commons/shipper/ShipperLog.jsx";
+import CustomerProfile from "../components/commons/profile/CustomerProfile.jsx";
+import UpdatePassword from "../components/commons/profile/UpdatePassword.jsx";
 
 const router = createBrowserRouter([
     {
@@ -68,7 +70,15 @@ const router = createBrowserRouter([
                 path: "profile",
                 element: (
                     <ProtectedRoute allowedRole="customer">
-                        <UserProfilePage />
+                        <CustomerProfile />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "profile/update-password",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <UpdatePassword />
                     </ProtectedRoute>
                 ),
             },
