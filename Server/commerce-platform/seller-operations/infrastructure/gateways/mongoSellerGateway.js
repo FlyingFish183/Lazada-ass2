@@ -10,4 +10,12 @@ export default class MongoSellerGateway extends SellerGateway {
       { new: true }
     );
   }
+
+  async removeListingProduct(sellerId, productId) {
+    await SellerModel.findByIdAndUpdate(
+      sellerId,
+      { $pull: { listingProduct: productId } },
+      { new: true }
+    );
+  }
 }

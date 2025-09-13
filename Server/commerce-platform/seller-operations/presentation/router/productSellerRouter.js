@@ -44,5 +44,13 @@ router.put(
   ProductSellerController.updateProduct
 );
 
+// DELETE /seller/products/:id
+router.delete(
+  '/deleteproducts/:id',
+  AuthMiddleware.authenticate,
+  requireSeller,
+  ProductSellerController.deleteProduct
+);
+
 export default router;
 

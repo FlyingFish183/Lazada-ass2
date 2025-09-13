@@ -17,7 +17,7 @@ export class SellerRepository extends UserRepositoryInterface {
             address: sellerDoc.address,
             phone: sellerDoc.phone,
             role: sellerDoc.role,
-            businessName: sellerDoc.bussinessName, // Match schema field
+            businessName: sellerDoc.businessName, // Match schema field
             businessDescription: sellerDoc.businessDescription,
             listingProduct: sellerDoc.listingProduct,
             orders : sellerDoc.orders,

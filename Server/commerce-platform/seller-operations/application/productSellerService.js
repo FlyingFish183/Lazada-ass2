@@ -21,5 +21,9 @@ export default class ProductSellerService {
   async updateProduct(sellerId, id, payload) {
     return await this.domain.updateProductForSeller(sellerId, id, payload);
   }
+
+  async deleteProduct(sellerId, id) {
+    return await this.domain.deleteProductForSeller(sellerId, id);
+  }
 }
 

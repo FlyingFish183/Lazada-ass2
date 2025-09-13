@@ -12,4 +12,12 @@ export default class InterfaceProductRepository {
   async findByIdAndSeller(id, sellerId) {
     throw new Error('Not implemented');
   }
+
+  async findAllBySeller(sellerId) {
+    throw new Error('Not implemented');
+  }
+
+  async deleteById(id) {
+    throw new Error('Not implemented');
+  }
 }

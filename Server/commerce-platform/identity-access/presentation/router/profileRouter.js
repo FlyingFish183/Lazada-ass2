@@ -72,4 +72,12 @@ router.put(
   ProfileController.updateShipperPassword
 );
 
+// PUT /profile/seller/password
+router.put(
+  "/seller/password",
+  AuthMiddleware.authenticate,
+  requireSeller,
+  ProfileController.updateSellerPassword
+);
+
 export default router;

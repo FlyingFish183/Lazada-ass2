@@ -7,22 +7,18 @@ const AddProductForm = ({ onAdd, onClose }) => {
         description: '',
         price: '',
         category: '',
-        stock: '',
-        image: 'https://via.placeholder.com/200x200'
+        quantity: '',
+        img: [{ url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==', alt: 'Product image' }]
     });
     const [errors, setErrors] = useState({});
 
     const categories = [
-        'Electronics',
-        'Clothing',
-        'Home & Garden',
-        'Books',
-        'Sports & Outdoors',
-        'Beauty & Health',
-        'Toys & Games',
-        'Automotive',
-        'Food & Beverages',
-        'Other'
+        'ELECTRONICS',
+        'FASHION',
+        'HOME',
+        'BEAUTY',
+        'SPORTS',
+        'OTHER'
     ];
 
     const validateForm = () => {
@@ -48,8 +44,8 @@ const AddProductForm = ({ onAdd, onClose }) => {
             newErrors.category = 'Category is required';
         }
 
-        if (!formData.stock || parseInt(formData.stock) < 0) {
-            newErrors.stock = 'Valid stock quantity is required';
+        if (!formData.quantity || parseInt(formData.quantity) < 0) {
+            newErrors.quantity = 'Valid quantity is required';
         }
 
         setErrors(newErrors);
@@ -63,7 +59,7 @@ const AddProductForm = ({ onAdd, onClose }) => {
             const productData = {
                 ...formData,
                 price: parseFloat(formData.price),
-                stock: parseInt(formData.stock)
+                quantity: parseInt(formData.quantity)
             };
             onAdd(productData);
         }
@@ -92,7 +88,7 @@ const AddProductForm = ({ onAdd, onClose }) => {
             reader.onload = (e) => {
                 setFormData(prev => ({
                     ...prev,
-                    image: e.target.result
+                    img: [{ url: e.target.result, alt: 'Product image' }]
                 }));
             };
             reader.readAsDataURL(file);
@@ -205,16 +201,16 @@ const AddProductForm = ({ onAdd, onClose }) => {
                         </label>
                         <input
                             type="number"
-                            name="stock"
-                            value={formData.stock}
+                            name="quantity"
+                            value={formData.quantity}
                             onChange={handleInputChange}
-                            placeholder="Enter stock quantity"
+                            placeholder="Enter quantity"
                             min="0"
                             className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
-                                errors.stock ? 'border-red-500' : 'border-gray-300'
+                                errors.quantity ? 'border-red-500' : 'border-gray-300'
                             }`}
                         />
-                        {errors.stock && <p className="text-red-500 text-sm mt-1">{errors.stock}</p>}
+                        {errors.quantity && <p className="text-red-500 text-sm mt-1">{errors.quantity}</p>}
                     </div>
 
                     {/* Product Image */}
@@ -224,8 +220,8 @@ const AddProductForm = ({ onAdd, onClose }) => {
                         </label>
                         <div className="flex items-center space-x-4">
                             <img
-                                src={formData.image}
-                                alt="Product preview"
+                                src={formData.img[0]?.url}
+                                alt={formData.img[0]?.alt || "Product preview"}
                                 className="w-24 h-24 object-cover rounded-lg border"
                             />
                             <div>
