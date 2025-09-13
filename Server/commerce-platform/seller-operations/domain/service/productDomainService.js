@@ -8,10 +8,14 @@ export default class ProductDomainService {
 
   async addProductForSeller(sellerId, payload) {
     // Build aggregate input with defaults enforced at domain layer
+    console.log('ProductDomainService: Adding product with payload:', payload);
+    console.log('ProductDomainService: Description in payload:', payload.description);
+    
     const productData = {
       sellerId,
       img: payload.img || [],
       name: payload.name,
+      description: payload.description || '',
       category: payload.category,
       color: payload.color || [],
       size: payload.size || [],
@@ -20,6 +24,8 @@ export default class ProductDomainService {
       quantity: payload.quantity ?? 0,
       status: payload.status || 'ACTIVE',
     };
+    
+    console.log('ProductDomainService: Final productData:', productData);
 
     const { entity, id } = await this.productRepository.create(productData);
 
@@ -38,7 +44,7 @@ export default class ProductDomainService {
 
   async updateProductForSeller(sellerId, productId, payload) {
     const update = {};
-    const allowed = ['img', 'name', 'category', 'color', 'size', 'rating', 'price', 'quantity', 'status'];
+    const allowed = ['img', 'name', 'description', 'category', 'color', 'size', 'rating', 'price', 'quantity', 'status'];
     for (const key of allowed) {
       if (payload[key] !== undefined) update[key] = payload[key];
     }

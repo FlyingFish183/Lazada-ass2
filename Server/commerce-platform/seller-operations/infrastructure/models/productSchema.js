@@ -19,6 +19,7 @@ const productSchema = new Schema(
     sellerId: { type: Schema.Types.ObjectId, ref: 'Seller', required: true, index: true },
     img: { type: [imageSchema], default: [] },
     name: { type: String, required: true },
+    description: { type: String, default: '' },
     category: { type: String, enum: PRODUCT_CATEGORIES, required: true },
     color: { type: [String], default: [] },
     size: { type: [String], default: [] },

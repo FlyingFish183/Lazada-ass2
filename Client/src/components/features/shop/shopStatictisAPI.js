@@ -216,7 +216,8 @@ export const sellersInfo = [
     },
 ];
 
-// Helper to simulate network delay
+// Helper to simulate network delay (currently unused but kept for future use)
+// eslint-disable-next-line no-unused-vars
 const simulateNetworkDelay = (data, delay = 500) =>
     new Promise((resolve) => setTimeout(() => resolve(data), delay));
 
@@ -402,20 +403,33 @@ export const fetchSellerProductsAPI = async (token) => {
 // Add new product
 export const addProductAPI = async (token, productData) => {
     console.log("Adding product for token:", token, productData);
+    console.log('Description in productData:', productData.description);
     
     try {
+        // Import validation utility
+        const { prepareProductForBackend } = await import('./productValidation.js');
+        
+        // Use the validation utility to prepare data
+        const backendProductData = prepareProductForBackend(productData);
+
+        console.log('Mapped product data for backend:', backendProductData);
+        console.log('Description in backendProductData:', backendProductData.description);
+        
         const response = await fetch('http://localhost:5000/seller/addproducts', {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(productData),
+            body: JSON.stringify(backendProductData),
         });
 
         if (!response.ok) {
             const errorData = await response.json();
-            throw new Error(errorData.error || 'Failed to add product');
+            const errorMessage = Array.isArray(errorData.error) 
+                ? errorData.error.map(e => e.msg || e.message || e).join(', ')
+                : errorData.error || 'Failed to add product';
+            throw new Error(errorMessage);
         }
 
         const data = await response.json();
@@ -432,18 +446,43 @@ export const updateProductAPI = async (token, productId, productData) => {
     console.log("Updating product for token:", token, productId, productData);
     
     try {
+        // For status-only updates, send only the status field
+        let backendProductData;
+        
+        if (Object.keys(productData).length === 1 && productData.status) {
+            // Status-only update - send only status
+            console.log('=== STATUS UPDATE API DEBUG ===');
+            console.log('Input productData.status:', productData.status);
+            console.log('Status type:', typeof productData.status);
+            
+            // Direct mapping - don't convert, just pass through
+            backendProductData = {
+                status: productData.status
+            };
+            console.log('Status-only update, sending:', backendProductData);
+            console.log('=== END STATUS UPDATE API DEBUG ===');
+        } else {
+            // Full product update - use validation utility
+            const { prepareProductForBackend } = await import('./productValidation.js');
+            backendProductData = prepareProductForBackend(productData);
+            console.log('Full product update, sending:', backendProductData);
+        }
+        
         const response = await fetch(`http://localhost:5000/seller/updateproducts/${productId}`, {
             method: 'PUT',
             headers: {
                 'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(productData),
+            body: JSON.stringify(backendProductData),
         });
 
         if (!response.ok) {
             const errorData = await response.json();
-            throw new Error(errorData.error || 'Failed to update product');
+            const errorMessage = Array.isArray(errorData.error) 
+                ? errorData.error.map(e => e.msg || e.message || e).join(', ')
+                : errorData.error || 'Failed to update product';
+            throw new Error(errorMessage);
         }
 
         const data = await response.json();

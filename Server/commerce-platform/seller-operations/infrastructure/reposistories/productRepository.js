@@ -43,8 +43,8 @@ export default class ProductRepository extends InterfaceProductRepository {
     console.log('ProductRepository: Converting document to entity:', doc);
     const docObject = doc.toObject();
     console.log('ProductRepository: Document object:', docObject);
-    const { _id, sellerId, img, name, category, color, size, rating, price, quantity, status } = docObject;
-    const product = new Product({ id: _id.toString(), sellerId, img, name, category, color, size, rating, price, quantity, status });
+    const { _id, sellerId, img, name, description, category, color, size, rating, price, quantity, status } = docObject;
+    const product = new Product({ id: _id.toString(), sellerId, img, name, description, category, color, size, rating, price, quantity, status });
     console.log('ProductRepository: Created product entity:', product);
     return product;
   }

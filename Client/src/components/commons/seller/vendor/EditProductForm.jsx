@@ -1,84 +1,87 @@
 import { useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import { FaTimes, FaUpload } from 'react-icons/fa';
+import { updateProduct } from '../../../features/shop/shopThunk.js';
+import { validateProduct, FRONTEND_CATEGORIES } from '../../../features/shop/productValidation.js';
 
 const EditProductForm = ({ product, onSave, onClose }) => {
+    const dispatch = useDispatch();
     const [formData, setFormData] = useState({
         name: '',
         description: '',
         price: '',
         category: '',
+        quantity: '',
         stock: '',
-        image: ''
+        image: '',
+        color: [],
+        size: [],
+        rating: 5,
+        status: 'active'
     });
     const [errors, setErrors] = useState({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [newColor, setNewColor] = useState('');
+    const [newSize, setNewSize] = useState('');
 
-    const categories = [
-        'Electronics',
-        'Clothing',
-        'Home & Garden',
-        'Books',
-        'Sports & Outdoors',
-        'Beauty & Health',
-        'Toys & Games',
-        'Automotive',
-        'Food & Beverages',
-        'Other'
-    ];
+    // Use categories from validation utility
+    const categories = FRONTEND_CATEGORIES;
 
     useEffect(() => {
         if (product) {
             setFormData({
-                name: product.name || '',
-                description: product.description || '',
-                price: product.price || '',
-                category: product.category || '',
-                stock: product.stock || '',
-                image: product.image || ''
+                name: product?.name || '',
+                description: product?.description || '',
+                price: product?.price || '',
+                category: product?.category || '',
+                quantity: product?.quantity || product?.stock || '',
+                image: product?.image || product?.img?.[0]?.url || '',
+                color: product?.color || [],
+                size: product?.size || [],
+                status: product?.status?.toLowerCase() || 'active'
             });
         }
     }, [product]);
 
     const validateForm = () => {
-        const newErrors = {};
-
-        if (!formData.name.trim()) {
-            newErrors.name = 'Product name is required';
-        } else if (formData.name.length < 3) {
-            newErrors.name = 'Product name must be at least 3 characters';
-        }
-
-        if (!formData.description.trim()) {
-            newErrors.description = 'Description is required';
-        } else if (formData.description.length < 10) {
-            newErrors.description = 'Description must be at least 10 characters';
-        }
-
-        if (!formData.price || parseFloat(formData.price) <= 0) {
-            newErrors.price = 'Valid price is required';
-        }
-
-        if (!formData.category) {
-            newErrors.category = 'Category is required';
-        }
-
-        if (!formData.stock || parseInt(formData.stock) < 0) {
-            newErrors.stock = 'Valid stock quantity is required';
-        }
-
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
+        // Use the validation utility for updates
+        const validation = validateProduct(formData);
+        setErrors(validation.errors);
+        return validation.isValid;
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         
         if (validateForm()) {
-            const updatedProduct = {
-                ...formData,
-                price: parseFloat(formData.price),
-                stock: parseInt(formData.stock)
-            };
-            onSave(updatedProduct);
+            setIsSubmitting(true);
+            try {
+                console.log('=== EDIT FORM SUBMIT DEBUG ===');
+                console.log('Form data before submit:', formData);
+                console.log('Status value:', formData.status);
+                console.log('Status type:', typeof formData.status);
+                
+                if (onSave) {
+                    // Use prop function if provided (for backward compatibility)
+                    console.log('Using onSave prop function');
+                    onSave(formData);
+                } else {
+                    // Use Redux thunk for API call
+                    console.log('Using Redux updateProduct thunk');
+                    const result = await dispatch(updateProduct({
+                        productId: product.id,
+                        productData: formData
+                    })).unwrap();
+                    console.log('Update result:', result);
+                }
+                console.log('=== END EDIT FORM SUBMIT DEBUG ===');
+                onClose();
+            } catch (error) {
+                console.error('Error updating product:', error);
+                setErrors({ submit: error.message || 'Failed to update product' });
+            } finally {
+                setIsSubmitting(false);
+            }
         }
     };
 
@@ -109,6 +112,47 @@ const EditProductForm = ({ product, onSave, onClose }) => {
                 }));
             };
             reader.readAsDataURL(file);
+        }
+    };
+
+    const addColor = () => {
+        if (newColor.trim() && !formData.color.includes(newColor.trim())) {
+            setFormData(prev => ({
+                ...prev,
+                color: [...prev.color, newColor.trim()]
+            }));
+            setNewColor('');
+        }
+    };
+
+    const addSize = () => {
+        if (newSize.trim() && !formData.size.includes(newSize.trim())) {
+            setFormData(prev => ({
+                ...prev,
+                size: [...prev.size, newSize.trim()]
+            }));
+            setNewSize('');
+        }
+    };
+
+    const removeColorSize = (type, index) => {
+        setFormData(prev => ({
+            ...prev,
+            [type]: prev[type].filter((_, i) => i !== index)
+        }));
+    };
+
+    const handleColorKeyPress = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addColor();
+        }
+    };
+
+    const handleSizeKeyPress = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addSize();
         }
     };
 
@@ -205,7 +249,7 @@ const EditProductForm = ({ product, onSave, onClose }) => {
                                 <option value="">Select a category</option>
                                 {categories.map((category) => (
                                     <option key={category} value={category}>
-                                        {category}
+                                        {category.charAt(0).toUpperCase() + category.slice(1)}
                                     </option>
                                 ))}
                             </select>
@@ -220,16 +264,16 @@ const EditProductForm = ({ product, onSave, onClose }) => {
                         </label>
                         <input
                             type="number"
-                            name="stock"
-                            value={formData.stock}
+                            name="quantity"
+                            value={formData.quantity}
                             onChange={handleInputChange}
                             placeholder="Enter stock quantity"
                             min="0"
                             className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
-                                errors.stock ? 'border-red-500' : 'border-gray-300'
+                                errors.quantity ? 'border-red-500' : 'border-gray-300'
                             }`}
                         />
-                        {errors.stock && <p className="text-red-500 text-sm mt-1">{errors.stock}</p>}
+                        {errors.quantity && <p className="text-red-500 text-sm mt-1">{errors.quantity}</p>}
                     </div>
 
                     {/* Product Image */}
@@ -265,6 +309,116 @@ const EditProductForm = ({ product, onSave, onClose }) => {
                         </div>
                     </div>
 
+                    {/* Colors and Sizes */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Colors
+                            </label>
+                            <div className="space-y-3">
+                                {/* Color input */}
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={newColor}
+                                        onChange={(e) => setNewColor(e.target.value)}
+                                        onKeyPress={handleColorKeyPress}
+                                        placeholder="Enter color (e.g., Red, Blue)"
+                                        className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={addColor}
+                                        disabled={!newColor.trim() || formData.color.includes(newColor.trim())}
+                                        className="px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-sm transition-colors"
+                                    >
+                                        Add
+                                    </button>
+                                </div>
+                                {/* Color tags */}
+                                <div className="flex flex-wrap gap-2">
+                                    {formData.color.map((color, index) => (
+                                        <span key={index} className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm flex items-center">
+                                            {color}
+                                            <button
+                                                type="button"
+                                                onClick={() => removeColorSize('color', index)}
+                                                className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
+                                            >
+                                                ×
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Sizes
+                            </label>
+                            <div className="space-y-3">
+                                {/* Size input */}
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={newSize}
+                                        onChange={(e) => setNewSize(e.target.value)}
+                                        onKeyPress={handleSizeKeyPress}
+                                        placeholder="Enter size (e.g., S, M, L, XL)"
+                                        className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={addSize}
+                                        disabled={!newSize.trim() || formData.size.includes(newSize.trim())}
+                                        className="px-3 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-sm transition-colors"
+                                    >
+                                        Add
+                                    </button>
+                                </div>
+                                {/* Size tags */}
+                                <div className="flex flex-wrap gap-2">
+                                    {formData.size.map((size, index) => (
+                                        <span key={index} className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm flex items-center">
+                                            {size}
+                                            <button
+                                                type="button"
+                                                onClick={() => removeColorSize('size', index)}
+                                                className="ml-2 text-green-600 hover:text-green-800 font-bold"
+                                            >
+                                                ×
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Status */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Status
+                        </label>
+                        <select
+                            name="status"
+                            value={formData.status}
+                            onChange={handleInputChange}
+                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                        >
+                            <option value="active">Active</option>
+                            <option value="unactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    {/* Submit Error */}
+                    {errors.submit && (
+                        <div className="p-3 bg-red-100 border border-red-300 rounded-lg">
+                            <p className="text-red-700 text-sm">{errors.submit}</p>
+                        </div>
+                    )}
+
                     {/* Action Buttons */}
                     <div className="flex justify-end space-x-4 pt-4 border-t">
                         <button
@@ -276,9 +430,10 @@ const EditProductForm = ({ product, onSave, onClose }) => {
                         </button>
                         <button
                             type="submit"
-                            className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
+                            disabled={isSubmitting}
+                            className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Save Changes
+                            {isSubmitting ? 'Saving...' : 'Save Changes'}
                         </button>
                     </div>
                 </form>

@@ -1,67 +1,57 @@
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { FaTimes, FaUpload } from 'react-icons/fa';
+import { addProduct } from '../../../features/shop/shopThunk.js';
+import { validateProduct, FRONTEND_CATEGORIES } from '../../../features/shop/productValidation.js';
 
 const AddProductForm = ({ onAdd, onClose }) => {
+    const dispatch = useDispatch();
     const [formData, setFormData] = useState({
         name: '',
         description: '',
         price: '',
         category: '',
         quantity: '',
-        img: [{ url: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg==', alt: 'Product image' }]
+        image: '',
+        color: [],
+        size: [],
+        status: 'active'
     });
+    const [newColor, setNewColor] = useState('');
+    const [newSize, setNewSize] = useState('');
     const [errors, setErrors] = useState({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const categories = [
-        'ELECTRONICS',
-        'FASHION',
-        'HOME',
-        'BEAUTY',
-        'SPORTS',
-        'OTHER'
-    ];
+    // Use categories from validation utility
+    const categories = FRONTEND_CATEGORIES;
 
     const validateForm = () => {
-        const newErrors = {};
-
-        if (!formData.name.trim()) {
-            newErrors.name = 'Product name is required';
-        } else if (formData.name.length < 3) {
-            newErrors.name = 'Product name must be at least 3 characters';
-        }
-
-        if (!formData.description.trim()) {
-            newErrors.description = 'Description is required';
-        } else if (formData.description.length < 10) {
-            newErrors.description = 'Description must be at least 10 characters';
-        }
-
-        if (!formData.price || parseFloat(formData.price) <= 0) {
-            newErrors.price = 'Valid price is required';
-        }
-
-        if (!formData.category) {
-            newErrors.category = 'Category is required';
-        }
-
-        if (!formData.quantity || parseInt(formData.quantity) < 0) {
-            newErrors.quantity = 'Valid quantity is required';
-        }
-
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
+        // Use the validation utility
+        const validation = validateProduct(formData);
+        setErrors(validation.errors);
+        return validation.isValid;
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         
         if (validateForm()) {
-            const productData = {
-                ...formData,
-                price: parseFloat(formData.price),
-                quantity: parseInt(formData.quantity)
-            };
-            onAdd(productData);
+            setIsSubmitting(true);
+            try {
+                if (onAdd) {
+                    // Use prop function if provided (for backward compatibility)
+                    onAdd(formData);
+                } else {
+                    // Use Redux thunk for API call
+                    await dispatch(addProduct(formData)).unwrap();
+                }
+                onClose();
+            } catch (error) {
+                console.error('Error adding product:', error);
+                setErrors({ submit: error.message || 'Failed to add product' });
+            } finally {
+                setIsSubmitting(false);
+            }
         }
     };
 
@@ -88,15 +78,56 @@ const AddProductForm = ({ onAdd, onClose }) => {
             reader.onload = (e) => {
                 setFormData(prev => ({
                     ...prev,
-                    img: [{ url: e.target.result, alt: 'Product image' }]
+                    image: e.target.result
                 }));
             };
             reader.readAsDataURL(file);
         }
     };
 
+    const addColor = () => {
+        if (newColor.trim() && !formData.color.includes(newColor.trim())) {
+            setFormData(prev => ({
+                ...prev,
+                color: [...prev.color, newColor.trim()]
+            }));
+            setNewColor('');
+        }
+    };
+
+    const addSize = () => {
+        if (newSize.trim() && !formData.size.includes(newSize.trim())) {
+            setFormData(prev => ({
+                ...prev,
+                size: [...prev.size, newSize.trim()]
+            }));
+            setNewSize('');
+        }
+    };
+
+    const removeColorSize = (type, index) => {
+        setFormData(prev => ({
+            ...prev,
+            [type]: prev[type].filter((_, i) => i !== index)
+        }));
+    };
+
+    const handleColorKeyPress = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addColor();
+        }
+    };
+
+    const handleSizeKeyPress = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addSize();
+        }
+    };
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
             <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-lg">
                 {/* Header */}
                 <div className="flex justify-between items-center p-6 border-b">
@@ -110,7 +141,7 @@ const AddProductForm = ({ onAdd, onClose }) => {
                 </div>
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-6">
                     {/* Product Name */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -121,10 +152,9 @@ const AddProductForm = ({ onAdd, onClose }) => {
                             name="name"
                             value={formData.name}
                             onChange={handleInputChange}
+                            className="w-full p-2 sm:p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm sm:text-base"
                             placeholder="Enter product name"
-                            className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
-                                errors.name ? 'border-red-500' : 'border-gray-300'
-                            }`}
+                            required
                         />
                         {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
                     </div>
@@ -186,7 +216,7 @@ const AddProductForm = ({ onAdd, onClose }) => {
                                 <option value="">Select a category</option>
                                 {categories.map((category) => (
                                     <option key={category} value={category}>
-                                        {category}
+                                        {category.charAt(0).toUpperCase() + category.slice(1)}
                                     </option>
                                 ))}
                             </select>
@@ -220,8 +250,8 @@ const AddProductForm = ({ onAdd, onClose }) => {
                         </label>
                         <div className="flex items-center space-x-4">
                             <img
-                                src={formData.img[0]?.url}
-                                alt={formData.img[0]?.alt || "Product preview"}
+                                src={formData.image || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='}
+                                alt="Product preview"
                                 className="w-24 h-24 object-cover rounded-lg border"
                             />
                             <div>
@@ -246,20 +276,138 @@ const AddProductForm = ({ onAdd, onClose }) => {
                         </div>
                     </div>
 
+                    {/* Colors and Sizes */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Colors
+                            </label>
+                            <div className="space-y-3">
+                                {/* Color input */}
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={newColor}
+                                        onChange={(e) => setNewColor(e.target.value)}
+                                        onKeyPress={handleColorKeyPress}
+                                        placeholder="Enter color (e.g., Red, Blue)"
+                                        className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={addColor}
+                                        disabled={!newColor.trim() || formData.color.includes(newColor.trim())}
+                                        className="px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-sm transition-colors"
+                                    >
+                                        Add
+                                    </button>
+                                </div>
+                                {/* Color tags */}
+                                <div className="flex flex-wrap gap-2">
+                                    {formData.color.map((color, index) => (
+                                        <span key={index} className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm flex items-center">
+                                            {color}
+                                            <button
+                                                type="button"
+                                                onClick={() => removeColorSize('color', index)}
+                                                className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
+                                            >
+                                                ×
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Sizes
+                            </label>
+                            <div className="space-y-3">
+                                {/* Size input */}
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={newSize}
+                                        onChange={(e) => setNewSize(e.target.value)}
+                                        onKeyPress={handleSizeKeyPress}
+                                        placeholder="Enter size (e.g., S, M, L, XL)"
+                                        className="flex-1 p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={addSize}
+                                        disabled={!newSize.trim() || formData.size.includes(newSize.trim())}
+                                        className="px-3 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-sm transition-colors"
+                                    >
+                                        Add
+                                    </button>
+                                </div>
+                                {/* Size tags */}
+                                <div className="flex flex-wrap gap-2">
+                                    {formData.size.map((size, index) => (
+                                        <span key={index} className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm flex items-center">
+                                            {size}
+                                            <button
+                                                type="button"
+                                                onClick={() => removeColorSize('size', index)}
+                                                className="ml-2 text-green-600 hover:text-green-800 font-bold"
+                                            >
+                                                ×
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Status */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Status
+                        </label>
+                        <select
+                            name="status"
+                            value={formData.status}
+                            onChange={handleInputChange}
+                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                        >
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    {/* Submit Error */}
+                    {errors.submit && (
+                        <div className="p-3 bg-red-100 border border-red-300 rounded-lg">
+                            <p className="text-red-700 text-sm">{errors.submit}</p>
+                        </div>
+                    )}
+
                     {/* Action Buttons */}
-                    <div className="flex justify-end space-x-4 pt-4 border-t">
+                    <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-4 pt-4 border-t">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                            className="w-full sm:w-auto px-6 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm sm:text-base"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
-                            className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
+                            disabled={isSubmitting}
+                            className="w-full sm:w-auto px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 disabled:bg-gray-400 transition-colors flex items-center justify-center space-x-2 text-sm sm:text-base"
                         >
-                            Add Product
+                            {isSubmitting ? (
+                                <>
+                                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                    <span>Adding...</span>
+                                </>
+                            ) : (
+                                <span>Add Product</span>
+                            )}
                         </button>
                     </div>
                 </form>

@@ -6,6 +6,7 @@ const isEnum = (values) => (value) => (value === undefined ? true : values.inclu
 
 export const addProductValidation = [
   body('name').isString().trim().notEmpty().withMessage('name is required'),
+  body('description').optional().isString().trim(),
   body('category')
     .isString()
     .custom(isEnum(PRODUCT_CATEGORIES))
@@ -30,6 +31,7 @@ export const addProductValidation = [
 export const updateProductValidation = [
   param('id').isMongoId().withMessage('Invalid product id'),
   body('name').optional().isString().trim().notEmpty(),
+  body('description').optional().isString().trim(),
   body('category')
     .optional()
     .isString()

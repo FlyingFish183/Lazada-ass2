@@ -1,11 +1,12 @@
 // seller-operations/domain/entities/Product.js
 
 export default class Product {
-  constructor({ id, sellerId, img = [], name, category, color = [], size = [], rating = 5, price, quantity = 0, status }) {
+  constructor({ id, sellerId, img = [], name, description = '', category, color = [], size = [], rating = 5, price, quantity = 0, status }) {
     this.id = id; // maps to MongoDB _id
     this.sellerId = sellerId;
     this.img = img;
     this.name = name;
+    this.description = description;
     this.category = category;
     this.color = color;
     this.size = size;
@@ -21,6 +22,7 @@ export default class Product {
       sellerId: this.sellerId,
       img: this.img,
       name: this.name,
+      description: this.description,
       category: this.category,
       color: this.color,
       size: this.size,
