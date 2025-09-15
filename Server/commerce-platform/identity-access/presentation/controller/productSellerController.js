@@ -23,6 +23,16 @@ const ProductSellerController = {
     } catch (err) {
       return next(err);
     }
+  },
+
+  async getSellerInfo(req, res, next) {
+    try {
+      const { sellerId } = req.params;
+      const sellerInfo = await service.getSellerInfo(sellerId);
+      return res.status(200).json({ success: true, data: sellerInfo });
+    } catch (err) {
+      return next(err);
+    }
   }
 };
 

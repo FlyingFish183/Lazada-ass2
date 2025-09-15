@@ -7,7 +7,8 @@ class CartController {
     try {
       const userId = req.user.userId;
       const cart = await service.getCart(userId);
-      res.json({ success: true, cart });
+      // Return cart items directly in the expected format
+      res.json({ success: true, items: cart });
     } catch (error) {
       res.status(400).json({ success: false, error: error.message });
     }

@@ -8,12 +8,17 @@ const service = new ProductCustomerService();
 // Simple presentation model mapping (DTO)
 const toProductView = (p) => ({
   id: p._id?.toString?.() || p.id,
+  sellerId: p.sellerId?.toString?.() || p.sellerId,
   name: p.name,
+  description: p.description,
   category: p.category,
   img: p.img,
   color: p.color,
   size: p.size,
   rating: p.rating,
+  price: p.price,
+  quantity: p.quantity,
+  status: p.status,
 });
 
 // GET /catalog/landing-products?limit=20
@@ -57,6 +62,62 @@ router.get('/search', async (req, res, next) => {
       ...result,
       items: result.items.map(toProductView),
       note: 'shipping and price filters not supported yet in schema',
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /catalog/products/:id
+router.get('/products/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const product = await service.getProductById(id);
+    
+    if (!product) {
+      return res.status(404).json({ 
+        success: false, 
+        error: 'Product not found' 
+      });
+    }
+    
+    return res.json({ 
+      success: true, 
+      product: toProductView(product) 
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /catalog/sellers/:id - Get seller info for shop display
+router.get('/sellers/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const seller = await service.getSellerById(id);
+    
+    if (!seller) {
+      return res.status(404).json({ 
+        success: false, 
+        error: 'Seller not found' 
+      });
+    }
+    
+    // Calculate seller rating from their actual products
+    const averageRating = await service.calculateSellerRating(id);
+
+    // Map seller data to simplified shop info format (only rating, products, name, description)
+    const shopInfo = {
+      id: seller.userID,
+      name: seller.businessName || seller.username,
+      ratings: averageRating,
+      products: seller.listingProduct?.length || 0,
+      businessDescription: seller.businessDescription || "No description available"
+    };
+    
+    return res.json({ 
+      success: true, 
+      shop: shopInfo 
     });
   } catch (err) {
     next(err);

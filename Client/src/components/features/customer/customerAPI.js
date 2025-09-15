@@ -43,7 +43,17 @@ export const fetchShoppingCartAPI = async (token) => {
     }
 
     const data = await res.json();
-    return data;
+    console.log("Cart API response:", data);
+    
+    // Return the items array from the response
+    if (data.success && data.items) {
+      return data.items;
+    } else if (data.cart) {
+      // Fallback for old response format
+      return Array.isArray(data.cart) ? data.cart : [];
+    }
+    
+    return [];
   } catch (error) {
     console.error("Error fetching shopping cart:", error);
     return [];

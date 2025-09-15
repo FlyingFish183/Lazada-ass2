@@ -84,9 +84,7 @@ export const fetchProductByIdAPI = async (productId) => {
     try {
         console.log("Fetching product by ID:", productId);
         
-        // Since there's no specific endpoint for single product, we'll search with the product ID
-        // This is a workaround - ideally there should be a GET /catalog/products/:id endpoint
-        const response = await fetch(`http://localhost:5000/catalog/search?searchQuery=${productId}&limit=1`, {
+        const response = await fetch(`http://localhost:5000/catalog/products/${productId}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -101,8 +99,8 @@ export const fetchProductByIdAPI = async (productId) => {
         const result = await response.json();
         console.log('Product by ID API response:', result);
         
-        if (result.success && result.items.length > 0) {
-            return result.items[0];
+        if (result.success && result.product) {
+            return result.product;
         } else {
             throw new Error('Product not found');
         }

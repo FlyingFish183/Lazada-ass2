@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
 import CartControls from "../components/commons/shoppingCard/CardControls.jsx";
 import CartItem from "../components/commons/shoppingCard/CardItem.jsx";
 import CartSummary from "../components/commons/shoppingCard/CardSumary.jsx";
 import {
   fetchShoppingCartAPI,
-  updateShoppingCartAPI,
-  deleteShoppingCartItemAPI,
 } from "../components/features/customer/customerAPI.js";
+import { updateCartQuantity, removeCartItem } from "../components/features/customer/customerThunk.js";
 
 const ShoppingCartPage = () => {
   const [cart, setCart] = useState([]);
   const [selectedItems, setSelectedItems] = useState([]);
+  const dispatch = useDispatch();
   const token = localStorage.getItem("authToken");
 
    useEffect(() => {
@@ -22,19 +23,24 @@ const ShoppingCartPage = () => {
         // Ensure cart is always an array
         if (Array.isArray(data)) {
           setCart(data);
+          // Update Redux state with cart data
+          dispatch({ type: 'customer/setShoppingCart', payload: data });
         } else if (data?.items && Array.isArray(data.items)) {
           // handle case where API wraps result in { items: [...] }
           setCart(data.items);
+          dispatch({ type: 'customer/setShoppingCart', payload: data.items });
         } else {
           setCart([]); // fallback to empty array
+          dispatch({ type: 'customer/setShoppingCart', payload: [] });
         }
       } catch (error) {
         console.error("Failed to load cart:", error);
         setCart([]); // prevent crashing
+        dispatch({ type: 'customer/setShoppingCart', payload: [] });
       }
     };
     loadCart();
-  }, [token]);
+  }, [token, dispatch]);
 
 
   // Calculate totals for selected items
@@ -68,38 +74,44 @@ const ShoppingCartPage = () => {
     );
   };
 
-  // Update quantity in database + local state
+  // Update quantity using Redux thunk
   const handleQuantityChange = async (productId, quantity, color = null) => {
     try {
-      await updateShoppingCartAPI(token, productId, { quantity, color });
-
-      // Update local cart state without refetching
-      setCart((prevCart) =>
-        prevCart.map((item) =>
-          item.productId === productId &&
-          (color ? item.selectedColor === color : true)
-            ? { ...item, quantity }
-            : item
-        )
-      );
+      const result = await dispatch(updateCartQuantity({ productId, quantity, color }));
+      
+      if (updateCartQuantity.fulfilled.match(result)) {
+        // Update local cart state on success
+        setCart((prevCart) =>
+          prevCart.map((item) =>
+            item.productId === productId &&
+            (color ? item.selectedColor === color : true)
+              ? { ...item, quantity }
+              : item
+          )
+        );
+      }
     } catch (error) {
       console.error("Failed to update quantity:", error);
     }
   };
 
-  // Delete a single item
+  // Delete a single item using Redux thunk
   const handleDeleteItem = async (productId, color = null) => {
     try {
-      await deleteShoppingCartItemAPI(token, productId);
-      setCart((prevCart) =>
-        prevCart.filter(
-          (item) =>
-            !(
-              item.productId === productId &&
-              (color ? item.selectedColor === color : true)
-            )
-        )
-      );
+      const result = await dispatch(removeCartItem({ productId, color }));
+      
+      if (removeCartItem.fulfilled.match(result)) {
+        // Update local cart state on success
+        setCart((prevCart) =>
+          prevCart.filter(
+            (item) =>
+              !(
+                item.productId === productId &&
+                (color ? item.selectedColor === color : true)
+              )
+          )
+        );
+      }
     } catch (error) {
       console.error("Failed to delete item:", error);
     }

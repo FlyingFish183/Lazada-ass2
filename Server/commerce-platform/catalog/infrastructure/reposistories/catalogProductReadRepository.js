@@ -84,4 +84,20 @@ export default class CatalogProductReadRepository extends InterfaceCatalogProduc
       totalPages: Math.ceil(total / limitNum) || 1,
     };
   }
+
+  async getProductById(productId) {
+    const product = await ProductModel.findOne({ 
+      _id: productId,
+      status: 'ACTIVE' 
+    }).lean().exec();
+    return product;
+  }
+
+  async getProductsBySellerId(sellerId) {
+    const products = await ProductModel.find({ 
+      sellerId: sellerId,
+      status: 'ACTIVE' 
+    }).lean().exec();
+    return products;
+  }
 }

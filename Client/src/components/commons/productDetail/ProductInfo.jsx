@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from "react-redux";
 import { showGuessNotice } from "../../features/model/guessNoticeSlice.js";
-import {addProductToCart} from "../../features/customer/customerSlice.js";
+import { addProductToCart } from "../../features/customer/customerThunk.js";
 // import { addToCart } from "../../features/cart/cartSlice.js"; // <-- example if you have cart slice
 
 const ProductInfo = ({ product }) => {

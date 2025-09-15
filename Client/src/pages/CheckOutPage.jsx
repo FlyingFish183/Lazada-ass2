@@ -1,6 +1,5 @@
 import React, {useMemo} from "react";
 import {useSelector} from "react-redux";
-import {selectAllProducts} from "../components/features/products/productSlice.js";
 import {useLocation} from "react-router-dom";
 
 const CheckOutPage = () => {
@@ -8,24 +7,43 @@ const CheckOutPage = () => {
     const selectedFromState = Array.isArray(state?.items) ? state.items : null;
     const cartItems = useSelector((state) => state.customer.shoppingCart);
     const { username, address } = useSelector((state) => state.customer);
-    const products = useSelector(selectAllProducts);
 
     const sourceItems = selectedFromState ?? cartItems;
+    
+    // Debug logging
+    console.log('CheckOut Page - selectedFromState:', selectedFromState);
+    console.log('CheckOut Page - cartItems:', cartItems);
+    console.log('CheckOut Page - sourceItems:', sourceItems);
 
-    const itemsWithDetails = useMemo(() => (
-        sourceItems.map((ci) => {
-            const p = products.find((x) => x.id === ci.productId);
-            if (!p) return null;
+    const itemsWithDetails = useMemo(() => {
+        if (!sourceItems || sourceItems.length === 0) {
+            return [];
+        }
+        
+        return sourceItems.map((ci) => {
+            // Cart items already contain all necessary product information
+            // Handle img field - it might be an array of objects or a string
+            let imageUrl = '/default-product.jpg';
+            if (ci.img) {
+                if (Array.isArray(ci.img) && ci.img.length > 0) {
+                    // If img is an array of objects with url property
+                    imageUrl = ci.img[0]?.url || ci.img[0] || '/default-product.jpg';
+                } else if (typeof ci.img === 'string') {
+                    // If img is already a string URL
+                    imageUrl = ci.img;
+                }
+            }
+            
             return {
                 productId: ci.productId,
-                name: p.name,
-                img: p.img,
-                price: p.price,
-                quantity: ci.quantity,
+                name: ci.name || 'Unknown Product',
+                img: imageUrl,
+                price: ci.price || 0,
+                quantity: ci.quantity || 1,
                 color: ci.color ?? ci.selectedColor ?? null,
             };
-        }).filter(Boolean)
-    ), [sourceItems, products]);
+        }).filter(Boolean);
+    }, [sourceItems]);
 
     const total = itemsWithDetails.reduce((sum, it) => sum + it.price * it.quantity, 0);
 
