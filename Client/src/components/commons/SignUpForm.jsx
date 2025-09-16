@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import registrationAPI from "../features/QueryAPI/registrationAPI.js";
+import SignUpSuccess from "./SignUpSuccess.jsx";
+import SignUpError from "./SignUpError.jsx";
 
 const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false }) => {
     /// handle for sign up api call with query
@@ -8,10 +10,11 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false }) => {
         mutationKey: ["register"],
         mutationFn: ({ role, form }) => registrationAPI(role, form),
         onSuccess: () => {
-            alert("Sign up successfully");
+            setShowSuccess(true);
         },
         onError: (error) => {
-            alert(`Sign up failed: ${error.message}`);
+            setErrorMessage(error.message || error.toString());
+            setShowError(true);
         },
     });
 
@@ -44,6 +47,9 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false }) => {
 
     const [errors, setErrors] = useState({}); // store error messages
     const [touched, setTouched] = useState({}); // track if user touched a field
+    const [showSuccess, setShowSuccess] = useState(false); // track if sign up was successful
+    const [showError, setShowError] = useState(false); // track if there's an error
+    const [errorMessage, setErrorMessage] = useState(""); // store error message
 
     useEffect(() => {
         setForm((prev) => ({ ...prev, role: defaultRole }));
@@ -65,7 +71,10 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false }) => {
                 break;
             case "password":
                 if (!value.trim()) message = "Password is required";
-                else if (value.length < 6) message = "Password must be at least 6 characters";
+                else if (value.length < 8) message = "Password must be at least 8 characters";
+                else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/.test(value)) {
+                    message = "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&)";
+                }
                 break;
             case "confirmPassword":
                 if (value !== form.password) message = "Passwords do not match";
@@ -171,10 +180,63 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false }) => {
             : "w-full border border-green-500 rounded px-3 py-2"; // valid
     };
 
+    const handleSuccessContinue = () => {
+        setShowSuccess(false);
+        // Reset form
+        setForm({
+            username: "",
+            email: "",
+            fullname: "",
+            password: "",
+            confirmPassword: "",
+            phone: "",
+            address: {
+                street: "",
+                district: "",
+                city: "",
+                country: "Vietnam"
+            },
+            role: defaultRole,
+            businessName: "",
+            businessDescription: "",
+            hub: "",
+            vehicleInfo: {
+                type: "",
+                plateNumber: ""
+            }
+        });
+        setErrors({});
+        setTouched({});
+    };
+
+    const handleErrorClose = () => {
+        setShowError(false);
+        setErrorMessage("");
+    };
+
+    const handleErrorRetry = () => {
+        setShowError(false);
+        setErrorMessage("");
+        // Reset only the password fields for retry
+        setForm(prev => ({
+            ...prev,
+            password: "",
+            confirmPassword: ""
+        }));
+        setErrors(prev => ({
+            ...prev,
+            password: "",
+            confirmPassword: ""
+        }));
+    };
+
     return (
-        <div className="max-w-sm mx-auto p-6 bg-white rounded-xl shadow-md">
-            <h2 className="text-xl font-bold mb-4">Sign Up</h2>
-            <form onSubmit={handleSubmit} className="space-y-3">
+        <>
+            {showSuccess && <SignUpSuccess onContinue={handleSuccessContinue} />}
+            {showError && <SignUpError error={errorMessage} onRetry={handleErrorRetry} onClose={handleErrorClose} />}
+            <div className="max-w-sm mx-auto p-6 bg-white rounded-xl shadow-md">
+                <h2 className="text-xl font-bold mb-4">Sign Up</h2>
+                <form onSubmit={handleSubmit} className="space-y-3">
                 {/* Username */}
                 <div>
                     <input
@@ -236,6 +298,34 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false }) => {
                     />
                     {touched.password && errors.password && (
                         <p className="text-red-500 text-sm">{errors.password}</p>
+                    )}
+                    {/* Password Strength Indicator */}
+                    {form.password && (
+                        <div className="mt-2">
+                            <div className="text-xs text-gray-600 mb-1">Password requirements:</div>
+                            <div className="space-y-1 text-xs">
+                                <div className={`flex items-center ${form.password.length >= 8 ? 'text-green-600' : 'text-gray-400'}`}>
+                                    <span className="mr-2">{form.password.length >= 8 ? '✓' : '○'}</span>
+                                    At least 8 characters
+                                </div>
+                                <div className={`flex items-center ${/[a-z]/.test(form.password) ? 'text-green-600' : 'text-gray-400'}`}>
+                                    <span className="mr-2">{/[a-z]/.test(form.password) ? '✓' : '○'}</span>
+                                    One lowercase letter
+                                </div>
+                                <div className={`flex items-center ${/[A-Z]/.test(form.password) ? 'text-green-600' : 'text-gray-400'}`}>
+                                    <span className="mr-2">{/[A-Z]/.test(form.password) ? '✓' : '○'}</span>
+                                    One uppercase letter
+                                </div>
+                                <div className={`flex items-center ${/\d/.test(form.password) ? 'text-green-600' : 'text-gray-400'}`}>
+                                    <span className="mr-2">{/\d/.test(form.password) ? '✓' : '○'}</span>
+                                    One number
+                                </div>
+                                <div className={`flex items-center ${/[@$!%*?&]/.test(form.password) ? 'text-green-600' : 'text-gray-400'}`}>
+                                    <span className="mr-2">{/[@$!%*?&]/.test(form.password) ? '✓' : '○'}</span>
+                                    One special character (@$!%*?&)
+                                </div>
+                            </div>
+                        </div>
                     )}
                 </div>
 
@@ -454,6 +544,7 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false }) => {
                 </button>
             </form>
         </div>
+        </>
     );
 };
 
