@@ -36,24 +36,16 @@ const Products = () => {
     }
 
     return (
-        <div className="container mx-auto py-1">
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-1">
+        <div className="container mx-auto py-0">
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-2">
                 Products
             </h2>
-            <div className="grid sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2">
                 {displayProducts.map((product) => (
                     <ProductCard key={product.id} product={product} />
                 ))}
                 {displayProducts.length === 0 && "NO FOUND PRODUCT"}
             </div>
-
-            {/* Load More Button */}
-            <div className="flex justify-center mt-8">
-                <button className="px-50 py-2 text-gray-700 font-semibold rounded-md shadow-md border border-transparent hover:scale-102 hover:bg-gray-200 hover:shadow-lg transition-all duration-200">
-                    Load More...
-                </button>
-            </div>
-            <div className="border-b-1 border-gray-300 mt-5"></div>
         </div>
     );
 };

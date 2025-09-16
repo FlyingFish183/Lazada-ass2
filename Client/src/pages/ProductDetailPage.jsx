@@ -51,12 +51,14 @@ const ProductDetailPage = () => {
     }
 
     return (
-        <div className="p-4">
-            <div className="flex flex-col gap-6">
-                <ProductInfo product={product} />
+        <div className="min-h-screen bg-gray-50">
+            <div className="container mx-auto px-4 py-6">
+                <div className="flex flex-col gap-6">
+                    <ProductInfo product={product} />
+                    <ShopInfo shop={shop} status={shopStatus} />
+                    <ProductSpecifications product={product} />
+                </div>
             </div>
-            <ShopInfo shop={shop} status={shopStatus} />
-            <ProductSpecifications product ={product}/>
         </div>
     );
 };

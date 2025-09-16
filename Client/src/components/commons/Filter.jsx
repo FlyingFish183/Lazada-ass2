@@ -1,5 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useState } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import {
     setCategoryFilter,
     setPriceRange,
@@ -11,39 +12,66 @@ import {
 
 const Filter = () => {
     const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const filters = useSelector((state) => state.products.filters);
 
     const [showAll, setShowAll] = useState(false);
 
+    // Update URL when filters change
+    const updateURL = (newFilters) => {
+        const params = new URLSearchParams(searchParams);
+        
+        // Reset page to 1 when filters change
+        params.set('page', '1');
+        
+        // Update filter parameters
+        if (newFilters.category) {
+            params.set('category', newFilters.category);
+        } else {
+            params.delete('category');
+        }
+        
+        if (newFilters.color && newFilters.color.length > 0) {
+            params.set('color', newFilters.color.join(','));
+        } else {
+            params.delete('color');
+        }
+        
+        if (newFilters.rating) {
+            params.set('rating', newFilters.rating.toString());
+        } else {
+            params.delete('rating');
+        }
+        
+        if (newFilters.shipping) {
+            params.set('shipping', newFilters.shipping);
+        } else {
+            params.delete('shipping');
+        }
+        
+        navigate(`/search?${params.toString()}`);
+    };
+
     const categories = [
-        "Men Clothes",
-        "Mobile & Gadgets",
-        "Consumer Electronics",
-        "Computer & Accessories",
-        "Cameras",
-        "Watches",
-        "Men Shoes",
-        "Home Appliances",
-        "Sport & Outdoor",
-        "Automotive",
-        "Women Clothes",
-        "Moms, Kids & Babies",
-        "Home & Living",
-        "Beauty",
-        "Health",
-        "Women Shoes",
-        "Women Bags & Accessories",
-        "Fashion",
-        "Grocery",
-        "Books & Stationery"
+        "ELECTRONICS",
+        "FASHION", 
+        "HOME",
+        "BEAUTY",
+        "SPORTS",
+        "OTHER"
     ];
 
     const handleCategoryChange = (e) => {
-        dispatch(setCategoryFilter(e.target.value));
+        const newCategory = e.target.value;
+        dispatch(setCategoryFilter(newCategory));
+        updateURL({ ...filters, category: newCategory });
     };
 
     const handlePriceChange = (min, max) => {
-        dispatch(setPriceRange([Number(min), Number(max)]));
+        const newPriceRange = [Number(min), Number(max)];
+        dispatch(setPriceRange(newPriceRange));
+        // Note: Price range is not typically sent to backend in URL params
     };
 
     const handleColorChange = (e) => {
@@ -57,14 +85,19 @@ const Filter = () => {
             newColors = newColors.filter((c) => c !== value);
         }
         dispatch(setColor(newColors));
+        updateURL({ ...filters, color: newColors });
     };
 
     const handleRatingChange = (e) => {
-        dispatch(setRating(Number(e.target.value)));
+        const newRating = Number(e.target.value);
+        dispatch(setRating(newRating));
+        updateURL({ ...filters, rating: newRating });
     };
 
     const handleShippingChange = (e) => {
-        dispatch(setShipping(e.target.value));
+        const newShipping = e.target.value;
+        dispatch(setShipping(newShipping));
+        updateURL({ ...filters, shipping: newShipping });
     };
 
     const visibleCategories = showAll ? categories : categories.slice(0, 5);
@@ -75,7 +108,10 @@ const Filter = () => {
             <div className="flex justify-between items-center mb-4">
                 <h3 className="text-lg font-bold text-center">Filters</h3>
                 <button
-                    onClick={() => dispatch(clearFilters())}
+                    onClick={() => {
+                        dispatch(clearFilters());
+                        navigate('/search');
+                    }}
                     className="text-sm text-red-600 hover:underline"
                 >
                     Clear All
