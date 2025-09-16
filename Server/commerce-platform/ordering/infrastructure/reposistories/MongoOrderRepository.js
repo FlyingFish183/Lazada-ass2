@@ -55,13 +55,16 @@ export default class MongoOrderRepository extends OrderRepository {
   }
 
   async findById(orderId) {
-    const order = await OrderModel.findById(orderId);
+    const order = await OrderModel.findById(orderId)
+      .populate('items.productId', 'name price img color size');
     if (!order) return null;
     return Order.fromPrimitives({ ...order.toObject(), orderId: order._id });
   }
 
   async findByCustomerId(customerId) {
-    const orders = await OrderModel.find({ customerId }).sort({ createdAt: -1 });
+    const orders = await OrderModel.find({ customerId })
+      .populate('items.productId', 'name price img color size')
+      .sort({ createdAt: -1 });
     return orders.map(order => 
       Order.fromPrimitives({ ...order.toObject(), orderId: order._id })
     );
@@ -72,7 +75,7 @@ export default class MongoOrderRepository extends OrderRepository {
       orderId,
       { status: status.toUpperCase() },
       { new: true }
-    );
+    ).populate('items.productId', 'name price img color size');
     if (!updatedOrder) return null;
     return Order.fromPrimitives({ ...updatedOrder.toObject(), orderId: updatedOrder._id });
   }

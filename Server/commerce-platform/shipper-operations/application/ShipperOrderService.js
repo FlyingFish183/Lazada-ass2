@@ -34,6 +34,20 @@ export class ShipperOrderService {
     }
 
     /**
+     * Get orders assigned to a specific shipper by status
+     * @param {string} shipperId - The shipper ID
+     * @param {string} status - The order status (SHIPPED, DELIVERED, etc.)
+     * @returns {Promise<Array>}
+     */
+    async getOrdersForShipperByStatus(shipperId, status) {
+        try {
+            return await this.shipperOrderRepository.findByShipperIdAndStatus(shipperId, status);
+        } catch (error) {
+            throw new Error(`Failed to get orders for shipper by status: ${error.message}`);
+        }
+    }
+
+    /**
      * Accept an order for shipping
      * Flow: 1) Update order status to SHIPPED, 2) Add order to shipper's order list, 3) Update delivery info
      * @param {string} orderId - The order ID

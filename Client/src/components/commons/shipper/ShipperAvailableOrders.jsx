@@ -8,6 +8,7 @@
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect } from "react";
 import { fetchAvailableOrders, acceptOrderThunk } from "../../features/shipper/shipperThunk.js";
+import OrderItemCard from "../OrderItemCard.jsx";
 
 const ShipperAvailableOrders = () => {
     const dispatch = useDispatch();
@@ -27,9 +28,8 @@ const ShipperAvailableOrders = () => {
     // Fetch available orders when component mounts
     useEffect(() => {
         if (hub) {
-            // Extract hub ID from hub string (assuming format like "HCMC Central Hub - Zone A")
-            const hubId = hub.split(' - ')[0].replace(/\s+/g, '').toLowerCase();
-            dispatch(fetchAvailableOrders(hubId));
+            // Hub is already an ObjectId string from the database
+            dispatch(fetchAvailableOrders(hub));
         }
     }, [dispatch, hub]);
 
@@ -49,7 +49,7 @@ const ShipperAvailableOrders = () => {
         <div className="space-y-6">
             <div className="bg-white rounded-lg shadow p-6">
                 <h1 className="text-2xl font-bold text-gray-900 mb-2">Available Orders</h1>
-                <p className="text-gray-600">Accept new delivery orders from your hub: {hub}</p>
+                <p className="text-gray-600">Accept new delivery orders from your hub: {hub || 'Hub not assigned'}</p>
             </div>
 
             {availableOrdersList?.length === 0 ? (
@@ -109,15 +109,14 @@ const ShipperAvailableOrders = () => {
                             {/* Items List */}
                             {order.items && order.items.length > 0 && (
                                 <div className="mb-4">
-                                    <p className="text-sm text-gray-600 mb-2">Order Items:</p>
-                                    <div className="space-y-2">
+                                    <p className="text-sm text-gray-600 mb-3 font-medium">Order Items:</p>
+                                    <div className="space-y-3">
                                         {order.items.map((item, index) => (
-                                            <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                                                <span className="text-sm">Product ID: {item.productId}</span>
-                                                <span className="text-sm text-gray-600">
-                                                    Qty: {item.quantity} × ${item.price}
-                                                </span>
-                                            </div>
+                                            <OrderItemCard 
+                                                key={index} 
+                                                item={item} 
+                                                index={index} 
+                                            />
                                         ))}
                                     </div>
                                 </div>

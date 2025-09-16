@@ -8,7 +8,7 @@
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect } from "react";
 import { fetchCurrentOrders, updateOrderStatus } from "../../features/shipper/shipperThunk.js";
-import { completeOrder } from "../../features/shipper/shipperSlice.js";
+import OrderItemCard from "../OrderItemCard.jsx";
 
 const ShipperActiveOrders = () => {
     const dispatch = useDispatch();
@@ -35,11 +35,6 @@ const ShipperActiveOrders = () => {
             orderId,
             status: newStatus
         }));
-
-        // If delivered, move to history
-        if (newStatus === "DELIVERED") {
-            dispatch(completeOrder({ orderId }));
-        }
     };
 
     if (status === "loading") {
@@ -114,15 +109,14 @@ const ShipperActiveOrders = () => {
                             {/* Items List */}
                             {order.items && order.items.length > 0 && (
                                 <div className="mb-4">
-                                    <p className="text-sm text-gray-600 mb-2">Order Items:</p>
-                                    <div className="space-y-2">
+                                    <p className="text-sm text-gray-600 mb-3 font-medium">Order Items:</p>
+                                    <div className="space-y-3">
                                         {order.items.map((item, index) => (
-                                            <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                                                <span className="text-sm">Product ID: {item.productId}</span>
-                                                <span className="text-sm text-gray-600">
-                                                    Qty: {item.quantity} × ${item.price}
-                                                </span>
-                                            </div>
+                                            <OrderItemCard 
+                                                key={index} 
+                                                item={item} 
+                                                index={index} 
+                                            />
                                         ))}
                                     </div>
                                 </div>

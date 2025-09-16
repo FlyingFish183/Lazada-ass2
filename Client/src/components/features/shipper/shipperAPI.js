@@ -138,8 +138,8 @@ export const fetchOrderHistoryAPI = async (token) => {
     try {
         console.log("Fetching order history for token:", token);
         
-        // Real API call to backend - get orders assigned to shipper
-        const response = await fetch('http://localhost:5000/shipper/my-orders', {
+        // Real API call to backend - get delivered orders assigned to shipper
+        const response = await fetch('http://localhost:5000/shipper/my-orders/delivered', {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
@@ -170,8 +170,8 @@ export const fetchCurrentOrdersAPI = async (token) => {
     try {
         console.log("Fetching current orders for token:", token);
         
-        // Real API call to backend - get orders assigned to shipper
-        const response = await fetch('http://localhost:5000/shipper/my-orders', {
+        // Real API call to backend - get active orders (SHIPPED status) assigned to shipper
+        const response = await fetch('http://localhost:5000/shipper/my-orders/active', {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,

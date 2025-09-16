@@ -34,7 +34,7 @@ const customerSchema = new mongoose.Schema(
             trim: true,
         },
         address: {
-            type: mongoose.Schema.Types.Mixed, // Allow both string and object
+            type: AddressSchema,
             required: false,
         },
         phone: {

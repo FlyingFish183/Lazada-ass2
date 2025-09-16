@@ -50,6 +50,48 @@ export class ShipperOrderController {
     }
 
     /**
+     * Get active orders (SHIPPED status) for the authenticated shipper
+     */
+    async getMyActiveOrders(req, res) {
+        try {
+            const shipperId = req.user.userId;
+            const orders = await this.shipperOrderService.getOrdersForShipperByStatus(shipperId, 'SHIPPED');
+            
+            res.json({
+                success: true,
+                message: 'Active orders retrieved successfully',
+                data: orders
+            });
+        } catch (error) {
+            res.status(400).json({
+                success: false,
+                error: error.message
+            });
+        }
+    }
+
+    /**
+     * Get delivered orders (DELIVERED status) for the authenticated shipper
+     */
+    async getMyDeliveredOrders(req, res) {
+        try {
+            const shipperId = req.user.userId;
+            const orders = await this.shipperOrderService.getOrdersForShipperByStatus(shipperId, 'DELIVERED');
+            
+            res.json({
+                success: true,
+                message: 'Delivered orders retrieved successfully',
+                data: orders
+            });
+        } catch (error) {
+            res.status(400).json({
+                success: false,
+                error: error.message
+            });
+        }
+    }
+
+    /**
      * Accept an order for shipping
      */
     async acceptOrder(req, res) {

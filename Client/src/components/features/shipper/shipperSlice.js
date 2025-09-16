@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchShipperInfo, fetchCurrentOrders, fetchAvailableOrders, updateOrderStatus, acceptOrderThunk, updateShipperInfo, updateShipperProfile, updateShipperPassword } from "./shipperThunk.js";
+import { fetchShipperInfo, fetchCurrentOrders, fetchOrderHistory, fetchAvailableOrders, updateOrderStatus, acceptOrderThunk, updateShipperInfo, updateShipperProfile, updateShipperPassword } from "./shipperThunk.js";
 
 // Reducer state
 const initialState = {
@@ -99,12 +99,25 @@ export const shipperSlice = createSlice({
             .addCase(fetchCurrentOrders.fulfilled, (state, action) => {
                 state.currentResponsibleOrderList = action.payload;
             })
+            .addCase(fetchOrderHistory.fulfilled, (state, action) => {
+                state.historyOrderList = action.payload;
+            })
             .addCase(updateOrderStatus.fulfilled, (state, action) => {
                 const { orderId, status } = action.payload;
-                const order = state.currentResponsibleOrderList.find(order => order.id === orderId);
+                const order = state.currentResponsibleOrderList.find(order => 
+                    (order._id || order.id) === orderId
+                );
                 if (order) {
                     order.status = status;
                     order.updatedAt = new Date().toISOString();
+                    
+                    // If order is delivered, remove it from current orders
+                    // The order history will be fetched separately from the API
+                    if (status === 'DELIVERED') {
+                        state.currentResponsibleOrderList = state.currentResponsibleOrderList.filter(
+                            o => (o._id || o.id) !== orderId
+                        );
+                    }
                 }
             })
             .addCase(updateShipperInfo.pending, (state) => {

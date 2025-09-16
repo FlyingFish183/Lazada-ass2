@@ -5,9 +5,13 @@
 // # Author: Jayden Bolth
 // # ID: s4104354
 
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { useEffect } from "react";
+import { fetchOrderHistory } from "../../features/shipper/shipperThunk.js";
+import OrderItemCard from "../OrderItemCard.jsx";
 
 const ShipperOrderHistory = () => {
+    const dispatch = useDispatch();
     const shipperState = useSelector((state) => state.shipper);
     
     // Handle case where shipper state might be undefined
@@ -21,6 +25,11 @@ const ShipperOrderHistory = () => {
 
     const { historyOrderList, status } = shipperState;
 
+    // Fetch order history when component mounts
+    useEffect(() => {
+        dispatch(fetchOrderHistory());
+    }, [dispatch]);
+
     if (status === "loading") {
         return (
             <div className="flex justify-center items-center h-64">
@@ -29,14 +38,16 @@ const ShipperOrderHistory = () => {
         );
     }
 
-    const totalEarnings = historyOrderList?.reduce((sum, order) => sum + (order.deliveryFee || 0), 0) || 0;
+    // Each delivered order earns $0.60
+    const deliveryFeePerOrder = 0.60;
+    const totalEarnings = (historyOrderList?.length || 0) * deliveryFeePerOrder;
     const totalDeliveries = historyOrderList?.length || 0;
 
     return (
         <div className="space-y-6">
             <div className="bg-white rounded-lg shadow p-6">
                 <h1 className="text-2xl font-bold text-gray-900 mb-2">Order History</h1>
-                <p className="text-gray-600">View your completed deliveries and earnings</p>
+                <p className="text-gray-600">View your completed deliveries and earnings (${deliveryFeePerOrder.toFixed(2)} per delivery)</p>
             </div>
 
             {/* Summary Stats */}
@@ -65,6 +76,7 @@ const ShipperOrderHistory = () => {
                         <div className="ml-4">
                             <p className="text-sm font-medium text-gray-600">Total Earnings</p>
                             <p className="text-2xl font-bold text-gray-900">${totalEarnings.toFixed(2)}</p>
+                            <p className="text-xs text-gray-500">${deliveryFeePerOrder.toFixed(2)} per delivery</p>
                         </div>
                     </div>
                 </div>
@@ -87,11 +99,18 @@ const ShipperOrderHistory = () => {
                     ) : (
                         <div className="space-y-4">
                             {historyOrderList?.map((order) => (
-                                <div key={order.id} className="border border-gray-200 rounded-lg p-4">
+                                <div key={order._id || order.id} className="border border-gray-200 rounded-lg p-4">
                                     <div className="flex justify-between items-start mb-3">
                                         <div className="flex-1">
-                                            <h3 className="font-semibold text-gray-900">{order.customerName}</h3>
-                                            <p className="text-gray-600 text-sm">{order.customerAddress}</p>
+                                            <h3 className="font-semibold text-gray-900">
+                                                {order.address?.name || 'Customer'}
+                                            </h3>
+                                            <p className="text-gray-600 text-sm">
+                                                {order.address?.street || 'Address not available'}
+                                            </p>
+                                            {order.address?.phone && (
+                                                <p className="text-gray-600 text-sm">📞 {order.address.phone}</p>
+                                            )}
                                         </div>
                                         <div className="text-right">
                                             <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
@@ -100,31 +119,66 @@ const ShipperOrderHistory = () => {
                                         </div>
                                     </div>
 
-                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                         <div>
-                                            <p className="text-gray-600">Product</p>
-                                            <p className="font-medium">{order.product}</p>
+                                            <p className="text-sm text-gray-600">Order ID</p>
+                                            <p className="font-medium">{order._id || order.id}</p>
                                         </div>
                                         <div>
-                                            <p className="text-gray-600">Order Value</p>
-                                            <p className="font-medium">${order.orderValue}</p>
+                                            <p className="text-sm text-gray-600">Total Amount</p>
+                                            <p className="font-medium">${order.totalAmount || 'N/A'}</p>
                                         </div>
                                         <div>
-                                            <p className="text-gray-600">Distance</p>
-                                            <p className="font-medium">{order.distance}</p>
+                                            <p className="text-sm text-gray-600">Items</p>
+                                            <p className="font-medium">
+                                                {order.items?.length || 0} item(s)
+                                            </p>
                                         </div>
                                         <div>
-                                            <p className="text-gray-600">Delivery Fee</p>
-                                            <p className="font-medium text-green-600">${order.deliveryFee}</p>
+                                            <p className="text-sm text-gray-600">Delivery Fee</p>
+                                            <p className="font-medium text-green-600">${deliveryFeePerOrder.toFixed(2)}</p>
                                         </div>
                                     </div>
 
+                                    {/* Items List */}
+                                    {order.items && order.items.length > 0 && (
+                                        <div className="mb-4">
+                                            <p className="text-sm text-gray-600 mb-3 font-medium">Order Items:</p>
+                                            <div className="space-y-3">
+                                                {order.items.map((item, index) => (
+                                                    <OrderItemCard 
+                                                        key={index} 
+                                                        item={item} 
+                                                        index={index} 
+                                                    />
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Delivery Info */}
+                                    {order.deliveryInfo && (
+                                        <div className="mb-4 p-3 bg-blue-50 rounded">
+                                            <p className="text-sm font-medium text-blue-900 mb-1">Delivery Information</p>
+                                            {order.deliveryInfo.shipperName && (
+                                                <p className="text-sm text-blue-800">Shipper: {order.deliveryInfo.shipperName}</p>
+                                            )}
+                                            {order.deliveryInfo.shipperPhone && (
+                                                <p className="text-sm text-blue-800">Phone: {order.deliveryInfo.shipperPhone}</p>
+                                            )}
+                                        </div>
+                                    )}
+
                                     <div className="mt-3 pt-3 border-t border-gray-100 flex justify-between items-center text-sm text-gray-500">
                                         <div>
-                                            <p>Assigned: {new Date(order.assignedAt).toLocaleDateString()}</p>
+                                            <p>Created: {order.createdAt 
+                                                ? new Date(order.createdAt).toLocaleDateString()
+                                                : 'N/A'}</p>
                                         </div>
                                         <div>
-                                            <p>Delivered: {new Date(order.deliveredAt).toLocaleDateString()}</p>
+                                            <p>Updated: {order.updatedAt 
+                                                ? new Date(order.updatedAt).toLocaleDateString()
+                                                : 'N/A'}</p>
                                         </div>
                                     </div>
                                 </div>
