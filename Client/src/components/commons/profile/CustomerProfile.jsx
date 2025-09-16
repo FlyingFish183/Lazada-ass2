@@ -13,6 +13,7 @@ import { parseAddressString, formatAddressForDisplay } from '../../../utils/addr
 import { logout } from "../../features/auth/authSlice.js";
 import { clearCustomer } from "../../features/customer/customerSlice.js";
 import { resetAll } from "../../../app/store.js";
+import UploadStatus from "../UploadStatus.jsx";
 
 const CustomerProfile = () => {
     const dispatch = useDispatch();
@@ -22,8 +23,15 @@ const CustomerProfile = () => {
     
     // Local state for editing
     const [isEditing, setIsEditing] = useState(false);
+    const [uploadStatus, setUploadStatus] = useState({
+        show: false,
+        status: 'idle', // 'idle', 'uploading', 'success', 'error'
+        message: '',
+        progress: 0
+    });
     const [formData, setFormData] = useState({
         img: img || "",
+        imgFile: null,
         fullname: user?.fullname || "",
         email: email || user?.email || "",
         address: "",
@@ -53,6 +61,7 @@ const CustomerProfile = () => {
         
         setFormData({
             img: img || "",
+            imgFile: null,
             fullname: user?.fullname || "",
             email: email || user?.email || "",
             address: addressValue,
@@ -76,23 +85,28 @@ const CustomerProfile = () => {
         console.log('Frontend handleSave - parsedAddress:', parsedAddress);
         console.log('Frontend handleSave - parsedAddress type:', typeof parsedAddress);
         
-        // Create update data with proper address object - ensure deep copy to avoid reference issues
-        const updateData = {
-            fullname: String(formData.fullname || ''),
-            email: String(formData.email || ''),
-            phone: String(formData.phone || ''),
-            address: {
-                street: String(parsedAddress.street || ''),
-                district: String(parsedAddress.district || ''),
-                city: String(parsedAddress.city || ''),
-                country: String(parsedAddress.country || '')
-            },
-            img: String(formData.img || '')
-        };
+        // Create FormData for file upload
+        const formDataToSend = new FormData();
+        formDataToSend.append('fullname', String(formData.fullname || ''));
+        formDataToSend.append('email', String(formData.email || ''));
+        formDataToSend.append('phone', String(formData.phone || ''));
+        formDataToSend.append('address', JSON.stringify({
+            street: String(parsedAddress.street || ''),
+            district: String(parsedAddress.district || ''),
+            city: String(parsedAddress.city || ''),
+            country: String(parsedAddress.country || '')
+        }));
         
-        console.log('Frontend handleSave - final updateData:', JSON.stringify(updateData, null, 2));
-        console.log('Frontend handleSave - updateData.address type:', typeof updateData.address);
-        dispatch(updateCustomerInfo(updateData));
+        // Add image file if selected
+        if (formData.imgFile) {
+            formDataToSend.append('image', formData.imgFile);
+        } else if (formData.img && !formData.img.startsWith('blob:')) {
+            // If it's an existing image URL (not a blob), keep it
+            formDataToSend.append('img', String(formData.img));
+        }
+        
+        console.log('Frontend handleSave - sending FormData with image file:', formData.imgFile?.name);
+        dispatch(updateCustomerInfo(formDataToSend));
         setIsEditing(false);
     };
 
@@ -115,6 +129,7 @@ const CustomerProfile = () => {
         
         setFormData({
             img: img || "",
+            imgFile: null,
             fullname: user?.fullname || "",
             email: email || user?.email || "",
             address: addressValue,
@@ -126,14 +141,67 @@ const CustomerProfile = () => {
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                setFormData(prev => ({
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                setUploadStatus({
+                    show: true,
+                    status: 'error',
+                    message: 'Please select a valid image file',
+                    progress: 0
+                });
+                return;
+            }
+            
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                setUploadStatus({
+                    show: true,
+                    status: 'error',
+                    message: 'Image size must be less than 5MB',
+                    progress: 0
+                });
+                return;
+            }
+            
+            // Show upload status
+            setUploadStatus({
+                show: true,
+                status: 'uploading',
+                message: 'Processing image...',
+                progress: 0
+            });
+            
+            // Store the file for upload and create preview
+            setFormData(prev => ({
+                ...prev,
+                imgFile: file,
+                img: URL.createObjectURL(file) // For preview
+            }));
+            
+            // Simulate upload progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 10;
+                setUploadStatus(prev => ({
                     ...prev,
-                    img: e.target.result
+                    progress: Math.min(progress, 90)
                 }));
-            };
-            reader.readAsDataURL(file);
+                
+                if (progress >= 90) {
+                    clearInterval(progressInterval);
+                    setUploadStatus({
+                        show: true,
+                        status: 'success',
+                        message: 'Image ready for upload',
+                        progress: 100
+                    });
+                    
+                    // Auto-hide after 2 seconds
+                    setTimeout(() => {
+                        setUploadStatus(prev => ({ ...prev, show: false }));
+                    }, 2000);
+                }
+            }, 100);
         }
     };
     return (
@@ -307,6 +375,15 @@ const CustomerProfile = () => {
                     )}
                 </div>
             </div>
+            
+            {/* Upload Status Component */}
+            <UploadStatus
+                show={uploadStatus.show}
+                status={uploadStatus.status}
+                message={uploadStatus.message}
+                progress={uploadStatus.progress}
+                onClose={() => setUploadStatus(prev => ({ ...prev, show: false }))}
+            />
 
         </div>
     );

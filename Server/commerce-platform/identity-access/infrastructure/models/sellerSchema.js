@@ -52,7 +52,7 @@ const sellerSchema = new mongoose.Schema(
         },
         businessDescription: {
             type: String,
-            required: true,
+            required: false,
         },
         isActive: {
             type: Boolean,
@@ -72,6 +72,10 @@ const sellerSchema = new mongoose.Schema(
                 default: [],
             },
         ],
+        lastLogin: {
+            type: Date,
+            default: null,
+        },
     },
     {
         timestamps: true,

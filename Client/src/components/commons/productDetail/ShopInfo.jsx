@@ -1,10 +1,12 @@
 import React from 'react';
 import { FaStar, FaComments, FaClock, FaUserFriends, FaStore } from 'react-icons/fa';
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { showGuessNotice } from "../../features/model/guessNoticeSlice.js";
 
 const ShopInfo = ({ shop, status }) => {
     const dispatch = useDispatch();
+    const navigate = useNavigate();
 
     // Handle loading state (show skeleton loader instead of plain text)
     if (status === "loading") {
@@ -39,8 +41,12 @@ const ShopInfo = ({ shop, status }) => {
         );
     }
 
-    const handleGuessClick = () => {
-        dispatch(showGuessNotice());
+    const handleShopClick = () => {
+        if (shop?.id) {
+            navigate(`/shop/${shop.id}`);
+        } else {
+            dispatch(showGuessNotice());
+        }
     };
 
     return (
@@ -75,14 +81,9 @@ const ShopInfo = ({ shop, status }) => {
 
                     {/* Action Buttons */}
                     <div className="flex gap-2">
+                       
                         <button
-                            onClick={handleGuessClick}
-                            className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 flex items-center gap-2 text-sm"
-                        >
-                            <FaComments className="text-xs" /> Chat
-                        </button>
-                        <button
-                            onClick={handleGuessClick}
+                            onClick={handleShopClick}
                             className="bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300 flex items-center gap-2 text-sm"
                         >
                             <FaStore className="text-xs" /> Shop

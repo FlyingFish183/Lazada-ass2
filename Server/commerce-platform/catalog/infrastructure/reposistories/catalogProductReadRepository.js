@@ -93,11 +93,29 @@ export default class CatalogProductReadRepository extends InterfaceCatalogProduc
     return product;
   }
 
-  async getProductsBySellerId(sellerId) {
-    const products = await ProductModel.find({ 
+  async getProductsBySellerId(sellerId, filters = {}) {
+    const { category, page = 1, limit = 20 } = filters;
+    
+    const query = { 
       sellerId: sellerId,
       status: 'ACTIVE' 
-    }).lean().exec();
+    };
+    
+    if (category && category !== 'all') {
+      query.category = category;
+    }
+    
+    const pageNum = Math.max(1, Number(page) || 1);
+    const limitNum = Math.max(1, Math.min(100, Number(limit) || 20));
+    const skip = (pageNum - 1) * limitNum;
+    
+    const products = await ProductModel.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum)
+      .lean()
+      .exec();
+      
     return products;
   }
 }

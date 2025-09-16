@@ -17,6 +17,7 @@ export class CustomerRepository extends UserRepositoryInterface {
             phone: userDoc.phone,
             role: userDoc.role,
             isActive: userDoc.isActive,
+            lastLogin: userDoc.lastLogin,
             createdAt: userDoc.createdAt,
             updatedAt: userDoc.updatedAt,
             shoppingCart: userDoc.shoppingCart,
@@ -56,6 +57,15 @@ export class CustomerRepository extends UserRepositoryInterface {
     async delete(id) {
         const result = await customerModel.findByIdAndDelete(id);
         return !!result;
+    }
+
+    async updateLastLogin(id) {
+        const userDoc = await customerModel.findByIdAndUpdate(
+            id,
+            { lastLogin: new Date() },
+            { new: true }
+        );
+        return userDoc ? this._toDomainEntity(userDoc) : null;
     }
 
 }

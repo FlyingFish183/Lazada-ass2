@@ -19,6 +19,10 @@ export class ShipperRepository extends UserRepositoryInterface {
             hub: shipperDoc.hub,
             listingProduct: shipperDoc.listingProduct,
             order: shipperDoc.order,
+            isActive: shipperDoc.isActive,
+            lastLogin: shipperDoc.lastLogin,
+            createdAt: shipperDoc.createdAt,
+            updatedAt: shipperDoc.updatedAt,
         });
     }
 
@@ -61,6 +65,13 @@ export class ShipperRepository extends UserRepositoryInterface {
         return !!result;
     }
 
-
+    async updateLastLogin(id) {
+        const shipperDoc = await ShipperModel.findByIdAndUpdate(
+            id,
+            { lastLogin: new Date() },
+            { new: true }
+        );
+        return shipperDoc ? this._toDomainEntity(shipperDoc) : null;
+    }
 
 }

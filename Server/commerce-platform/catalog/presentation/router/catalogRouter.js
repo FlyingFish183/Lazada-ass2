@@ -112,12 +112,45 @@ router.get('/sellers/:id', async (req, res, next) => {
       name: seller.businessName || seller.username,
       ratings: averageRating,
       products: seller.listingProduct?.length || 0,
-      businessDescription: seller.businessDescription || "No description available"
+      businessDescription: seller.businessDescription || "No description available",
+      lastLogin: seller.lastLogin
     };
     
     return res.json({ 
       success: true, 
       shop: shopInfo 
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /catalog/sellers/:id/products - Get products by seller ID
+router.get('/sellers/:id/products', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { category, page = 1, limit = 20 } = req.query;
+    
+    // Get seller info first to verify seller exists
+    const seller = await service.getSellerById(id);
+    if (!seller) {
+      return res.status(404).json({ 
+        success: false, 
+        error: 'Seller not found' 
+      });
+    }
+    
+    // Get products by seller ID with optional category filter
+    const products = await service.getProductsBySellerId(id, { category, page, limit });
+    
+    return res.json({ 
+      success: true, 
+      products: products.map(toProductView),
+      seller: {
+        id: seller.userID,
+        name: seller.businessName || seller.username,
+        businessDescription: seller.businessDescription || "No description available"
+      }
     });
   } catch (err) {
     next(err);

@@ -22,12 +22,22 @@ export class SellerRepository extends UserRepositoryInterface {
             listingProduct: sellerDoc.listingProduct,
             orders : sellerDoc.orders,
             isActive: sellerDoc.isActive,
+            lastLogin: sellerDoc.lastLogin,
             createdAt: sellerDoc.createdAt,
             updatedAt: sellerDoc.updatedAt,
         });
     }
     async findById(id) {
         const sellerDoc = await SellerModel.findById(id);
+        return sellerDoc ? this._toDomainEntity(sellerDoc) : null;
+    }
+
+    async updateLastLogin(id) {
+        const sellerDoc = await SellerModel.findByIdAndUpdate(
+            id, 
+            { lastLogin: new Date() }, 
+            { new: true }
+        );
         return sellerDoc ? this._toDomainEntity(sellerDoc) : null;
     }
     async findByUsername(username) {

@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { showGuessNotice } from "../../features/model/guessNoticeSlice.js";
 import { addProductToCart } from "../../features/customer/customerThunk.js";
 // import { addToCart } from "../../features/cart/cartSlice.js"; // <-- example if you have cart slice
 
 const ProductInfo = ({ product }) => {
-    const [quantityNumber, setQuantityNumber] = useState(0);
+    const [quantityNumber, setQuantityNumber] = useState(1);
     const [selectedColor, setSelectedColor] = useState(product.color?.[0] || '');
 
     const dispatch = useDispatch();
+    const navigate = useNavigate();
     const { role, token } = useSelector((state) => state.auth);
 
     const handleDecrement = () => {
@@ -37,7 +39,22 @@ const ProductInfo = ({ product }) => {
             if (actionType === "cart") {
                 dispatch(addProductToCart(item)); // now matches slice
             } else if (actionType === "buy") {
-                console.log("Proceed to buy:", item);
+                // Create a complete item with all product details for checkout
+                const checkoutItem = {
+                    productId: product.id,
+                    name: product.name || 'Unknown Product',
+                    price: product.price || 0,
+                    img: product.img?.[0]?.url || product.img || "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
+                    quantity: quantityNumber || 1,
+                    color: selectedColor || null,
+                };
+                
+                // Navigate to checkout with the complete item
+                navigate('/customer/checkout', { 
+                    state: { 
+                        items: [checkoutItem] 
+                    } 
+                });
             }
         } else {
             dispatch(showGuessNotice());

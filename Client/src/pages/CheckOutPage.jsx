@@ -112,9 +112,8 @@ const CheckOutPage = () => {
             
             console.log('Order created successfully:', result);
             
-            // Navigate to success page or order details
-            alert('Order placed successfully!');
-            navigate('/orders'); // Assuming there's an orders page
+            // Navigate to order success page
+            navigate('/customer/order-success');
             
         } catch (error) {
             console.error('Failed to place order:', error);
