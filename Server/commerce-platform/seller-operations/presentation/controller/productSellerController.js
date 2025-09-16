@@ -20,9 +20,52 @@ const ProductSellerController = {
   async addProduct(req, res, next) {
     try {
       const sellerId = req.user?.userId;
+      console.log('=== ADD PRODUCT CONTROLLER DEBUG ===');
+      console.log('Controller: Request headers:', req.headers);
+      console.log('Controller: Content-Type:', req.headers['content-type']);
       console.log('Controller: Adding product with payload:', req.body);
       console.log('Controller: Description in payload:', req.body.description);
-      const product = await service.addProduct(sellerId, req.body);
+      console.log('Controller: Uploaded files:', req.files);
+      console.log('Controller: Files type:', typeof req.files);
+      console.log('Controller: Files length:', req.files ? req.files.length : 'undefined');
+      if (req.files && req.files.length > 0) {
+        console.log('Controller: First file details:', req.files[0]);
+      }
+      console.log('=== END ADD PRODUCT CONTROLLER DEBUG ===');
+      
+      // Process uploaded images
+      let images = [];
+      if (req.files && req.files.length > 0) {
+        console.log('Processing uploaded files:', req.files);
+        images = req.files.map(file => {
+          const imageUrl = `http://localhost:5000/uploads/products/${file.filename}`;
+          console.log('Generated image URL:', imageUrl);
+          return {
+            url: imageUrl,
+            alt: file.originalname
+          };
+        });
+        console.log('Processed images array:', images);
+      } else {
+        console.log('No files uploaded');
+      }
+      
+      // Normalize color and size to arrays
+      const normalizedColor = Array.isArray(req.body.color) ? req.body.color : 
+                             (req.body.color ? [req.body.color] : []);
+      const normalizedSize = Array.isArray(req.body.size) ? req.body.size : 
+                            (req.body.size ? [req.body.size] : []);
+      
+      // Add images to the product data
+      const productData = {
+        ...req.body,
+        color: normalizedColor,
+        size: normalizedSize,
+        img: images
+      };
+      
+      console.log('Controller: Product data with images:', productData);
+      const product = await service.addProduct(sellerId, productData);
       return res.status(201).json({ success: true, product });
     } catch (err) {
       return next(err);
@@ -37,9 +80,35 @@ const ProductSellerController = {
       console.log('Controller: Updating product with ID:', id);
       console.log('Controller: Seller ID:', sellerId);
       console.log('Controller: Request body:', req.body);
+      console.log('Controller: Uploaded files:', req.files);
       console.log('Controller: Status in request:', req.body.status);
       
-      const product = await service.updateProduct(sellerId, id, req.body);
+      // Process uploaded images if any
+      let images = [];
+      if (req.files && req.files.length > 0) {
+        images = req.files.map(file => ({
+          url: `http://localhost:5000/uploads/products/${file.filename}`,
+          alt: file.originalname
+        }));
+      }
+      
+      // Normalize color and size to arrays
+      const normalizedColor = Array.isArray(req.body.color) ? req.body.color : 
+                             (req.body.color ? [req.body.color] : []);
+      const normalizedSize = Array.isArray(req.body.size) ? req.body.size : 
+                            (req.body.size ? [req.body.size] : []);
+      
+      // Prepare update data
+      const updateData = {
+        ...req.body,
+        color: normalizedColor,
+        size: normalizedSize,
+        ...(images.length > 0 && { img: images })
+      };
+      
+      console.log('Controller: Update data with images:', updateData);
+      
+      const product = await service.updateProduct(sellerId, id, updateData);
       
       console.log('Controller: Updated product result:', product);
       console.log('Controller: Updated product status:', product?.status);

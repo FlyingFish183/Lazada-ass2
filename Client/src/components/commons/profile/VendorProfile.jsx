@@ -8,15 +8,14 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { logout } from "../../features/auth/authSlice.js";
-import { clearSeller } from "../../features/shop/shopInforSlice.js";
+import { useLogout } from "../../features/auth/useLogout.js";
 import { updateSellerInfo, fetchSellerInfo } from "../../features/shop/shopThunk.js";
-import { resetAll } from "../../../app/store.js";
 import { parseAddressString, formatAddressForDisplay } from "../../../utils/addressUtils";
 
 const VendorProfile = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { logout } = useLogout();
     const { username, img, address, phone, businessName, businessDescription, sellerStatus } = useSelector((state) => state.shop);
     
     // Local state for editing
@@ -219,9 +218,7 @@ const VendorProfile = () => {
     };
 
     const handleLogout = () => {
-        dispatch(logout());
-        dispatch(clearSeller());
-        dispatch(resetAll());
+        logout();
     };
 
     // Show loading state

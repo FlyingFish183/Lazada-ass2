@@ -13,7 +13,7 @@ const EditProductForm = ({ product, onSave, onClose }) => {
         category: '',
         quantity: '',
         stock: '',
-        image: '',
+        images: [],
         color: [],
         size: [],
         rating: 5,
@@ -29,13 +29,20 @@ const EditProductForm = ({ product, onSave, onClose }) => {
 
     useEffect(() => {
         if (product) {
+            // Convert product images to the format expected by the form
+            const existingImages = product?.img ? product.img.map(img => ({
+                url: img.url || img,
+                alt: img.alt || 'Product image',
+                isExisting: true // Flag to identify existing images
+            })) : [];
+            
             setFormData({
                 name: product?.name || '',
                 description: product?.description || '',
                 price: product?.price || '',
                 category: product?.category || '',
                 quantity: product?.quantity || product?.stock || '',
-                image: product?.image || product?.img?.[0]?.url || '',
+                images: existingImages,
                 color: product?.color || [],
                 size: product?.size || [],
                 status: product?.status?.toLowerCase() || 'active'
@@ -58,22 +65,54 @@ const EditProductForm = ({ product, onSave, onClose }) => {
             try {
                 console.log('=== EDIT FORM SUBMIT DEBUG ===');
                 console.log('Form data before submit:', formData);
-                console.log('Status value:', formData.status);
-                console.log('Status type:', typeof formData.status);
+                console.log('Images:', formData.images);
                 
-                if (onSave) {
-                    // Use prop function if provided (for backward compatibility)
-                    console.log('Using onSave prop function');
-                    onSave(formData);
+                // Check if there are new images to upload
+                const hasNewImages = formData.images.some(img => !img.isExisting);
+                
+                if (hasNewImages) {
+                    // Create FormData for file upload
+                    const formDataToSend = new FormData();
+                    
+                    // Add text fields
+                    formDataToSend.append('name', formData.name);
+                    formDataToSend.append('description', formData.description);
+                    formDataToSend.append('price', formData.price);
+                    formDataToSend.append('category', formData.category.toUpperCase()); // Convert to uppercase
+                    formDataToSend.append('quantity', formData.quantity);
+                    formDataToSend.append('status', formData.status.toUpperCase()); // Convert to uppercase
+                    
+                    // Add colors and sizes as individual array items
+                    formData.color.forEach(color => {
+                        formDataToSend.append('color', color);
+                    });
+                    formData.size.forEach(size => {
+                        formDataToSend.append('size', size);
+                    });
+                    
+                    // Add new image files only
+                    formData.images.forEach((imageData) => {
+                        if (!imageData.isExisting && imageData.file) {
+                            formDataToSend.append('images', imageData.file);
+                        }
+                    });
+                    
+                    console.log('Sending FormData with new images');
+                    const result = await dispatch(updateProduct({
+                        productId: product.id,
+                        productData: formDataToSend
+                    })).unwrap();
+                    console.log('Update result:', result);
                 } else {
-                    // Use Redux thunk for API call
-                    console.log('Using Redux updateProduct thunk');
+                    // No new images, send regular JSON data
+                    console.log('No new images, sending JSON data');
                     const result = await dispatch(updateProduct({
                         productId: product.id,
                         productData: formData
                     })).unwrap();
                     console.log('Update result:', result);
                 }
+                
                 console.log('=== END EDIT FORM SUBMIT DEBUG ===');
                 onClose();
             } catch (error) {
@@ -102,17 +141,39 @@ const EditProductForm = ({ product, onSave, onClose }) => {
     };
 
     const handleImageUpload = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                setFormData(prev => ({
-                    ...prev,
-                    image: e.target.result
-                }));
-            };
-            reader.readAsDataURL(file);
+        const files = Array.from(e.target.files);
+        if (files.length > 0) {
+            const newImages = [];
+            let processedCount = 0;
+            
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    newImages.push({
+                        file: file,
+                        preview: e.target.result,
+                        name: file.name,
+                        isExisting: false
+                    });
+                    processedCount++;
+                    
+                    if (processedCount === files.length) {
+                        setFormData(prev => ({
+                            ...prev,
+                            images: [...prev.images, ...newImages]
+                        }));
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
         }
+    };
+
+    const removeImage = (index) => {
+        setFormData(prev => ({
+            ...prev,
+            images: prev.images.filter((_, i) => i !== index)
+        }));
     };
 
     const addColor = () => {
@@ -276,36 +337,59 @@ const EditProductForm = ({ product, onSave, onClose }) => {
                         {errors.quantity && <p className="text-red-500 text-sm mt-1">{errors.quantity}</p>}
                     </div>
 
-                    {/* Product Image */}
+                    {/* Product Images */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Product Image
+                            Product Images (up to 10)
                         </label>
-                        <div className="flex items-center space-x-4">
-                            <img
-                                src={formData.image}
-                                alt="Product preview"
-                                className="w-24 h-24 object-cover rounded-lg border"
-                            />
-                            <div>
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={handleImageUpload}
-                                    className="hidden"
-                                    id="image-upload-edit"
-                                />
-                                <label
-                                    htmlFor="image-upload-edit"
-                                    className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg cursor-pointer flex items-center space-x-2 transition-colors"
-                                >
-                                    <FaUpload />
-                                    <span>Change Image</span>
-                                </label>
-                                <p className="text-xs text-gray-500 mt-1">
-                                    Recommended: 800x800px, JPG or PNG
-                                </p>
+                        
+                        {/* Image Preview Grid */}
+                        {formData.images.length > 0 && (
+                            <div className="grid grid-cols-4 gap-4 mb-4">
+                                {formData.images.map((imageData, index) => (
+                                    <div key={index} className="relative">
+                                        <img
+                                            src={imageData.preview || imageData.url}
+                                            alt={`Product preview ${index + 1}`}
+                                            className="w-full h-24 object-cover rounded-lg border"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => removeImage(index)}
+                                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
+                                        >
+                                            <FaTimes />
+                                        </button>
+                                        {imageData.isExisting && (
+                                            <div className="absolute bottom-1 left-1 bg-blue-500 text-white text-xs px-1 rounded">
+                                                Existing
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
                             </div>
+                        )}
+                        
+                        {/* Upload Button */}
+                        <div className="flex items-center space-x-4">
+                            <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                onChange={handleImageUpload}
+                                className="hidden"
+                                id="image-upload-edit"
+                            />
+                            <label
+                                htmlFor="image-upload-edit"
+                                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg cursor-pointer flex items-center space-x-2 transition-colors"
+                            >
+                                <FaUpload />
+                                <span>Add Images</span>
+                            </label>
+                            <p className="text-xs text-gray-500">
+                                Recommended: 800x800px, JPG or PNG. Max 10 images.
+                            </p>
                         </div>
                     </div>
 

@@ -2,10 +2,11 @@
 import express from 'express';
 import ProductSellerController from '../controller/productSellerController.js';
 import OrderModel from '../../../ordering/infrastructure/models/orderSchema.js';
-import { addProductValidation, updateProductValidation } from '../middleware/productValidationMiddleware.js';
+import { addProductValidation, updateProductValidation, debugRequest } from '../middleware/productValidationMiddleware.js';
 import { validationResult } from 'express-validator';
 // Reuse identity-access auth for JWT + role
 import { AuthMiddleware, requireSeller } from '../../../identity-access/presentation/middleware/authMiddleware.js';
+import { uploadProductImages } from '../../../identity-access/presentation/middleware/uploadMiddleware.js';
 
 const router = express.Router();
 
@@ -57,6 +58,8 @@ router.post(
   '/addproducts',
   AuthMiddleware.authenticate,
   requireSeller,
+  uploadProductImages,
+  debugRequest,
   addProductValidation,
   validate,
   ProductSellerController.addProduct
@@ -67,6 +70,7 @@ router.put(
   '/updateproducts/:id',
   AuthMiddleware.authenticate,
   requireSeller,
+  uploadProductImages,
   updateProductValidation,
   validate,
   ProductSellerController.updateProduct

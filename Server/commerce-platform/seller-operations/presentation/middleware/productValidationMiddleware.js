@@ -15,9 +15,19 @@ export const addProductValidation = [
   body('img').optional().isArray().withMessage('img must be an array'),
   body('img.*.url').optional().isString().trim().notEmpty(),
   body('img.*.alt').optional().isString(),
-  body('color').optional().isArray({ min: 0 }).withMessage('color must be an array of strings'),
+  body('color').optional().custom((value) => {
+    // Handle both single values and arrays
+    if (typeof value === 'string') return true;
+    if (Array.isArray(value)) return true;
+    return false;
+  }).withMessage('color must be a string or array of strings'),
   body('color.*').optional().isString(),
-  body('size').optional().isArray({ min: 0 }).withMessage('size must be an array of strings'),
+  body('size').optional().custom((value) => {
+    // Handle both single values and arrays
+    if (typeof value === 'string') return true;
+    if (Array.isArray(value)) return true;
+    return false;
+  }).withMessage('size must be a string or array of strings'),
   body('size.*').optional().isString(),
   body('rating').optional().isNumeric(),
   body('quantity').optional().isInt({ min: 0 }).withMessage('quantity must be a non-negative integer'),
@@ -27,6 +37,16 @@ export const addProductValidation = [
     .custom(isEnum(PRODUCT_STATUS))
     .withMessage(`status must be one of: ${PRODUCT_STATUS.join(', ')}`),
 ];
+
+// Debug middleware to log request body
+export const debugRequest = (req, res, next) => {
+  console.log('=== VALIDATION DEBUG ===');
+  console.log('Request body:', req.body);
+  console.log('Request files:', req.files);
+  console.log('Content-Type:', req.headers['content-type']);
+  console.log('=== END VALIDATION DEBUG ===');
+  next();
+};
 
 export const updateProductValidation = [
   param('id').isMongoId().withMessage('Invalid product id'),

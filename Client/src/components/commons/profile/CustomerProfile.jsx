@@ -10,14 +10,13 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from "react-router-dom";
 import { updateCustomerInfo } from '../../features/customer/customerThunk';
 import { parseAddressString, formatAddressForDisplay } from '../../../utils/addressUtils';
-import { logout } from "../../features/auth/authSlice.js";
-import { clearCustomer } from "../../features/customer/customerSlice.js";
-import { resetAll } from "../../../app/store.js";
+import { useLogout } from "../../features/auth/useLogout.js";
 import UploadStatus from "../UploadStatus.jsx";
 
 const CustomerProfile = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { logout } = useLogout();
     const { username, img, email, address, phone, status } = useSelector((state) => state.customer);
     const { user } = useSelector((state) => state.auth);
     
@@ -345,12 +344,7 @@ const CustomerProfile = () => {
                                 Update Password
                             </button>
                             <button
-                                onClick={() => { 
-                                    dispatch(clearCustomer()); 
-                                    dispatch(logout()); 
-                                    dispatch(resetAll()); 
-                                    window.location.href = '/';
-                                }}
+                                onClick={logout}
                                 className="px-4 py-2 text-sm text-gray-700 font-medium rounded-md shadow-sm border border-gray-300 hover:bg-gray-100 hover:shadow-md transition-all duration-200"
                             >
                                 Logout

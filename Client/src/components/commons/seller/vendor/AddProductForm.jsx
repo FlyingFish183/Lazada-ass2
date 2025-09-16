@@ -12,7 +12,7 @@ const AddProductForm = ({ onAdd, onClose }) => {
         price: '',
         category: '',
         quantity: '',
-        image: '',
+        images: [],
         color: [],
         size: [],
         status: 'active'
@@ -38,12 +38,44 @@ const AddProductForm = ({ onAdd, onClose }) => {
         if (validateForm()) {
             setIsSubmitting(true);
             try {
+                // Create FormData for file upload
+                const formDataToSend = new FormData();
+                
+                // Add text fields
+                formDataToSend.append('name', formData.name);
+                formDataToSend.append('description', formData.description);
+                formDataToSend.append('price', formData.price);
+                formDataToSend.append('category', formData.category.toUpperCase()); // Convert to uppercase
+                formDataToSend.append('quantity', formData.quantity);
+                formDataToSend.append('status', formData.status.toUpperCase()); // Convert to uppercase
+                
+                // Add colors and sizes as individual array items
+                formData.color.forEach(color => {
+                    formDataToSend.append('color', color);
+                });
+                formData.size.forEach(size => {
+                    formDataToSend.append('size', size);
+                });
+                
+                // Add image files
+                console.log('AddProductForm: Adding images to FormData:', formData.images);
+                formData.images.forEach((imageData, index) => {
+                    console.log('AddProductForm: Adding image file:', imageData.file, 'name:', imageData.file?.name);
+                    formDataToSend.append('images', imageData.file);
+                });
+                
+                // Debug FormData contents
+                console.log('AddProductForm: FormData contents:');
+                for (let [key, value] of formDataToSend.entries()) {
+                    console.log(key, value);
+                }
+                
                 if (onAdd) {
                     // Use prop function if provided (for backward compatibility)
-                    onAdd(formData);
+                    await onAdd(formDataToSend);
                 } else {
                     // Use Redux thunk for API call
-                    await dispatch(addProduct(formData)).unwrap();
+                    await dispatch(addProduct(formDataToSend)).unwrap();
                 }
                 onClose();
             } catch (error) {
@@ -72,17 +104,38 @@ const AddProductForm = ({ onAdd, onClose }) => {
     };
 
     const handleImageUpload = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                setFormData(prev => ({
-                    ...prev,
-                    image: e.target.result
-                }));
-            };
-            reader.readAsDataURL(file);
+        const files = Array.from(e.target.files);
+        if (files.length > 0) {
+            const newImages = [];
+            let processedCount = 0;
+            
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    newImages.push({
+                        file: file,
+                        preview: e.target.result,
+                        name: file.name
+                    });
+                    processedCount++;
+                    
+                    if (processedCount === files.length) {
+                        setFormData(prev => ({
+                            ...prev,
+                            images: [...prev.images, ...newImages]
+                        }));
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
         }
+    };
+
+    const removeImage = (index) => {
+        setFormData(prev => ({
+            ...prev,
+            images: prev.images.filter((_, i) => i !== index)
+        }));
     };
 
     const addColor = () => {
@@ -243,36 +296,54 @@ const AddProductForm = ({ onAdd, onClose }) => {
                         {errors.quantity && <p className="text-red-500 text-sm mt-1">{errors.quantity}</p>}
                     </div>
 
-                    {/* Product Image */}
+                    {/* Product Images */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Product Image
+                            Product Images (up to 10)
                         </label>
-                        <div className="flex items-center space-x-4">
-                            <img
-                                src={formData.image || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='}
-                                alt="Product preview"
-                                className="w-24 h-24 object-cover rounded-lg border"
-                            />
-                            <div>
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={handleImageUpload}
-                                    className="hidden"
-                                    id="image-upload"
-                                />
-                                <label
-                                    htmlFor="image-upload"
-                                    className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg cursor-pointer flex items-center space-x-2 transition-colors"
-                                >
-                                    <FaUpload />
-                                    <span>Upload Image</span>
-                                </label>
-                                <p className="text-xs text-gray-500 mt-1">
-                                    Recommended: 800x800px, JPG or PNG
-                                </p>
+                        
+                        {/* Image Preview Grid */}
+                        {formData.images.length > 0 && (
+                            <div className="grid grid-cols-4 gap-4 mb-4">
+                                {formData.images.map((imageData, index) => (
+                                    <div key={index} className="relative">
+                                        <img
+                                            src={imageData.preview}
+                                            alt={`Product preview ${index + 1}`}
+                                            className="w-full h-24 object-cover rounded-lg border"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => removeImage(index)}
+                                            className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
+                                        >
+                                            <FaTimes />
+                                        </button>
+                                    </div>
+                                ))}
                             </div>
+                        )}
+                        
+                        {/* Upload Button */}
+                        <div className="flex items-center space-x-4">
+                            <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                onChange={handleImageUpload}
+                                className="hidden"
+                                id="image-upload"
+                            />
+                            <label
+                                htmlFor="image-upload"
+                                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg cursor-pointer flex items-center space-x-2 transition-colors"
+                            >
+                                <FaUpload />
+                                <span>Upload Images</span>
+                            </label>
+                            <p className="text-xs text-gray-500">
+                                Recommended: 800x800px, JPG or PNG. Max 10 images.
+                            </p>
                         </div>
                     </div>
 

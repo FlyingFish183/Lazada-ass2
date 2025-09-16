@@ -15,8 +15,12 @@ const SignUpSuccess = ({ onContinue }) => {
     const handleContinue = () => {
         setShow(false);
         setTimeout(() => {
+            // First hide the sign-up modal
             dispatch(hideSignUp());
-            dispatch(showSignIn());
+            // Then show the sign-in modal after a short delay
+            setTimeout(() => {
+                dispatch(showSignIn());
+            }, 100);
             if (onContinue) onContinue();
         }, 300);
     };

@@ -4,13 +4,17 @@ import registrationAPI from "../features/QueryAPI/registrationAPI.js";
 import SignUpSuccess from "./SignUpSuccess.jsx";
 import SignUpError from "./SignUpError.jsx";
 
-const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false }) => {
+const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false, onSuccess }) => {
     /// handle for sign up api call with query
     const mutation = useMutation({
         mutationKey: ["register"],
         mutationFn: ({ role, form }) => registrationAPI(role, form),
         onSuccess: () => {
-            setShowSuccess(true);
+            if (onSuccess) {
+                onSuccess();
+            } else {
+                setShowSuccess(true);
+            }
         },
         onError: (error) => {
             setErrorMessage(error.message || error.toString());
@@ -232,7 +236,7 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false }) => {
 
     return (
         <>
-            {showSuccess && <SignUpSuccess onContinue={handleSuccessContinue} />}
+            {!onSuccess && showSuccess && <SignUpSuccess onContinue={handleSuccessContinue} />}
             {showError && <SignUpError error={errorMessage} onRetry={handleErrorRetry} onClose={handleErrorClose} />}
             <div className="max-w-sm mx-auto p-6 bg-white rounded-xl shadow-md">
                 <h2 className="text-xl font-bold mb-4">Sign Up</h2>

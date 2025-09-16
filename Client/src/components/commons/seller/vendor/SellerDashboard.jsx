@@ -11,11 +11,15 @@ import AddProductForm from './AddProductForm.jsx';
 import VendorProfile from '../../profile/VendorProfile.jsx';
 import SellerStatistics from './SellerStatistics.jsx';
 import SellerOrders from './SellerOrders.jsx';
+import ProductSuccess from '../../../commons/ProductSuccess.jsx';
 import { FaStore, FaChartBar, FaPlus, FaList, FaUser, FaSignOutAlt, FaHome } from 'react-icons/fa';
-import { logout } from '../../../features/auth/authSlice.js';
+import { useLogout } from '../../../features/auth/useLogout.js';
 
 const SellerDashboardWithRedux = () => {
     const [showAddProduct, setShowAddProduct] = useState(false);
+    const [showSuccess, setShowSuccess] = useState(false);
+    const [successMessage, setSuccessMessage] = useState('');
+    const { logout } = useLogout();
     const dispatch = useDispatch();
     const navigate = useNavigate();
     
@@ -60,19 +64,37 @@ const SellerDashboardWithRedux = () => {
     };
 
     const handleLogout = () => {
-        dispatch(logout());
-        navigate('/');
+        logout();
     };
 
     const handleAddProduct = async (productData) => {
         try {
-            await dispatch(addProduct(productData));
+            console.log('SellerDashboard: Adding product with data:', productData);
+            console.log('SellerDashboard: Current user:', user);
+            console.log('SellerDashboard: Current role:', userRole);
+            console.log('SellerDashboard: Auth token:', localStorage.getItem('authToken'));
+            
+            await dispatch(addProduct(productData)).unwrap();
+            console.log('SellerDashboard: Product added successfully, refreshing product list...');
+            
+            // Refresh the product list after successful addition
+            dispatch(fetchSellerProducts());
+            
             setShowAddProduct(false);
-            alert('Product added successfully!');
+            setSuccessMessage('Product added successfully!');
+            setShowSuccess(true);
         } catch (error) {
             console.error('Error adding product:', error);
-            alert('Failed to add product: ' + error.message);
+            const errorMessage = error?.message || error?.error || 'Unknown error occurred';
+            console.log('Error details:', { error, message: error?.message, errorMessage });
+            setSuccessMessage('Failed to add product: ' + errorMessage);
+            setShowSuccess(true);
         }
+    };
+
+    const handleSuccessClose = () => {
+        setShowSuccess(false);
+        setSuccessMessage('');
     };
 
 
@@ -89,7 +111,16 @@ const SellerDashboardWithRedux = () => {
                     <span>Add Product</span>
                 </button>
             </div>
-            <ProductList />
+            <ProductList 
+                onSuccess={(message) => {
+                    setSuccessMessage(message);
+                    setShowSuccess(true);
+                }}
+                onError={(message) => {
+                    setSuccessMessage(message);
+                    setShowSuccess(true);
+                }}
+            />
         </div>
     );
 
@@ -244,6 +275,14 @@ const SellerDashboardWithRedux = () => {
                 <AddProductForm 
                     onAdd={handleAddProduct}
                     onClose={() => setShowAddProduct(false)}
+                />
+            )}
+
+            {/* Success Modal */}
+            {showSuccess && (
+                <ProductSuccess 
+                    message={successMessage}
+                    onClose={handleSuccessClose}
                 />
             )}
         </div>

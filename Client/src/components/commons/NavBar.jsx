@@ -5,7 +5,7 @@ import { showSignIn } from "../features/model/signInSlice";
 import { showSignUp } from "../features/model/signUpSlice";
 import { Link } from "react-router-dom";
 import { clearCustomer } from "../features/customer/customerSlice.js";
-import { logout } from "../features/auth/authSlice.js";
+import { useLogout } from "../features/auth/useLogout.js";
 import { resetAll } from "../../app/store";
 
 const TopNav = () => {
@@ -13,6 +13,7 @@ const TopNav = () => {
     const dispatch = useDispatch();
     const [showUserMenu, setShowUserMenu] = useState(false);
     const hideTimerRef = useRef(null);
+    const { logout } = useLogout();
 
     const openMenu = () => {
         if (hideTimerRef.current) {
@@ -148,7 +149,7 @@ const TopNav = () => {
                                         </Link>
                                         <div className="border-t border-gray-200">
                                             <button
-                                                onClick={() => { dispatch(logout()); dispatch(clearCustomer()); dispatch(resetAll()); }}
+                                                onClick={logout}
                                                 className="flex items-center w-full px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors duration-200"
                                             >
                                                 <FaSignOutAlt className="w-4 h-4 mr-3" />
@@ -293,7 +294,7 @@ const TopNav = () => {
                                         View History Order
                                     </Link>
                                     <button 
-                                        onClick={() => { dispatch(logout()); dispatch(clearCustomer()); dispatch(resetAll()); }} 
+                                        onClick={logout} 
                                         className="flex items-center space-x-3 w-full text-left hover:text-red-400 text-base sm:text-lg transition-colors duration-200 py-2 px-3 rounded-lg hover:bg-red-500/10"
                                     >
                                         <FaSignOutAlt className="w-4 h-4" />

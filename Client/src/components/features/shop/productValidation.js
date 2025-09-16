@@ -145,7 +145,8 @@ export const prepareProductForFrontend = (backendProduct) => {
         price: backendProduct.price,
         quantity: backendProduct.quantity,
         stock: backendProduct.quantity, // Alias for compatibility
-        image: backendProduct.img?.[0]?.url || '',
+        image: backendProduct.img?.[0]?.url || '', // Keep for backward compatibility
+        img: backendProduct.img || [], // Preserve full image array
         color: backendProduct.color || [],
         size: backendProduct.size || [],
         rating: backendProduct.rating || 0, // Rating is read-only for sellers

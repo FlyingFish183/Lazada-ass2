@@ -58,14 +58,22 @@ const SearchPage = () => {
     console.log('SearchPage - totalPages:', searchResults.totalPages);
     
     return (
-        <div>
+        <div className="min-h-screen bg-gray-50">
             <SearchInfor />
-            <div className="relative flex">
-                <Filter />
-                <div className="flex-1 flex flex-col relative">
-                    <div className="relative max-w-[990px] w-full ">
+            <div className="container mx-auto px-4 py-6">
+                <div className="flex flex-col lg:flex-row gap-6">
+                    {/* Filter Sidebar */}
+                    <div className="lg:w-64 flex-shrink-0">
+                        <Filter />
+                    </div>
+                    
+                    {/* Main Content */}
+                    <div className="flex-1 min-w-0">
                         {searchStatus === 'loading' ? (
-                            <div className="text-center py-10">Searching products...</div>
+                            <div className="text-center py-10">
+                                <div className="animate-spin inline-block w-8 h-8 border-4 border-orange-300 border-t-orange-500 rounded-full mb-4"></div>
+                                <div className="text-gray-600">Searching products...</div>
+                            </div>
                         ) : searchStatus === 'failed' ? (
                             <div className="text-center py-10 text-red-500">Failed to search products.</div>
                         ) : (

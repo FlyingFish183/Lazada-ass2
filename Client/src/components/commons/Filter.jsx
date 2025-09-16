@@ -103,7 +103,7 @@ const Filter = () => {
     const visibleCategories = showAll ? categories : categories.slice(0, 5);
 
     return (
-        <div className="w-full max-w-[190px] rounded-xl shadow-md p-1">
+        <div className="w-full lg:max-w-[240px] bg-white rounded-xl shadow-md p-4 mb-4 lg:mb-0">
             {/* Header with Clear All */}
             <div className="flex justify-between items-center mb-4">
                 <h3 className="text-lg font-bold text-center">Filters</h3>

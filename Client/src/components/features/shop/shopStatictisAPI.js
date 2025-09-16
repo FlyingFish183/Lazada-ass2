@@ -222,29 +222,50 @@ export const fetchSellerProductsAPI = async (token) => {
 // Add new product
 export const addProductAPI = async (token, productData) => {
     console.log("Adding product for token:", token, productData);
-    console.log('Description in productData:', productData.description);
     
     try {
-        // Import validation utility
-        const { prepareProductForBackend } = await import('./productValidation.js');
+        // Check if productData is FormData (for file uploads)
+        const isFormData = productData instanceof FormData;
         
-        // Use the validation utility to prepare data
-        const backendProductData = prepareProductForBackend(productData);
+        let response;
+        
+        if (isFormData) {
+            console.log('Sending FormData to backend for product creation');
+            console.log('FormData entries:');
+            for (let [key, value] of productData.entries()) {
+                console.log(key, value);
+            }
+            
+            response = await fetch('http://localhost:5000/seller/addproducts', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    // Don't set Content-Type for FormData, let browser set it with boundary
+                },
+                body: productData,
+            });
+        } else {
+            // Handle regular JSON data (backward compatibility)
+            const { prepareProductForBackend } = await import('./productValidation.js');
+            const backendProductData = prepareProductForBackend(productData);
 
-        console.log('Mapped product data for backend:', backendProductData);
-        console.log('Description in backendProductData:', backendProductData.description);
-        
-        const response = await fetch('http://localhost:5000/seller/addproducts', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(backendProductData),
-        });
+            console.log('Mapped product data for backend:', backendProductData);
+            
+            response = await fetch('http://localhost:5000/seller/addproducts', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(backendProductData),
+            });
+        }
 
         if (!response.ok) {
             const errorData = await response.json();
+            console.error('API Error Response:', errorData);
+            console.error('Response Status:', response.status);
+            console.error('Response Headers:', response.headers);
             const errorMessage = Array.isArray(errorData.error) 
                 ? errorData.error.map(e => e.msg || e.message || e).join(', ')
                 : errorData.error || 'Failed to add product';
@@ -265,36 +286,58 @@ export const updateProductAPI = async (token, productId, productData) => {
     console.log("Updating product for token:", token, productId, productData);
     
     try {
-        // For status-only updates, send only the status field
-        let backendProductData;
+        // Check if productData is FormData (for file uploads)
+        const isFormData = productData instanceof FormData;
         
-        if (Object.keys(productData).length === 1 && productData.status) {
-            // Status-only update - send only status
-            console.log('=== STATUS UPDATE API DEBUG ===');
-            console.log('Input productData.status:', productData.status);
-            console.log('Status type:', typeof productData.status);
+        let response;
+        
+        if (isFormData) {
+            console.log('Sending FormData to backend for product update');
+            console.log('FormData entries:');
+            for (let [key, value] of productData.entries()) {
+                console.log(key, value);
+            }
             
-            // Direct mapping - don't convert, just pass through
-            backendProductData = {
-                status: productData.status
-            };
-            console.log('Status-only update, sending:', backendProductData);
-            console.log('=== END STATUS UPDATE API DEBUG ===');
+            response = await fetch(`http://localhost:5000/seller/updateproducts/${productId}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    // Don't set Content-Type for FormData, let browser set it with boundary
+                },
+                body: productData,
+            });
         } else {
-            // Full product update - use validation utility
-            const { prepareProductForBackend } = await import('./productValidation.js');
-            backendProductData = prepareProductForBackend(productData);
-            console.log('Full product update, sending:', backendProductData);
+            // Handle regular JSON data
+            let backendProductData;
+            
+            if (Object.keys(productData).length === 1 && productData.status) {
+                // Status-only update - send only status
+                console.log('=== STATUS UPDATE API DEBUG ===');
+                console.log('Input productData.status:', productData.status);
+                console.log('Status type:', typeof productData.status);
+                
+                // Direct mapping - don't convert, just pass through
+                backendProductData = {
+                    status: productData.status
+                };
+                console.log('Status-only update, sending:', backendProductData);
+                console.log('=== END STATUS UPDATE API DEBUG ===');
+            } else {
+                // Full product update - use validation utility
+                const { prepareProductForBackend } = await import('./productValidation.js');
+                backendProductData = prepareProductForBackend(productData);
+                console.log('Full product update, sending:', backendProductData);
+            }
+            
+            response = await fetch(`http://localhost:5000/seller/updateproducts/${productId}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(backendProductData),
+            });
         }
-        
-        const response = await fetch(`http://localhost:5000/seller/updateproducts/${productId}`, {
-            method: 'PUT',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(backendProductData),
-        });
 
         if (!response.ok) {
             const errorData = await response.json();

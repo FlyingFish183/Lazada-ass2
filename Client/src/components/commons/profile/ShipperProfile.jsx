@@ -7,16 +7,15 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { logout } from "../../features/auth/authSlice.js";
-import { clearShipper } from "../../features/shipper/shipperSlice.js";
+import { useLogout } from "../../features/auth/useLogout.js";
 import { fetchShipperInfo, updateShipperProfile } from "../../features/shipper/shipperThunk.js";
-import { resetAll } from "../../../app/store.js";
 import { formatAddressForDisplay, parseAddressString } from "../../../utils/addressUtils.js";
 import UpdatePassword from "./UpdatePassword.jsx";
 import UploadStatus from "../UploadStatus.jsx";
 
 const ShipperProfile = () => {
     const dispatch = useDispatch();
+    const { logout } = useLogout();
     const shipperState = useSelector((state) => state.shipper);
     
     // Local state for editing - must be at top level
@@ -265,9 +264,7 @@ const ShipperProfile = () => {
     };
 
     const handleLogout = () => {
-        dispatch(logout());
-        dispatch(clearShipper());
-        dispatch(resetAll());
+        logout();
     };
 
     // Show password update component if requested

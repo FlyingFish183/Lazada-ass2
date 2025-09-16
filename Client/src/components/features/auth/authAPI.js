@@ -42,12 +42,113 @@ export const loginAPI = async ({ username, password }) => {
 
 // Logout API - clear token from localStorage
 export const logoutAPI = () => {
-    localStorage.removeItem('authToken');
+    clearStoredAuthData();
 };
 
 // Get stored token
 export const getStoredToken = () => {
     return localStorage.getItem('authToken');
+};
+
+// Validate token and get user info
+export const validateTokenAPI = async () => {
+    try {
+        const token = getStoredToken();
+        if (!token) {
+            throw new Error('No token found');
+        }
+
+        // Get stored role to determine which endpoint to call
+        const storedRole = localStorage.getItem('authRole');
+        if (!storedRole) {
+            throw new Error('No role found in stored data');
+        }
+
+        // Call the appropriate role-specific endpoint
+        const endpoint = `${BASE_URL}/auth/${storedRole}`;
+        console.log('Validating token with endpoint:', endpoint);
+
+        const { data } = await axios.get(endpoint, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        console.log('Token validation response:', data);
+        
+        // Extract user data and add role information
+        const userData = data.data || data;
+        return {
+            ...userData,
+            role: storedRole,
+            token: token
+        };
+    } catch (error) {
+        console.error('Token validation error:', error);
+        // Clear invalid token
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('authRole');
+        localStorage.removeItem('authUserId');
+        localStorage.removeItem('authUser');
+        throw new Error('Token validation failed');
+    }
+};
+
+// Store user data in localStorage
+export const storeUserData = (userData) => {
+    try {
+        if (userData.token) {
+            localStorage.setItem('authToken', userData.token);
+        }
+        if (userData.user) {
+            localStorage.setItem('authUser', JSON.stringify(userData.user));
+        }
+        if (userData.role) {
+            localStorage.setItem('authRole', userData.role);
+        }
+        if (userData.userId) {
+            localStorage.setItem('authUserId', String(userData.userId));
+        }
+        // Clear logout flag when storing user data
+        localStorage.removeItem('authHasLoggedOut');
+    } catch (error) {
+        console.error('Error storing user data:', error);
+    }
+};
+
+// Get stored user data
+export const getStoredUserData = () => {
+    try {
+        const user = localStorage.getItem('authUser');
+        const role = localStorage.getItem('authRole');
+        const userId = localStorage.getItem('authUserId');
+        const token = localStorage.getItem('authToken');
+        const hasLoggedOut = localStorage.getItem('authHasLoggedOut') === 'true';
+
+        // If user has logged out, don't return any stored data
+        if (hasLoggedOut) {
+            return { user: null, role: null, userId: null, token: null };
+        }
+
+        return {
+            user: user ? JSON.parse(user) : null,
+            role,
+            userId: userId ? parseInt(userId) : null,
+            token
+        };
+    } catch (error) {
+        console.error('Error getting stored user data:', error);
+        return { user: null, role: null, userId: null, token: null };
+    }
+};
+
+// Clear all stored auth data
+export const clearStoredAuthData = () => {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('authUser');
+    localStorage.removeItem('authRole');
+    localStorage.removeItem('authUserId');
+    localStorage.setItem('authHasLoggedOut', 'true'); // Set logout flag
 };
 
 

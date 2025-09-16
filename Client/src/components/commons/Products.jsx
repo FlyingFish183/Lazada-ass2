@@ -52,8 +52,8 @@ const Products = () => {
     }
 
     return (
-        <div className="container mx-auto py-0">
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-2">
+        <div className="w-full">
+            <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-4">
                 Products
             </h2>
             {displayProducts.length === 0 ? (
@@ -63,7 +63,7 @@ const Products = () => {
                     <div className="text-gray-500 text-sm">Try adjusting filters or searching a different term.</div>
                 </div>
             ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                     {displayProducts.map((product) => (
                         <ProductCard key={product.id} product={product} />
                     ))}

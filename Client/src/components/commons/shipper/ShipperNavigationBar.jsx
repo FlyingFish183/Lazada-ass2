@@ -7,19 +7,15 @@
 
 import { NavLink, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { logout } from "../../features/auth/authSlice.js";
-import { clearShipper } from "../../features/shipper/shipperSlice.js";
-import { resetAll } from "../../../app/store.js";
+import { useLogout } from "../../features/auth/useLogout.js";
 
 const ShipperNavigationBar = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { logout } = useLogout();
 
     const handleLogout = () => {
-        dispatch(logout());
-        dispatch(clearShipper());
-        dispatch(resetAll());
-        navigate("/shipper/log");
+        logout();
     };
 
     return (

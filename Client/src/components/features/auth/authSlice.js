@@ -1,15 +1,18 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { loginUser, logoutUser } from "./authThunk";
-import { getStoredToken } from "./authAPI";
+import { loginUser, logoutUser, validateToken } from "./authThunk";
+import { getStoredToken, getStoredUserData, storeUserData } from "./authAPI";
 
+// Initialize state from localStorage
+const storedData = getStoredUserData();
 const initialState = {
-    user: null,
-    role: null,   // "customer" | "seller" | "shipper"
-    userId: null, // User ID for role-specific API calls
-    token: getStoredToken(), // Initialize with stored token
+    user: storedData.user,
+    role: storedData.role,
+    userId: storedData.userId,
+    token: storedData.token,
     status: "idle", // idle | loading | succeeded | failed
     error: null,
-    isAuthenticated: !!getStoredToken(), // Check if user is authenticated
+    isAuthenticated: !!(storedData.token && storedData.user), // Check if user is authenticated
+    hasLoggedOut: false, // Flag to prevent token validation after logout
 };
 
 export const authSlice = createSlice({
@@ -25,6 +28,7 @@ export const authSlice = createSlice({
             state.status = "idle";
             state.error = null;
             state.isAuthenticated = false;
+            state.hasLoggedOut = true;
         },
         
         // Legacy logout reducer for backward compatibility
@@ -36,20 +40,19 @@ export const authSlice = createSlice({
             state.status = "idle";
             state.error = null;
             state.isAuthenticated = false;
+            state.hasLoggedOut = true;
         },
         
         // Action to initialize auth state from localStorage on app start
         initializeAuth: (state) => {
-            const token = getStoredToken();
-            if (token) {
-                state.token = token;
+            const storedData = getStoredUserData();
+            if (storedData.token && storedData.user) {
+                state.user = storedData.user;
+                state.role = storedData.role;
+                state.userId = storedData.userId;
+                state.token = storedData.token;
                 state.isAuthenticated = true;
-                try {
-                    const savedRole = localStorage.getItem('authRole');
-                    const savedUserId = localStorage.getItem('authUserId');
-                    if (savedRole) state.role = savedRole;
-                    if (savedUserId) state.userId = savedUserId;
-                } catch {}
+                state.hasLoggedOut = false; // Reset logout flag on initialization
             }
         },
         
@@ -73,11 +76,15 @@ export const authSlice = createSlice({
                 state.userId = action.payload.userId;
                 state.error = null;
                 state.isAuthenticated = true;
-                // Persist essentials for reload
-                try {
-                    if (state.role) localStorage.setItem('authRole', state.role);
-                    if (state.userId) localStorage.setItem('authUserId', String(state.userId));
-                } catch {}
+                
+                // Store complete user data in localStorage
+                storeUserData({
+                    user: state.user,
+                    role: state.role,
+                    userId: state.userId,
+                    token: state.token
+                });
+                
                 console.log('Auth slice - updated state:', { 
                     user: state.user, 
                     role: state.role, 
@@ -91,6 +98,41 @@ export const authSlice = createSlice({
                 state.error = action.payload || action.error?.message || "Login failed";
                 state.isAuthenticated = false;
             })
+            .addCase(validateToken.pending, (state) => {
+                state.status = "loading";
+                state.error = null;
+            })
+            .addCase(validateToken.fulfilled, (state, action) => {
+                console.log('Auth slice - token validation fulfilled:', action.payload);
+                state.status = "succeeded";
+                
+                // The server returns user data directly, not nested in a 'user' property
+                const userData = action.payload;
+                state.user = userData;
+                state.role = userData.role;
+                state.userId = userData._id || userData.id;
+                state.token = userData.token;
+                state.error = null;
+                state.isAuthenticated = true;
+                
+                // Update stored data with fresh info from server
+                storeUserData({
+                    user: state.user,
+                    role: state.role,
+                    userId: state.userId,
+                    token: state.token
+                });
+            })
+            .addCase(validateToken.rejected, (state, action) => {
+                console.log('Auth slice - token validation rejected:', action.payload);
+                state.status = "failed";
+                state.user = null;
+                state.role = null;
+                state.userId = null;
+                state.token = null;
+                state.error = action.payload;
+                state.isAuthenticated = false;
+            })
             .addCase(logoutUser.fulfilled, (state) => {
                 state.user = null;
                 state.role = null;
@@ -99,6 +141,7 @@ export const authSlice = createSlice({
                 state.status = "idle";
                 state.error = null;
                 state.isAuthenticated = false;
+                state.hasLoggedOut = true; // Set logout flag to prevent token validation
             });
     },
 });

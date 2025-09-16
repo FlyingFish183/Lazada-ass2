@@ -70,18 +70,28 @@ const ProductInfo = ({ product }) => {
                     <img
                         src={product.img?.[0]?.url || product.img || "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg"}
                         alt="Main Product Image"
-                        className="w-full h-auto rounded-lg shadow-md object-cover"
+                        className="w-full h-80 rounded-lg shadow-md object-cover"
                     />
-                    <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-                        {(product.img || []).slice(0, 4).map((img, i) => (
-                            <img
-                                key={i}
-                                src={img.url || img}
-                                alt={`Thumbnail ${i + 1}`}
-                                className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
-                            />
-                        ))}
-                    </div>
+                    {product.img && product.img.length > 1 && (
+                        <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                            {product.img.slice(0, 6).map((img, i) => (
+                                <img
+                                    key={i}
+                                    src={img.url || img}
+                                    alt={`Thumbnail ${i + 1}`}
+                                    className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+                                    onClick={() => {
+                                        // You can add click to change main image functionality here
+                                    }}
+                                />
+                            ))}
+                            {product.img.length > 6 && (
+                                <div className="w-20 h-20 rounded-lg shadow-md bg-gray-100 flex items-center justify-center text-gray-500 text-xs">
+                                    +{product.img.length - 6} more
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
 
                 {/* Right: Product Details */}
