@@ -19,6 +19,9 @@ import ProtectedRoute from "./ProtectedRoute.jsx";
 import ShoppingCardPage from "../pages/ShoppingCardPage.jsx";
 import CheckOutPage from "../pages/CheckOutPage.jsx";
 import OrderHistoryPage from "../pages/OrderHistoryPage.jsx";
+import AboutPage from "../pages/AboutPage.jsx";
+import PrivacyPage from "../pages/PrivacyPage.jsx";
+import HelpPage from "../pages/HelpPage.jsx";
 import ShipperDashboard from "../components/commons/shipper/ShipperDashboard.jsx";
 import ShipperActiveOrders from "../components/commons/shipper/ShipperActiveOrders.jsx";
 import ShipperAvailableOrders from "../components/commons/shipper/ShipperAvailableOrders.jsx";
@@ -35,8 +38,14 @@ const router = createBrowserRouter([
         element: <GuessLayout />,
         children: [
             { index: true, element: <LandingPage /> },
-            { path: "search", element: <SearchPage /> }, // ✅ public route for guests
+            { path: "search", element: <SearchPage /> }, // public route for guests
             { path: "customer/productdetail", element: <ProductDetailPage /> }, // also public
+
+            // Public static pages
+            { path: "about", element: <AboutPage /> },
+            { path: "privacy", element: <PrivacyPage /> },
+            { path: "help", element: <HelpPage /> },
+
            
         ],
     },
