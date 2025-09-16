@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from "react-router-dom";
 
 const Footer = () => {
     return (
@@ -9,16 +10,8 @@ const Footer = () => {
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900">LAZADA</h3>
                         <ul className="mt-2 space-y-2 text-blue-600">
-                            <li><a href="#" className="hover:underline">About Lazada</a></li>
-                            <li><a href="#" className="hover:underline">Sell on Lazada</a></li>
-                            <li><a href="#" className="hover:underline">Affiliate Program</a></li>
-                            <li><a href="#" className="hover:underline">Careers</a></li>
-                            <li><a href="#" className="hover:underline">Terms & Conditions</a></li>
-                            <li><a href="#" className="hover:underline">Privacy Policy</a></li>
-                            <li><a href="#" className="hover:underline">Press & Media</a></li>
-                            <li><a href="#" className="hover:underline">Intellectual Property Protection</a></li>
-                            <li><a href="#" className="hover:underline">Operating Regulation</a></li>
-                            <li><a href="#" className="hover:underline">Procedure of claim and dispute handling</a></li>
+                            <li><Link to="/about" className="hover:underline">About Lazada</Link></li>
+                            <li><Link to="/privacy" className="hover:underline">Privacy Policy</Link></li>
                         </ul>
                     </div>
 
@@ -26,12 +19,7 @@ const Footer = () => {
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900">CONTACT US</h3>
                         <ul className="mt-2 space-y-2 text-blue-600">
-                            <li><a href="#" className="hover:underline">Hotline & Online chat (24/7)</a></li>
-                            <li><a href="#" className="hover:underline">Help Center</a></li>
-                            <li><a href="#" className="hover:underline">How to Buy</a></li>
-                            <li><a href="#" className="hover:underline">Shipping & Delivery</a></li>
-                            <li><a href="#" className="hover:underline">International Product Policy</a></li>
-                            <li><a href="#" className="hover:underline">How to Return</a></li>
+                            <li><Link to="/help" className="hover:underline">Help Center</Link></li>
                         </ul>
                     </div>
 
@@ -59,15 +47,6 @@ const Footer = () => {
                             <img src="https://flagcdn.com/w20/sg.png" alt="Singapore" className="h-5" />
                             <img src="https://flagcdn.com/w20/th.png" alt="Thailand" className="h-5" />
                             <img src="https://flagcdn.com/w20/vn.png" alt="Vietnam" className="h-5" />
-                        </div>
-                    </div>
-                    <div className="mb-4 md:mb-0">
-                        <div className="flex justify-center md:justify-start space-x-4">
-                            <a href="#" className="text-blue-600 hover:underline">Facebook</a>
-                            <a href="#" className="text-blue-600 hover:underline">LinkedIn</a>
-                            <a href="#" className="text-red-600 hover:underline">YouTube</a>
-                            <a href="#" className="text-pink-600 hover:underline">Instagram</a>
-                            <a href="#" className="text-gray-600 hover:underline">TikTok</a>
                         </div>
                     </div>
                     <p className="text-gray-500 text-sm">&copy; Lazada 2025</p>

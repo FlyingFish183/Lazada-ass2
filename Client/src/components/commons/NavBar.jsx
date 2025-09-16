@@ -29,8 +29,8 @@ const TopNav = () => {
             hideTimerRef.current = null;
         }, 100); // 1s grace period after mouse leaves
     };
-    const { user, role } = useSelector((state) => state.auth); // ✅ get user + role
-    const { username } = useSelector((state) => state.customer); // ✅ get user + role
+    const { user, role } = useSelector((state) => state.auth); // get user + role
+    const { username } = useSelector((state) => state.customer); // get user + role
 
     return (
         <nav className="bg-[#000a4A] text-gray-300 relative">
@@ -44,13 +44,6 @@ const TopNav = () => {
                     <span>Follow us on</span>
                     <a href="#" className="hover:text-white"><FaFacebook className="inline" /></a>
                     <a href="#" className="hover:text-white"><FaInstagram className="inline" /></a>
-                </div>
-
-                {/* Center highlight */}
-                <div className="flex-1 flex justify-center">
-                    <div className="text-yellow-400 font-medium text-xs sm:text-sm md:text-base lg:text-lg text-center">
-                        Get 25% OFF on your first order.
-                    </div>
                 </div>
 
                 {/* Right side (desktop only) */}
