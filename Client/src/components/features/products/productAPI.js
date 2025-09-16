@@ -43,11 +43,16 @@ export const searchProductsAPI = async (searchParams = {}) => {
         if (searchParams.category) queryParams.append('category', searchParams.category);
         if (searchParams.color) queryParams.append('color', searchParams.color);
         if (searchParams.rating) queryParams.append('rating', searchParams.rating);
+        if (searchParams.minPrice !== undefined) queryParams.append('minPrice', searchParams.minPrice);
+        if (searchParams.maxPrice !== undefined) queryParams.append('maxPrice', searchParams.maxPrice);
         if (searchParams.sortBy) queryParams.append('sortBy', searchParams.sortBy);
         if (searchParams.page) queryParams.append('page', searchParams.page);
         if (searchParams.limit) queryParams.append('limit', searchParams.limit);
 
-        const response = await fetch(`http://localhost:5000/catalog/search?${queryParams.toString()}`, {
+        const url = `http://localhost:5000/catalog/search?${queryParams.toString()}`;
+        console.log('Search API URL:', url);
+        
+        const response = await fetch(url, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -55,7 +60,8 @@ export const searchProductsAPI = async (searchParams = {}) => {
         });
 
         if (!response.ok) {
-            const errorData = await response.json();
+            const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+            console.error('Search API error response:', errorData);
             throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
         }
 
@@ -64,13 +70,14 @@ export const searchProductsAPI = async (searchParams = {}) => {
         
         if (result.success) {
             return {
-                items: result.items,
-                total: result.total,
-                page: result.page,
-                limit: result.limit,
-                totalPages: result.totalPages
+                items: result.items || [],
+                total: result.total || 0,
+                page: result.page || 1,
+                limit: result.limit || 20,
+                totalPages: result.totalPages || 1
             };
         } else {
+            console.error('Search API failed:', result);
             throw new Error(result.error || 'Failed to search products');
         }
     } catch (error) {

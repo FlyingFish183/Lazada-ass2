@@ -6,7 +6,6 @@ import {
     setPriceRange,
     setColor,
     setRating,
-    setShipping,
     clearFilters,
 } from "../features/products/productSlice.js";
 
@@ -44,11 +43,23 @@ const Filter = () => {
             params.delete('rating');
         }
         
-        if (newFilters.shipping) {
-            params.set('shipping', newFilters.shipping);
+        // Update price range parameters
+        if (newFilters.priceRange && (newFilters.priceRange[0] > 0 || newFilters.priceRange[1] < 10000)) {
+            if (newFilters.priceRange[0] > 0) {
+                params.set('minPrice', newFilters.priceRange[0].toString());
+            } else {
+                params.delete('minPrice');
+            }
+            if (newFilters.priceRange[1] < 10000) {
+                params.set('maxPrice', newFilters.priceRange[1].toString());
+            } else {
+                params.delete('maxPrice');
+            }
         } else {
-            params.delete('shipping');
+            params.delete('minPrice');
+            params.delete('maxPrice');
         }
+        
         
         navigate(`/search?${params.toString()}`);
     };
@@ -59,6 +70,13 @@ const Filter = () => {
         "HOME",
         "BEAUTY",
         "SPORTS",
+        "AUTOMOTIVE",
+        "GROCERY",
+        "BOOKS",
+        "WATCHES",
+        "CAMERAS",
+        "COMPUTERS",
+        "MOBILE",
         "OTHER"
     ];
 
@@ -69,9 +87,15 @@ const Filter = () => {
     };
 
     const handlePriceChange = (min, max) => {
-        const newPriceRange = [Number(min), Number(max)];
+        const minPrice = min === '' ? 0 : Number(min);
+        const maxPrice = max === '' ? 10000 : Number(max);
+        const newPriceRange = [minPrice, maxPrice];
         dispatch(setPriceRange(newPriceRange));
         // Note: Price range is not typically sent to backend in URL params
+    };
+
+    const handleApplyPriceFilter = () => {
+        updateURL({ ...filters, priceRange: filters.priceRange });
     };
 
     const handleColorChange = (e) => {
@@ -94,11 +118,7 @@ const Filter = () => {
         updateURL({ ...filters, rating: newRating });
     };
 
-    const handleShippingChange = (e) => {
-        const newShipping = e.target.value;
-        dispatch(setShipping(newShipping));
-        updateURL({ ...filters, shipping: newShipping });
-    };
+
 
     const visibleCategories = showAll ? categories : categories.slice(0, 5);
 
@@ -151,25 +171,35 @@ const Filter = () => {
             {/* Price */}
             <div className="mb-4 mt-5 border-gray-800">
                 <h4 className="text-sm font-semibold mb-2">Price</h4>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 mb-2">
                     <input
                         type="number"
                         placeholder="Min"
-                        className="w-18 border rounded-md p-1 text-sm"
-                        onBlur={(e) =>
+                        min="0"
+                        className="w-20 border rounded-md p-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        value={filters.priceRange[0] === 0 ? '' : filters.priceRange[0]}
+                        onChange={(e) =>
                             handlePriceChange(e.target.value, filters.priceRange[1])
                         }
                     />
-                    <span>-</span>
+                    <span className="text-gray-500">-</span>
                     <input
                         type="number"
                         placeholder="Max"
-                        className="w-18 border rounded-md p-1 text-sm"
-                        onBlur={(e) =>
+                        min="0"
+                        className="w-20 border rounded-md p-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        value={filters.priceRange[1] === 10000 ? '' : filters.priceRange[1]}
+                        onChange={(e) =>
                             handlePriceChange(filters.priceRange[0], e.target.value)
                         }
                     />
                 </div>
+                <button
+                    onClick={handleApplyPriceFilter}
+                    className="w-full bg-blue-500 text-white py-2 px-3 rounded-md text-sm hover:bg-blue-600 transition-colors"
+                >
+                    Apply Price Filter
+                </button>
                 <div className="border-b-1 mt-5 border-gray-300"></div>
             </div>
 
@@ -193,23 +223,6 @@ const Filter = () => {
                 <div className="border-b-1 mt-5 border-gray-300"></div>
             </div>
 
-            {/* Shipping From */}
-            <div className="mb-4">
-                <h4 className="text-sm font-semibold mb-2">Shipping From</h4>
-                <select
-                    className="w-full border rounded-md p-2 text-sm"
-                    value={filters.shipping}
-                    onChange={handleShippingChange}
-                >
-                    <option value="">All</option>
-                    <option value="Ho Chi Minh">Ho Chi Minh</option>
-                    <option value="Ha Noi">Ha Noi</option>
-                    <option value="Da Nang">Da Nang</option>
-                    <option value="Hai Phong">Hai Phong</option>
-                    <option value="Hue">Hue</option>
-                </select>
-                <div className="border-b-1 mt-5 border-gray-300"></div>
-            </div>
 
             {/* Rating */}
             <div className="mb-4">
@@ -229,7 +242,9 @@ const Filter = () => {
                         </label>
                     ))}
                 </div>
+                <div className="border-b-1 mt-5 border-gray-300"></div>
             </div>
+
         </div>
     );
 };

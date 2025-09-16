@@ -56,9 +56,19 @@ const ProductSellerController = {
       const normalizedSize = Array.isArray(req.body.size) ? req.body.size : 
                             (req.body.size ? [req.body.size] : []);
       
+      // Validate and convert price to number
+      const price = parseFloat(req.body.price);
+      if (isNaN(price) || price < 0) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Price must be a valid positive number' 
+        });
+      }
+
       // Add images to the product data
       const productData = {
         ...req.body,
+        price: price, // Ensure price is a number
         color: normalizedColor,
         size: normalizedSize,
         img: images
@@ -98,13 +108,25 @@ const ProductSellerController = {
       const normalizedSize = Array.isArray(req.body.size) ? req.body.size : 
                             (req.body.size ? [req.body.size] : []);
       
-      // Prepare update data
-      const updateData = {
+      // Validate and convert price to number if provided
+      let updateData = {
         ...req.body,
         color: normalizedColor,
         size: normalizedSize,
         ...(images.length > 0 && { img: images })
       };
+
+      // Ensure price is a number if it's being updated
+      if (req.body.price !== undefined) {
+        const price = parseFloat(req.body.price);
+        if (isNaN(price) || price < 0) {
+          return res.status(400).json({ 
+            success: false, 
+            error: 'Price must be a valid positive number' 
+          });
+        }
+        updateData.price = price;
+      }
       
       console.log('Controller: Update data with images:', updateData);
       

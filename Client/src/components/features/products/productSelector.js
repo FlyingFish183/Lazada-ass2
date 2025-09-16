@@ -29,19 +29,13 @@ export const selectFilteredProducts = createSelector(
             filtered = filtered.filter(product => product.category === category);
         }
 
-        // Apply color filter (assuming colors is an array)
+        // Apply color filter (assuming color is an array)
         if (color && color.length > 0) {
             filtered = filtered.filter(product =>
-                product.colors.some(c => color.includes(c))
+                product.color && product.color.some(c => color.includes(c))
             );
         }
 
-        // Apply shipping filter
-        if (shipping !== null) {
-            filtered = filtered.filter(product =>
-                shipping ? product.freeShipping : true
-            );
-        }
 
         // Apply rating filter
         if (rating > 0) {
@@ -50,10 +44,12 @@ export const selectFilteredProducts = createSelector(
             );
         }
 
-        // Apply price range filter
-        filtered = filtered.filter(
-            product => product.price >= priceRange[0] && product.price <= priceRange[1]
-        );
+        // Apply price range filter (only if price range is set)
+        if (priceRange[0] > 0 || priceRange[1] < 10000) {
+            filtered = filtered.filter(
+                product => product.price >= priceRange[0] && product.price <= priceRange[1]
+            );
+        }
 
         // Apply sorting
         switch (sortBy) {

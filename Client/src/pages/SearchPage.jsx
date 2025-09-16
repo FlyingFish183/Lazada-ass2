@@ -21,6 +21,10 @@ const SearchPage = () => {
     const category = searchParams.get('category') || '';
     const color = searchParams.get('color') || '';
     const rating = searchParams.get('rating') || '';
+    const minPriceParam = searchParams.get('minPrice');
+    const maxPriceParam = searchParams.get('maxPrice');
+    const minPrice = minPriceParam && minPriceParam !== 'null' ? minPriceParam : undefined;
+    const maxPrice = maxPriceParam && maxPriceParam !== 'null' ? maxPriceParam : undefined;
     const sortBy = searchParams.get('sortBy') || 'featured';
     const page = parseInt(searchParams.get('page')) || 1;
     
@@ -31,19 +35,21 @@ const SearchPage = () => {
             category,
             color,
             rating,
+            minPrice,
+            maxPrice,
             sortBy,
             page: page,
             limit: 20
         };
         
         // Always search if there are any parameters, including just category
-        if (searchQuery || category || color || rating) {
+        if (searchQuery || category || color || rating || minPrice || maxPrice || sortBy !== 'featured') {
             console.log('Dispatching search with params:', searchParams);
             dispatch(searchProducts(searchParams));
         } else {
             console.log('No search parameters, skipping search');
         }
-    }, [dispatch, searchQuery, category, color, rating, sortBy, page]);
+    }, [dispatch, searchQuery, category, color, rating, minPrice, maxPrice, sortBy, page]);
 
     // Handle pagination
     const handlePageChange = (newPage) => {

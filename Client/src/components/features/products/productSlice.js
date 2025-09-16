@@ -15,10 +15,9 @@ const initialState = {
     filters: {
         category: '',
         searchQuery: '',
-        color : '',
-        shipping: '',
+        color : [],
         rating : 0,
-        priceRange: [0, 1000],
+        priceRange: [0, 10000],
         sortBy: 'featured',
     },
     status: 'idle',
@@ -40,9 +39,6 @@ export const productsSlice = createSlice({
         },
         setColor: (state, action) => {
             state.filters.color = action.payload;
-        },
-        setShipping: (state, action) => {
-            state.filters.shipping = action.payload;
         },
         setRating: (state, action) => {
             state.filters.rating = action.payload;

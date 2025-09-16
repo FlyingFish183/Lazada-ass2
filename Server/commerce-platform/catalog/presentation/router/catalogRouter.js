@@ -33,7 +33,7 @@ router.get('/landing-products', async (req, res, next) => {
 });
 
 // GET /catalog/search
-// query: searchQuery, category, color (comma-separated), rating, priceRange, shipping, sortBy, page, limit
+// query: searchQuery, category, color (comma-separated), rating, minPrice, maxPrice, sortBy, page, limit
 router.get('/search', async (req, res, next) => {
   try {
     const {
@@ -41,6 +41,8 @@ router.get('/search', async (req, res, next) => {
       category,
       color,
       rating,
+      minPrice,
+      maxPrice,
       sortBy,
       page,
       limit,
@@ -51,17 +53,17 @@ router.get('/search', async (req, res, next) => {
       category,
       color,
       rating,
+      minPrice,
+      maxPrice,
       sortBy,
       page,
       limit,
-      // shipping, priceRange intentionally ignored for now due to schema constraints
     });
 
     return res.json({
       success: true,
       ...result,
       items: result.items.map(toProductView),
-      note: 'shipping and price filters not supported yet in schema',
     });
   } catch (err) {
     next(err);

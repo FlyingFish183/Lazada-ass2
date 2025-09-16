@@ -1,7 +1,21 @@
 // Product validation utility to match backend schema
 // Mirrors the validation rules from Server/commerce-platform/seller-operations/presentation/middleware/productValidationMiddleware.js
 
-export const PRODUCT_CATEGORIES = ['ELECTRONICS', 'FASHION', 'HOME', 'BEAUTY', 'SPORTS', 'OTHER'];
+export const PRODUCT_CATEGORIES = [
+  'ELECTRONICS',
+  'FASHION', 
+  'HOME',
+  'BEAUTY',
+  'SPORTS',
+  'AUTOMOTIVE',
+  'GROCERY',
+  'BOOKS',
+  'WATCHES',
+  'CAMERAS',
+  'COMPUTERS',
+  'MOBILE',
+  'OTHER'
+];
 export const PRODUCT_STATUS = ['ACTIVE', 'UNACTIVE'];
 
 // Frontend display categories (lowercase for UI)

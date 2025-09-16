@@ -1,12 +1,27 @@
 import {useDispatch, useSelector} from "react-redux";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import {selectFilters, setSortBy} from "../features/products/productSlice.js";
 
 const SearchInfor = () => {
     const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const search = useSelector(selectFilters);
     const searchResult = search.searchQuery === '' ? search.category : search.searchQuery
+    const currentSortBy = searchParams.get('sortBy') || 'featured';
+    
     const handleSortBy = (e) => {
-        dispatch(setSortBy(e.target.value));
+        const newSortBy = e.target.value;
+        dispatch(setSortBy(newSortBy));
+        
+        // Update URL with new sort parameter
+        const params = new URLSearchParams(searchParams);
+        if (newSortBy && newSortBy !== 'featured') {
+            params.set('sortBy', newSortBy);
+        } else {
+            params.delete('sortBy');
+        }
+        navigate(`/search?${params.toString()}`);
     };
 
     return (
@@ -27,6 +42,7 @@ const SearchInfor = () => {
                 <div className="flex items-center gap-2 text-sm">
                     <span className="text-gray-600">Sort By:</span>
                     <select
+                        value={currentSortBy}
                         onChange={handleSortBy}
                         className="border rounded-md px-3 py-1 text-sm focus:outline-none focus:ring focus:ring-blue-200"
                     >
