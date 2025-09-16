@@ -1,14 +1,18 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FaChartLine, FaDollarSign, FaBox, FaStar, FaEye, FaShoppingCart, FaPlus } from 'react-icons/fa';
 import { fetchSellerInfo, fetchSellerProducts } from '../../../features/shop/shopThunk.js';
 import { selectSellerInfo, selectSellerProducts, selectSellerStatus } from '../../../features/shop/shopInforSlice.js';
+
+const BASE_URL = "http://localhost:5000";
 
 const SellerStatistics = ({ products: propProducts, shopData: propShopData }) => {
     const dispatch = useDispatch();
     const reduxSellerInfo = useSelector(selectSellerInfo);
     const reduxProducts = useSelector(selectSellerProducts);
     const status = useSelector(selectSellerStatus);
+    const [orders, setOrders] = useState([]);
+    const [ordersStatus, setOrdersStatus] = useState('idle');
     
     // Use Redux data if available, otherwise fall back to props
     const products = reduxProducts.length > 0 ? reduxProducts : (propProducts || []);
@@ -21,12 +25,64 @@ const SellerStatistics = ({ products: propProducts, shopData: propShopData }) =>
         }
         // Note: ProductList component will handle fetching products
     }, [dispatch, propShopData, status, reduxSellerInfo.businessName]);
+
+    // Fetch orders for real sales/revenue numbers
+    useEffect(() => {
+        const load = async () => {
+            try {
+                setOrdersStatus('loading');
+                const token = localStorage.getItem('authToken');
+                const res = await fetch(`${BASE_URL}/seller/orders`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Failed to load orders');
+                setOrders(data.orders || []);
+                setOrdersStatus('succeeded');
+            } catch (e) {
+                console.error('SellerStatistics orders fetch error:', e);
+                setOrdersStatus('failed');
+            }
+        };
+        load();
+    }, []);
     // Calculate statistics from products data
     const totalProducts = products.length;
-    const activeProducts = products.filter(p => p.status === 'active').length;
-    const totalStock = products.reduce((sum, p) => sum + p.stock, 0);
-    const totalSales = products.reduce((sum, p) => sum + p.sales, 0);
-    const totalRevenue = products.reduce((sum, p) => sum + (p.sales * p.price), 0);
+    const activeProducts = products.filter(p => (p.status || '').toString().toUpperCase() === 'ACTIVE').length;
+    const totalStock = products.reduce((sum, p) => sum + (p.stock || p.quantity || 0), 0);
+
+    // Compute totals and trend from orders (only items belonging to this seller)
+    const { totalSales, totalRevenue, monthlySales } = useMemo(() => {
+        let sales = 0;
+        let revenue = 0;
+        const monthly = new Map();
+        for (const order of orders) {
+            const d = order.createdAt ? new Date(order.createdAt) : null;
+            const key = d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` : 'unknown';
+            for (const item of order.items || []) {
+                if (item.productId && item.productId.sellerId) {
+                    const qty = Number(item.quantity) || 0;
+                    const price = Number(item.price) || 0;
+                    sales += qty;
+                    revenue += qty * price;
+                    const curr = monthly.get(key) || { sales: 0, revenue: 0 };
+                    curr.sales += qty;
+                    curr.revenue += qty * price;
+                    monthly.set(key, curr);
+                }
+            }
+        }
+        const trend = [];
+        const now = new Date();
+        for (let i = 5; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            const label = d.toLocaleString(undefined, { month: 'short' });
+            const val = monthly.get(key) || { sales: 0, revenue: 0 };
+            trend.push({ month: label, sales: val.sales, revenue: val.revenue });
+        }
+        return { totalSales: sales, totalRevenue: revenue, monthlySales: trend };
+    }, [orders]);
     const averageRating = products.length > 0 
         ? (products.reduce((sum, p) => sum + p.rating, 0) / products.length).toFixed(1)
         : 0;
@@ -45,15 +101,7 @@ const SellerStatistics = ({ products: propProducts, shopData: propShopData }) =>
     // Low stock products (less than 10 units)
     const lowStockProducts = products.filter(p => p.stock < 10);
 
-    // Monthly sales trend (mock data for now)
-    const monthlySales = [
-        { month: 'Jan', sales: 120, revenue: 2400 },
-        { month: 'Feb', sales: 150, revenue: 3000 },
-        { month: 'Mar', sales: 180, revenue: 3600 },
-        { month: 'Apr', sales: 200, revenue: 4000 },
-        { month: 'May', sales: 220, revenue: 4400 },
-        { month: 'Jun', sales: 250, revenue: 5000 }
-    ];
+    // monthlySales now computed from orders
 
     if (status === 'loading' && products.length === 0) {
         return (

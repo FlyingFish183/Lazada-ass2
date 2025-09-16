@@ -10,6 +10,7 @@ import ProductList from './ProductList.jsx';
 import AddProductForm from './AddProductForm.jsx';
 import VendorProfile from '../../profile/VendorProfile.jsx';
 import SellerStatistics from './SellerStatistics.jsx';
+import SellerOrders from './SellerOrders.jsx';
 import { FaStore, FaChartBar, FaPlus, FaList, FaUser, FaSignOutAlt, FaHome } from 'react-icons/fa';
 import { logout } from '../../../features/auth/authSlice.js';
 
@@ -209,6 +210,19 @@ const SellerDashboardWithRedux = () => {
                                 <FaChartBar />
                                 <span className="hidden sm:inline">Statistics</span>
                             </NavLink>
+                            <NavLink
+                                to="/seller/orders"
+                                className={({ isActive }) =>
+                                    `flex-shrink-0 lg:w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors whitespace-nowrap ${
+                                        isActive 
+                                            ? 'bg-blue-500 text-white' 
+                                            : 'text-gray-700 hover:bg-gray-100'
+                                    }`
+                                }
+                            >
+                                <FaList />
+                                <span className="hidden sm:inline">Orders</span>
+                            </NavLink>
                         </nav>
                     </div>
 
@@ -219,6 +233,7 @@ const SellerDashboardWithRedux = () => {
                             <Route path="/products" element={<ProductsPage />} />
                             <Route path="/profile" element={<ProfilePage />} />
                             <Route path="/statistics" element={<StatisticsPage />} />
+                            <Route path="/orders" element={<SellerOrders />} />
                         </Routes>
                     </div>
                 </div>

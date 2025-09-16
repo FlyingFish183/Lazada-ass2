@@ -65,7 +65,7 @@ const sellerSchema = new mongoose.Schema(
                 default: [],
             },
         ],
-        order: [
+        orders: [
             {
                 type: mongoose.Schema.Types.ObjectId,
                 ref: 'Order', // Assuming a separate Order model

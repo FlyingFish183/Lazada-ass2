@@ -44,6 +44,12 @@ export const authSlice = createSlice({
             if (token) {
                 state.token = token;
                 state.isAuthenticated = true;
+                try {
+                    const savedRole = localStorage.getItem('authRole');
+                    const savedUserId = localStorage.getItem('authUserId');
+                    if (savedRole) state.role = savedRole;
+                    if (savedUserId) state.userId = savedUserId;
+                } catch {}
             }
         },
         
@@ -67,6 +73,11 @@ export const authSlice = createSlice({
                 state.userId = action.payload.userId;
                 state.error = null;
                 state.isAuthenticated = true;
+                // Persist essentials for reload
+                try {
+                    if (state.role) localStorage.setItem('authRole', state.role);
+                    if (state.userId) localStorage.setItem('authUserId', String(state.userId));
+                } catch {}
                 console.log('Auth slice - updated state:', { 
                     user: state.user, 
                     role: state.role, 

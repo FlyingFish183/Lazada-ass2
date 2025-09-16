@@ -9,7 +9,8 @@ import {selectFilteredProducts} from "../features/products/productSelector.js";
 const Products = () => {
     const dispatch = useDispatch();
     const location = useLocation();
-    const products = useSelector(selectFilteredProducts);
+    const filteredProducts = useSelector(selectFilteredProducts);
+    const allProducts = useSelector(selectAllProducts);
     const searchResults = useSelector(selectSearchResults);
     const status = useSelector(selectProductsStatus);
     const searchStatus = useSelector(selectSearchStatus);
@@ -18,7 +19,8 @@ const Products = () => {
     const isSearchPage = location.pathname.includes('/search');
     
     // Use search results if on search page, otherwise use regular products
-    const displayProducts = isSearchPage ? searchResults.items : products;
+    // On landing page show all fetched products without applying filters by default
+    const displayProducts = isSearchPage ? searchResults.items : allProducts;
     const displayStatus = isSearchPage ? searchStatus : status;
 
     useEffect(() => {
@@ -28,11 +30,25 @@ const Products = () => {
     }, [dispatch, status, isSearchPage]);
 
     if (displayStatus === 'loading') {
-        return <div className="text-center py-10">Loading products...</div>;
+        return (
+            <div className="container mx-auto py-8">
+                <div className="bg-white rounded-xl shadow-sm border p-8 text-center">
+                    <div className="animate-spin inline-block w-6 h-6 border-4 border-orange-300 border-t-orange-500 rounded-full mb-3"></div>
+                    <div className="text-gray-600">Loading products...</div>
+                </div>
+            </div>
+        );
     }
 
     if (displayStatus === 'failed') {
-        return <div className="text-center py-10 text-red-500">Failed to load products.</div>;
+        return (
+            <div className="container mx-auto py-8">
+                <div className="bg-white rounded-xl shadow-sm border p-8 text-center">
+                    <div className="text-red-600 font-semibold">Failed to load products.</div>
+                    <div className="text-gray-500 text-sm">Please refresh the page or try again later.</div>
+                </div>
+            </div>
+        );
     }
 
     return (
@@ -40,12 +56,19 @@ const Products = () => {
             <h2 className="text-lg sm:text-xl font-semibold text-gray-600 mb-2">
                 Products
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2">
-                {displayProducts.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                ))}
-                {displayProducts.length === 0 && "NO FOUND PRODUCT"}
-            </div>
+            {displayProducts.length === 0 ? (
+                <div className="bg-white rounded-xl shadow-sm border p-10 text-center">
+                    <div className="text-6xl mb-3">🧐</div>
+                    <div className="text-gray-800 font-semibold mb-1">No products found</div>
+                    <div className="text-gray-500 text-sm">Try adjusting filters or searching a different term.</div>
+                </div>
+            ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2">
+                    {displayProducts.map((product) => (
+                        <ProductCard key={product.id} product={product} />
+                    ))}
+                </div>
+            )}
         </div>
     );
 };

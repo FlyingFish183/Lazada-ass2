@@ -8,6 +8,7 @@ import SellerLog from "../components/commons/seller/SellerLog.jsx";
 import SellerDashboardWithRedux from "../components/commons/seller/vendor/SellerDashboard.jsx";
 import ProductList from "../components/commons/seller/vendor/ProductList.jsx";
 import SellerStatistics from "../components/commons/seller/vendor/SellerStatistics.jsx";
+import SellerOrders from "../components/commons/seller/vendor/SellerOrders.jsx";
 
 import ShipperDashboardLayout from "../components/layouts/ShipperDashboardLayout.jsx";
 import ShipperLogLayout from "../components/layouts/ShipperLogLayout.jsx";
@@ -143,6 +144,14 @@ const router = createBrowserRouter([
                         element: (
                             <ProtectedRoute allowedRole="seller">
                                 <SellerStatistics />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "orders",
+                        element: (
+                            <ProtectedRoute allowedRole="seller">
+                                <SellerOrders />
                             </ProtectedRoute>
                         ),
                     },

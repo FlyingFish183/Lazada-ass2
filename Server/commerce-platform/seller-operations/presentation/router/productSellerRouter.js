@@ -1,6 +1,7 @@
 // seller-operations/presentation/router/productSellerRouter.js
 import express from 'express';
 import ProductSellerController from '../controller/productSellerController.js';
+import OrderModel from '../../../ordering/infrastructure/models/orderSchema.js';
 import { addProductValidation, updateProductValidation } from '../middleware/productValidationMiddleware.js';
 import { validationResult } from 'express-validator';
 // Reuse identity-access auth for JWT + role
@@ -22,6 +23,33 @@ router.get(
   AuthMiddleware.authenticate,
   requireSeller,
   ProductSellerController.listProducts
+);
+
+// GET /seller/orders - list orders related to this seller's products
+router.get(
+  '/orders',
+  AuthMiddleware.authenticate,
+  requireSeller,
+  async (req, res) => {
+    try {
+      const sellerId = req.user.userId;
+      // Find orders that contain items whose product.sellerId == sellerId
+      const orders = await OrderModel.find({
+        'items.productId': { $exists: true }
+      })
+      .populate('items.productId', 'name price img sellerId')
+      .sort({ createdAt: -1 });
+
+      const filtered = orders.filter(o =>
+        o.items.some(it => it.productId && it.productId.sellerId?.toString() === sellerId)
+      );
+
+      res.json({ success: true, orders: filtered });
+    } catch (err) {
+      console.error('List seller orders error:', err);
+      res.status(500).json({ success: false, error: 'Failed to fetch seller orders' });
+    }
+  }
 );
 
 // POST /seller/products

@@ -3,6 +3,8 @@ import OrderRepository from '../../domain/repositories/OrderRepository.js';
 import OrderModel from '../models/orderSchema.js';
 import { Order } from '../../domain/aggregates/Order-aggregate.js';
 import mongoose from 'mongoose';
+import { ProductModel } from '../../../seller-operations/infrastructure/models/productSchema.js';
+import SellerModel from '../../../identity-access/infrastructure/models/sellerSchema.js';
 
 export default class MongoOrderRepository extends OrderRepository {
   async save(order) {
@@ -50,6 +52,26 @@ export default class MongoOrderRepository extends OrderRepository {
         status: orderData.status.toUpperCase()
       });
       const savedOrder = await newOrder.save();
+
+      // After creating an order, append this order to each related seller's orders array
+      try {
+        const productIds = itemsWithObjectId.map(i => i.productId);
+        const products = await ProductModel.find({ _id: { $in: productIds } }, { _id: 1, sellerId: 1 });
+        const uniqueSellerIds = [...new Set(products.map(p => p.sellerId?.toString()).filter(Boolean))];
+
+        await Promise.all(
+          uniqueSellerIds.map(sellerId =>
+            SellerModel.findByIdAndUpdate(
+              sellerId,
+              { $addToSet: { orders: savedOrder._id } },
+              { new: false }
+            )
+          )
+        );
+      } catch (linkErr) {
+        console.error('Failed to link order to sellers:', linkErr);
+      }
+
       return Order.fromPrimitives({ ...savedOrder.toObject(), orderId: savedOrder._id });
     }
   }

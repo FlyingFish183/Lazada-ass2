@@ -12,7 +12,21 @@ const imageSchema = new Schema(
 );
 
 const PRODUCT_STATUS = ['ACTIVE', 'UNACTIVE'];
-const PRODUCT_CATEGORIES = ['ELECTRONICS', 'FASHION', 'HOME', 'BEAUTY', 'SPORTS', 'OTHER'];
+const PRODUCT_CATEGORIES = [
+  'ELECTRONICS',
+  'FASHION',
+  'HOME',
+  'BEAUTY',
+  'SPORTS',
+  'AUTOMOTIVE',
+  'GROCERY',
+  'BOOKS',
+  'WATCHES',
+  'CAMERAS',
+  'COMPUTERS',
+  'MOBILE',
+  'OTHER'
+];
 
 const productSchema = new Schema(
   {

@@ -43,10 +43,31 @@ class DatabaseConnection {
                 socketTimeoutMS: 45000,
             };
 
-            console.log('Attempting to connect to MongoDB with URI:', process.env.MONGODB_URI ? process.env.MONGODB_URI.replace(/:([^@]+)@/, ':****@') : 'MONGODB_URI missing');
+                const primaryUri = process.env.MONGODB_URI;
+            const masked = primaryUri ? primaryUri.replace(/:([^@]+)@/, ':****@') : 'MONGODB_URI missing';
+            console.log('Attempting to connect to MongoDB with URI:', masked);
             mongoose.set('debug', true); // Enable Mongoose debug logging
-            this.connection = await mongoose.connect(process.env.MONGODB_URI, options);
-            console.log('✅ MongoDB connected successfully');
+
+            try {
+                // If connecting to a single host (non-replica) local URI, enable directConnection for faster resolution
+                const isLocal = primaryUri && /^mongodb:\/\/(localhost|127\.0\.0\.1)/.test(primaryUri);
+                const connectOptions = isLocal ? { ...options, directConnection: true } : options;
+                this.connection = await mongoose.connect(primaryUri, connectOptions);
+                console.log('✅ MongoDB connected successfully');
+            } catch (primaryError) {
+                console.error('❌ Primary MongoDB connection failed:', primaryError);
+
+                // Fallback to local MongoDB if SRV/TXT DNS fails or no internet
+                const fallbackUri = process.env.MONGODB_URI_FALLBACK || 'mongodb://127.0.0.1:27017/ecommerce';
+                console.warn('⚠️ Trying fallback MongoDB URI:', fallbackUri);
+                try {
+                    this.connection = await mongoose.connect(fallbackUri, { ...options, directConnection: true });
+                    console.log('✅ Fallback MongoDB connected successfully');
+                } catch (fallbackError) {
+                    console.error('❌ Fallback MongoDB connection also failed:', fallbackError);
+                    throw primaryError; // rethrow the original for clearer context (e.g., SRV DNS issues)
+                }
+            }
 
             // One-time lightweight migration to fix legacy indexes
             await runMigrationsOnce();

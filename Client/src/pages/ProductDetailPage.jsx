@@ -43,7 +43,42 @@ const ProductDetailPage = () => {
 
 
     if (productDetailStatus === 'loading') {
-        return <div className="p-4 text-center">Loading product details...</div>;
+        return (
+            <div className="min-h-screen bg-gray-50 p-4">
+                <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Image skeleton */}
+                    <div className="bg-white rounded-lg shadow-sm border p-4 lg:col-span-2">
+                        <div className="w-full h-72 sm:h-96 bg-gray-200 rounded-md animate-pulse" />
+                        <div className="mt-4 grid grid-cols-4 gap-2">
+                            <div className="h-16 bg-gray-200 rounded animate-pulse" />
+                            <div className="h-16 bg-gray-200 rounded animate-pulse" />
+                            <div className="h-16 bg-gray-200 rounded animate-pulse" />
+                            <div className="h-16 bg-gray-200 rounded animate-pulse" />
+                        </div>
+                    </div>
+
+                    {/* Info skeleton */}
+                    <div className="bg-white rounded-lg shadow-sm border p-4 space-y-3">
+                        <div className="h-6 bg-gray-200 rounded w-3/4 animate-pulse" />
+                        <div className="h-4 bg-gray-200 rounded w-1/2 animate-pulse" />
+                        <div className="h-4 bg-gray-200 rounded w-2/3 animate-pulse" />
+                        <div className="h-8 bg-gray-200 rounded w-24 mt-4 animate-pulse" />
+                        <div className="h-10 bg-gray-200 rounded w-full mt-6 animate-pulse" />
+                        <div className="h-10 bg-gray-200 rounded w-full animate-pulse" />
+                    </div>
+
+                    {/* Specifications skeleton (full width below) */}
+                    <div className="bg-white rounded-lg shadow-sm border p-4 lg:col-span-3">
+                        <div className="h-5 bg-gray-200 rounded w-44 mb-4 animate-pulse" />
+                        <div className="space-y-2">
+                            <div className="h-4 bg-gray-200 rounded w-full animate-pulse" />
+                            <div className="h-4 bg-gray-200 rounded w-5/6 animate-pulse" />
+                            <div className="h-4 bg-gray-200 rounded w-4/6 animate-pulse" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
     }
     
     if (productDetailStatus === 'failed' || !product) {

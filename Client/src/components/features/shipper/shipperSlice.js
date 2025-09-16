@@ -103,21 +103,37 @@ export const shipperSlice = createSlice({
                 state.historyOrderList = action.payload;
             })
             .addCase(updateOrderStatus.fulfilled, (state, action) => {
-                const { orderId, status } = action.payload;
-                const order = state.currentResponsibleOrderList.find(order => 
-                    (order._id || order.id) === orderId
-                );
-                if (order) {
-                    order.status = status;
-                    order.updatedAt = new Date().toISOString();
-                    
-                    // If order is delivered, remove it from current orders
-                    // The order history will be fetched separately from the API
-                    if (status === 'DELIVERED') {
-                        state.currentResponsibleOrderList = state.currentResponsibleOrderList.filter(
-                            o => (o._id || o.id) !== orderId
-                        );
-                    }
+                // Backend returns the updated order; normalize id
+                const updated = action.payload || {};
+                const updatedId = updated._id || updated.id || updated.orderId;
+                const newStatus = updated.status || updated.newStatus;
+
+                // Fallback to request meta if payload lacks id
+                const targetId = updatedId || action.meta?.arg?.orderId;
+                const status = newStatus || action.meta?.arg?.status;
+
+                if (!Array.isArray(state.currentResponsibleOrderList)) {
+                    state.currentResponsibleOrderList = [];
+                }
+
+                const idx = state.currentResponsibleOrderList.findIndex(o => (o._id || o.id) === targetId);
+                if (idx !== -1) {
+                    state.currentResponsibleOrderList[idx] = {
+                        ...state.currentResponsibleOrderList[idx],
+                        ...updated,
+                        status,
+                        updatedAt: new Date().toISOString(),
+                    };
+                }
+
+                // If delivered, remove from active list immediately
+                if (String(status).toUpperCase() === 'DELIVERED') {
+                    state.currentResponsibleOrderList = state.currentResponsibleOrderList.filter(
+                        o => (o._id || o.id) !== targetId
+                    );
+                    // Optionally prepend to history list if backend doesn't do it
+                    state.historyOrderList = Array.isArray(state.historyOrderList) ? state.historyOrderList : [];
+                    state.historyOrderList.unshift({ ...updated, _id: targetId, status });
                 }
             })
             .addCase(updateShipperInfo.pending, (state) => {
