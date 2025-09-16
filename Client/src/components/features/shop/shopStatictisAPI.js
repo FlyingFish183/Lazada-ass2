@@ -82,25 +82,48 @@ export const updateSellerInfoAPI = async (token, updatedInfo) => {
     console.log("Updating seller info for token:", token, updatedInfo);
     
     try {
-        // Map frontend format to backend format
-        const backendUpdateData = {
-            image: updatedInfo.img || '',
-            address: updatedInfo.address,
-            phone: updatedInfo.phone,
-            businessDescription: updatedInfo.businessDescription,
-            // Note: businessName is immutable in backend, so we don't include it
-        };
-
-        console.log('Sending update data to backend:', JSON.stringify(backendUpdateData, null, 2));
+        // Check if updatedInfo is FormData
+        const isFormData = updatedInfo instanceof FormData;
         
-        const response = await fetch('http://localhost:5000/profile/seller', {
-            method: 'PUT',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(backendUpdateData),
-        });
+        let response;
+        
+        if (isFormData) {
+            console.log('Sending FormData to backend');
+            // Don't stringify FormData, just log that we're sending it
+            console.log('FormData entries:');
+            for (let [key, value] of updatedInfo.entries()) {
+                console.log(key, value);
+            }
+            
+            response = await fetch('http://localhost:5000/profile/seller', {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    // Don't set Content-Type for FormData, let browser set it with boundary
+                },
+                body: updatedInfo,
+            });
+        } else {
+            // Map frontend format to backend format
+            const backendUpdateData = {
+                image: updatedInfo.img || '',
+                address: updatedInfo.address,
+                phone: updatedInfo.phone,
+                businessDescription: updatedInfo.businessDescription,
+                // Note: businessName is immutable in backend, so we don't include it
+            };
+
+            console.log('Sending update data to backend:', JSON.stringify(backendUpdateData, null, 2));
+            
+            response = await fetch('http://localhost:5000/profile/seller', {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(backendUpdateData),
+            });
+        }
 
         if (!response.ok) {
             const errorData = await response.json();

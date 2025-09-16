@@ -12,14 +12,26 @@ export const updateProfileAPI = async (profileData) => {
       throw new Error("No authentication token found");
     }
 
-    console.log('API sending profileData:', JSON.stringify(profileData, null, 2));
-    console.log('API address type:', typeof profileData.address);
-    console.log('API address value:', profileData.address);
+    // Check if profileData is FormData
+    const isFormData = profileData instanceof FormData;
+    
+    if (isFormData) {
+      console.log('API sending FormData with image file');
+      // Don't stringify FormData, just log that we're sending it
+      console.log('FormData entries:');
+      for (let [key, value] of profileData.entries()) {
+        console.log(key, value);
+      }
+    } else {
+      console.log('API sending profileData:', JSON.stringify(profileData, null, 2));
+      console.log('API address type:', typeof profileData.address);
+      console.log('API address value:', profileData.address);
+    }
 
     const { data } = await axios.put(`${BASE_URL}/profile/customer`, profileData, {
       headers: {
         'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' })
       }
     });
     return data;

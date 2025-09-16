@@ -133,6 +133,13 @@ export class AuthService {
             throw new Error('Invalid credentials');
         }
         
+        // Update lastLogin for sellers and shippers
+        if (user.role === 'seller') {
+            await this.sellerRepo.updateLastLogin(user.userID || user._id);
+        } else if (user.role === 'shipper') {
+            await this.shipperRepo.updateLastLogin(user.userID || user._id);
+        }
+        
         const token = this._generateToken(user);
         
         return {

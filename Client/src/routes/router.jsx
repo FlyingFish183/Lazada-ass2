@@ -31,6 +31,8 @@ import ShipperLog from "../components/commons/shipper/ShipperLog.jsx";
 import CustomerProfile from "../components/commons/profile/CustomerProfile.jsx";
 import VendorProfile from "../components/commons/profile/VendorProfile.jsx";
 import UpdatePassword from "../components/commons/profile/UpdatePassword.jsx";
+import OrderSuccessPage from "../pages/OrderSuccessPage.jsx";
+import ShopDetailPage from "../pages/ShopDetailPage.jsx";
 
 const router = createBrowserRouter([
     {
@@ -40,13 +42,8 @@ const router = createBrowserRouter([
             { index: true, element: <LandingPage /> },
             { path: "search", element: <SearchPage /> }, // public route for guests
             { path: "customer/productdetail", element: <ProductDetailPage /> }, // also public
+            { path: "shop/:shopId", element: <ShopDetailPage /> }, // public shop detail page
 
-            // Public static pages
-            { path: "about", element: <AboutPage /> },
-            { path: "privacy", element: <PrivacyPage /> },
-            { path: "help", element: <HelpPage /> },
-
-           
         ],
     },
     {
@@ -106,6 +103,14 @@ const router = createBrowserRouter([
                 element: (
                     <ProtectedRoute allowedRole="customer">
                         <CheckOutPage />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "order-success",
+                element: (
+                    <ProtectedRoute allowedRole="customer">
+                        <OrderSuccessPage />
                     </ProtectedRoute>
                 ),
             },

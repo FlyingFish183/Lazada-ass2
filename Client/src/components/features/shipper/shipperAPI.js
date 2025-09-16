@@ -315,16 +315,28 @@ export const updateShipperProfileAPI = async (profileData) => {
             throw new Error("No authentication token found");
         }
 
-        console.log('API sending shipper profileData:', JSON.stringify(profileData, null, 2));
+        // Check if profileData is FormData
+        const isFormData = profileData instanceof FormData;
+        
+        if (isFormData) {
+            console.log('API sending FormData with image file');
+            // Don't stringify FormData, just log that we're sending it
+            console.log('FormData entries:');
+            for (let [key, value] of profileData.entries()) {
+                console.log(key, value);
+            }
+        } else {
+            console.log('API sending shipper profileData:', JSON.stringify(profileData, null, 2));
+        }
         
         // Real API call to backend
         const response = await fetch('http://localhost:5000/profile/shipper', {
             method: 'PUT',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                ...(isFormData ? {} : { 'Content-Type': 'application/json' })
             },
-            body: JSON.stringify(profileData)
+            body: isFormData ? profileData : JSON.stringify(profileData)
         });
 
         if (!response.ok) {

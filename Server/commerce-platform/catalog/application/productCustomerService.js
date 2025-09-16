@@ -43,4 +43,8 @@ export default class ProductCustomerService {
       return 4.8; // Fallback to default rating
     }
   }
+
+  async getProductsBySellerId(sellerId, filters = {}) {
+    return this.repo.getProductsBySellerId(sellerId, filters);
+  }
 }

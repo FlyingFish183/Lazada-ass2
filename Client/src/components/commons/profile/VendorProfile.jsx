@@ -23,6 +23,7 @@ const VendorProfile = () => {
     const [isEditing, setIsEditing] = useState(false);
     const [formData, setFormData] = useState({
         img: img || "",
+        imgFile: null,
         address: "",
         phone: phone || "",
         businessName: businessName || "",
@@ -63,6 +64,7 @@ const VendorProfile = () => {
         
         const newFormData = {
             img: img || "",
+            imgFile: null,
             address: addressValue,
             phone: phone || "",
             businessName: businessName || "",
@@ -106,26 +108,31 @@ const VendorProfile = () => {
         console.log('Frontend handleSave - parsedAddress:', parsedAddress);
         console.log('Frontend handleSave - parsedAddress type:', typeof parsedAddress);
         
-        // Create update data with proper address object - ensure deep copy to avoid reference issues
-        const updateData = {
-            img: String(formData.img || ''),
-            phone: String(formData.phone || ''),
-            businessDescription: String(formData.businessDescription || ''),
-            address: {
-                street: String(parsedAddress.street || ''),
-                district: String(parsedAddress.district || ''),
-                city: String(parsedAddress.city || ''),
-                country: String(parsedAddress.country || '')
-            }
-        };
+        // Create FormData for file upload
+        const formDataToSend = new FormData();
+        formDataToSend.append('phone', String(formData.phone || ''));
+        formDataToSend.append('businessDescription', String(formData.businessDescription || ''));
+        formDataToSend.append('address', JSON.stringify({
+            street: String(parsedAddress.street || ''),
+            district: String(parsedAddress.district || ''),
+            city: String(parsedAddress.city || ''),
+            country: String(parsedAddress.country || '')
+        }));
         
-        console.log('Frontend handleSave - final updateData:', JSON.stringify(updateData, null, 2));
-        console.log('Frontend handleSave - updateData.address type:', typeof updateData.address);
+        // Add image file if selected
+        if (formData.imgFile) {
+            formDataToSend.append('image', formData.imgFile);
+        } else if (formData.img && !formData.img.startsWith('blob:')) {
+            // If it's an existing image URL (not a blob), keep it
+            formDataToSend.append('img', String(formData.img));
+        }
+        
+        console.log('Frontend handleSave - sending FormData with image file:', formData.imgFile?.name);
         
         try {
             const result = await dispatch(updateSellerInfo({
                 token: token,
-                updatedInfo: updateData
+                updatedInfo: formDataToSend
             }));
             
             console.log('Frontend handleSave - dispatch result:', result);
@@ -178,6 +185,7 @@ const VendorProfile = () => {
         
         setFormData({
             img: img || "",
+            imgFile: null,
             address: addressValue,
             phone: phone || "",
             businessName: businessName || "",
@@ -189,14 +197,24 @@ const VendorProfile = () => {
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                setFormData(prev => ({
-                    ...prev,
-                    img: e.target.result
-                }));
-            };
-            reader.readAsDataURL(file);
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select a valid image file');
+                return;
+            }
+            
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image size must be less than 5MB');
+                return;
+            }
+            
+            // Store the file for upload
+            setFormData(prev => ({
+                ...prev,
+                imgFile: file,
+                img: URL.createObjectURL(file) // For preview
+            }));
         }
     };
 
