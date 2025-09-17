@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "E-commerce backend with DDD architecture",
   "type": "module",
-  "main": "commerce-platform/server.js",
+  "main": "index.js",
   "scripts": {
-    "start": "node commerce-platform/server.js",
-    "dev": "nodemon commerce-platform/server.js",
+    "start": "node index.js",
+    "dev": "nodemon index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

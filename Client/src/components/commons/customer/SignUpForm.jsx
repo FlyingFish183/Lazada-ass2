@@ -41,10 +41,10 @@ const SignUpForm = () => {
             {showSuccess ? (
                 <SignUpSuccess onContinue={handleSuccessContinue} />
             ) : (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
                     <div
                         className={`
-                  w-full max-w-md p-6 bg-white rounded-lg shadow-lg relative
+                  w-full max-w-md max-h-[90vh] overflow-y-auto p-6 bg-white rounded-lg shadow-lg relative
                   transform transition-all duration-500 ease-out
                   ${show ? "translate-y-0 opacity-100" : "translate-y-50 opacity-0"}
                 `}
@@ -60,7 +60,7 @@ const SignUpForm = () => {
                             hideRoleSelect={true} 
                             onSuccess={() => setShowSuccess(true)}
                         />
-                        <p className="mt-4 text-sm text-gray-600 text-center">
+                        <div className="mt-6 pb-2 text-sm text-gray-600 text-center">
                             Already have an account?{" "}
                             <button
                                 className="text-blue-600 font-medium hover:underline focus:outline-none"
@@ -68,7 +68,7 @@ const SignUpForm = () => {
                             >
                                 Sign In
                             </button>
-                        </p>
+                        </div>
                     </div>
                 </div>
             )}

@@ -162,9 +162,12 @@ export class AuthController {
                 data: result
             });
         } catch (error) {
-            res.status(400).json({
+            const statusCode = error.code === 'USERNAME_EXISTS' || error.code === 'EMAIL_EXISTS' ? 409 : 400;
+            res.status(statusCode).json({
                 success: false,
-                error: error.message
+                error: error.message,
+                field: error.field,
+                code: error.code
             });
         }
     }
@@ -178,9 +181,12 @@ export class AuthController {
                 data: result
             });
         } catch (error) {
-            res.status(400).json({
+            const statusCode = error.code === 'USERNAME_EXISTS' || error.code === 'EMAIL_EXISTS' ? 409 : 400;
+            res.status(statusCode).json({
                 success: false,
-                error: error.message
+                error: error.message,
+                field: error.field,
+                code: error.code
             });
         }
     }
@@ -194,9 +200,12 @@ export class AuthController {
                 data: result
             });
         } catch (error) {
-            res.status(400).json({
+            const statusCode = error.code === 'USERNAME_EXISTS' || error.code === 'EMAIL_EXISTS' ? 409 : 400;
+            res.status(statusCode).json({
                 success: false,
-                error: error.message
+                error: error.message,
+                field: error.field,
+                code: error.code
             });
         }
     }
