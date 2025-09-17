@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { getShopStatistic, fetchSellerInfo, fetchSellerProducts, updateSellerInfo, addProduct, updateProduct, deleteProduct } from "./shopThunk.js";
 import { createSlice, createSelector } from "@reduxjs/toolkit";
 import { prepareProductForFrontend } from "./productValidation.js";

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 const ShipperTopBar = () => {
     return (
         <div className="h-12 w-full flex items-center gap-2 px-4 bg-[#000a4A] text-gray-300 pl-46">

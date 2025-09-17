@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import {productsSlice} from "../components/features/products/productSlice.js";
 import {signInSlice} from "../components/features/model/signInSlice.js";

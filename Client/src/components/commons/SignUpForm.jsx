@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 import React, { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import registrationAPI from "../features/QueryAPI/registrationAPI.js";

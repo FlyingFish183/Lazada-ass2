@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import {useEffect, useState} from "react";
 import {showSignUp} from "../features/model/signUpSlice.js";
 import {showSignIn} from "../features/model/signInSlice.js";

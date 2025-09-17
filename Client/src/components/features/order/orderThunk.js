@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // Redux thunks for order operations
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { createOrderAPI, getCustomerOrdersAPI, getOrderByIdAPI, updateOrderStatusAPI } from './orderAPI.js';
