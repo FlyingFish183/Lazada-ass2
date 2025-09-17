@@ -53,10 +53,11 @@ npm run dev
 
 ## Contribution Table
 
-| Student Name           | Student Number | Contribution Score |
-|------------------------|----------------|--------------------|
-| Jayden Bolth           | s4104354       | 5                  |
-| Huynh Nguyen Minh Nhu  | s4104540       | 5                  |
-| Le Hung                | s4061665       | 5                  |
-| Park Chan Yong         | s4021263       | 5                  |
+| Name                    |   Role                                    | Assigned Tasks | Contribution Score    |
+|-------------------------|-------------------------------------------|----------------|-----------------------|
+| Park Chan Yong          | Guest, Profile Edit, Registration, Log In | Team Member    | 5                     |
+| Le Hung                 | Customer-Related Functions                | Team Member    | 5                     |
+| Huynh Nguyen Minh Nhu   | Shipper-Related Functions                 | Team Member    | 5                     |
+| Jayden Bolth            | Vendor-Related Functions                  | Team Member    | 5                     |
+
 
