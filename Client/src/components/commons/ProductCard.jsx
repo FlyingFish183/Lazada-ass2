@@ -10,11 +10,11 @@ const ProductCard = ({ product }) => {
 
     return (
         <div
-            className="w-full bg-white rounded-lg shadow-sm border border-gray-200 hover:scale-105 hover:border-blue-400 hover:shadow-lg transition-all duration-200 p-3 flex flex-col justify-between cursor-pointer h-full"
+            className="w-full bg-white rounded-lg shadow-sm border border-gray-200 hover:scale-[1.02] hover:border-blue-400 hover:shadow-md transition-all duration-200 p-2 sm:p-3 flex flex-col justify-between cursor-pointer h-full"
             onClick={handleClick}
         >
             <div className="flex-grow">
-                <div className="relative mb-3">
+                <div className="relative mb-2 sm:mb-3 aspect-square overflow-hidden rounded-md bg-gray-50">
                     <img
                         src={(() => {
                             // Debug logging
@@ -36,27 +36,33 @@ const ProductCard = ({ product }) => {
                             return imageUrl || "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg";
                         })()}
                         alt={product.name}
-                        className="w-full h-32 sm:h-36 object-cover rounded-md"
+                        className="w-full h-full object-contain p-1"
                         onError={(e) => {
                             console.error('ProductCard - Image load error for:', e.target.src);
                             e.target.src = "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg";
                         }}
-                        onLoad={() => {
+                        onLoad={(e) => {
                             console.log('ProductCard - Image loaded successfully:', e.target.src);
                         }}
                     />
                 </div>
-                <h3 className="text-sm sm:text-base font-medium text-gray-800 line-clamp-2 mb-2 leading-tight">
+                <h3 className="text-xs xs:text-sm sm:text-base font-medium text-gray-800 line-clamp-2 mb-1 sm:mb-2 leading-tight min-h-[2.5em]">
                     {product.name}
                 </h3>
-                <p className="text-xs text-gray-500 line-clamp-1 mb-2">{product.category}</p>
+                <p className="text-[10px] xs:text-xs text-gray-500 line-clamp-1 mb-1 sm:mb-2">
+                    {product.category?.toLowerCase().replace(/^\w/, c => c.toUpperCase())}
+                </p>
             </div>
             <div className="mt-auto">
-                <p className="text-base sm:text-lg font-bold text-red-600 mb-2">${product.price}</p>
+                <p className="text-sm sm:text-base font-bold text-red-600 mb-1 sm:mb-2">
+                    ${parseFloat(product.price).toFixed(2).replace(/\.00$/, '')}
+                </p>
                 <div className="flex items-center justify-between">
                     <div className="flex items-center">
-                        <span className="text-yellow-400 text-sm">★</span>
-                        <span className="text-sm text-gray-500 ml-1">({product.rating || 0})</span>
+                        <span className="text-yellow-400 text-xs sm:text-sm">★</span>
+                        <span className="text-xs sm:text-sm text-gray-500 ml-1">
+                            {product.rating ? product.rating.toFixed(1) : 'N/A'}
+                        </span>
                     </div>
                 </div>
             </div>

@@ -5,14 +5,13 @@ import SearchBar from "../commons/SearchBar.jsx";
 
 const MainLayout = () => {
     return (
-        <div className = " bg-gray-200">
+        <div className="bg-gray-200 w-full">
             <NavBar />
             <SearchBar />
-            <main className="lg:mx-[18%] ">
+            <main className="w-full max-w-[1920px] mx-auto">
                 <Outlet />
             </main>
             <Footer />
-
         </div>
 
     );
