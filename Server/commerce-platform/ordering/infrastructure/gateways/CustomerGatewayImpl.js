@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // ordering/infrastructure/gateways/CustomerGatewayImpl.js
 import CustomerGateway from '../../domain/gateways/CustomerGateway.js';
 import CustomerModel from '../../../identity-access/infrastructure/models/customerSchema.js';

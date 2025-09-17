@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 // customer-experience/infrastructure/gateways/mongoCustomerGateway.js
 import mongoose from 'mongoose';
 import CustomerModel from '../../../identity-access/infrastructure/models/customerSchema.js';

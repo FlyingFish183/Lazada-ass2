@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // seller-operations/presentation/middleware/productValidationMiddleware.js
 import { body, param } from 'express-validator';
 import { PRODUCT_CATEGORIES, PRODUCT_STATUS } from '../../infrastructure/models/productSchema.js';

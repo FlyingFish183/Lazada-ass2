@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import {UserRepositoryInterface} from "../../domain/repositories/userRepostioryInterFace.js";
 import {createUserByRole} from "../../domain/entities/userFactory.js";
 import ShipperModel from "../models/shipperSchema.js";

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { LuShoppingCart } from "react-icons/lu";
 import { useSelector } from "react-redux";
 import {selectCartItemCount} from "../features/customer/shoppingCardSelector.js";

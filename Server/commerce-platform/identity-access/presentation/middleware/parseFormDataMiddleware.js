@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // Middleware to parse JSON fields from FormData before validation
 export const parseFormDataFields = (req, res, next) => {
   try {

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // Server/commerce-platform/ordering/application/OrderService.js
 import OrderDomainService from '../domain/services/OrderDomainService.js';
 import ProductGatewayImpl from '../infrastructure/gateways/ProductGatewayImpl.js';

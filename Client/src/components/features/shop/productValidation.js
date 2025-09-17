@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // Product validation utility to match backend schema
 // Mirrors the validation rules from Server/commerce-platform/seller-operations/presentation/middleware/productValidationMiddleware.js
 

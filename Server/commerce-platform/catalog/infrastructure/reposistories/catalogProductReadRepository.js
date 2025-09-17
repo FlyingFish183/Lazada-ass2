@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID:
+
 // catalog/infrastructure/reposistories/catalogProductReadRepository.js
 import { ProductModel } from '../../../seller-operations/infrastructure/models/productSchema.js';
 import InterfaceCatalogProductRepository from '../../domain/repositories/InterfaceCatalogProductRepository.js';

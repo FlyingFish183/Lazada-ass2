@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { loginAPI, logoutAPI, validateTokenAPI, clearStoredAuthData } from "./authAPI";
 import { clearCustomer } from "../customer/customerSlice";

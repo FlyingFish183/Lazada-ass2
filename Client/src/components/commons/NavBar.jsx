@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { useRef, useState } from "react";
 import { FaBars, FaFacebook, FaInstagram, FaTimes, FaUser, FaShoppingCart, FaHistory, FaSignOutAlt } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { fetchCustomerInfo } from '../customer/customerThunk';
 import { fetchSellerInfo } from '../shop/shopThunk';
 import { fetchShipperInfo } from '../shipper/shipperThunk';

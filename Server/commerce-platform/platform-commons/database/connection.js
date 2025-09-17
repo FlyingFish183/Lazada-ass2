@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 /* eslint-env node */
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
@@ -10,19 +17,19 @@ async function runMigrationsOnce() {
         const indexes = await col.indexes();
         const legacy = indexes.find(i => i.name === 'productID_1');
         if (legacy) {
-            console.warn('⚙️ Dropping legacy index products.productID_1 to align with current schema...');
+            console.warn('Dropping legacy index products.productID_1 to align with current schema...');
             try {
                 await col.dropIndex('productID_1');
-                console.log('✅ Dropped legacy index products.productID_1');
+                console.log('Dropped legacy index products.productID_1');
             } catch (e) {
                 // If concurrent or already dropped
                 if (e?.codeName !== 'IndexNotFound') {
-                    console.warn('⚠️ Could not drop legacy index productID_1:', e.message || e);
+                    console.warn('Could not drop legacy index productID_1:', e.message || e);
                 }
             }
         }
     } catch (e) {
-        console.warn('⚠️ Migration step skipped or failed:', e.message || e);
+        console.warn('Migration step skipped or failed:', e.message || e);
     }
 }
 
@@ -53,18 +60,18 @@ class DatabaseConnection {
                 const isLocal = primaryUri && /^mongodb:\/\/(localhost|127\.0\.0\.1)/.test(primaryUri);
                 const connectOptions = isLocal ? { ...options, directConnection: true } : options;
                 this.connection = await mongoose.connect(primaryUri, connectOptions);
-                console.log('✅ MongoDB connected successfully');
+                console.log('MongoDB connected successfully');
             } catch (primaryError) {
-                console.error('❌ Primary MongoDB connection failed:', primaryError);
+                console.error('Primary MongoDB connection failed:', primaryError);
 
                 // Fallback to local MongoDB if SRV/TXT DNS fails or no internet
                 const fallbackUri = process.env.MONGODB_URI_FALLBACK || 'mongodb://127.0.0.1:27017/ecommerce';
-                console.warn('⚠️ Trying fallback MongoDB URI:', fallbackUri);
+                console.warn('Trying fallback MongoDB URI:', fallbackUri);
                 try {
                     this.connection = await mongoose.connect(fallbackUri, { ...options, directConnection: true });
-                    console.log('✅ Fallback MongoDB connected successfully');
+                    console.log('Fallback MongoDB connected successfully');
                 } catch (fallbackError) {
-                    console.error('❌ Fallback MongoDB connection also failed:', fallbackError);
+                    console.error('Fallback MongoDB connection also failed:', fallbackError);
                     throw primaryError; // rethrow the original for clearer context (e.g., SRV DNS issues)
                 }
             }
@@ -73,11 +80,11 @@ class DatabaseConnection {
             await runMigrationsOnce();
 
             mongoose.connection.on('error', (err) => {
-                console.error('❌ MongoDB connection error:', err);
+                console.error('MongoDB connection error:', err);
             });
 
             mongoose.connection.on('disconnected', () => {
-                console.log('⚠️ MongoDB disconnected');
+                console.log('MongoDB disconnected');
             });
 
             process.on('SIGINT', async () => {
@@ -87,7 +94,7 @@ class DatabaseConnection {
 
             return this.connection;
         } catch (error) {
-            console.error('❌ MongoDB connection failed:', error);
+            console.error('MongoDB connection failed:', error);
             throw error;
         }
     }
@@ -97,10 +104,10 @@ class DatabaseConnection {
             if (this.connection) {
                 await mongoose.connection.close();
                 this.connection = null;
-                console.log('✅ MongoDB disconnected successfully');
+                console.log('MongoDB disconnected successfully');
             }
         } catch (error) {
-            console.error('❌ Error disconnecting from MongoDB:', error);
+            console.error('Error disconnecting from MongoDB:', error);
         }
     }
 
