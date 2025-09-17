@@ -10,7 +10,9 @@ const Footer = () => {
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900">Team6-Rmit</h3>
                         <ul className="mt-2 space-y-2 text-blue-600">
-                            <li><Link to="/about" className="hover:underline">About us</Link></li>
+                            <li><Link to="/about" className="hover:underline mb-2 block">About us</Link></li>
+                            <li><Link to="/help" className="hover:underline mb-2 block">Help Center</Link></li>
+                            <li><Link to="/policy" className="hover:underline">Policies</Link></li>
                         </ul>
                     </div>
 

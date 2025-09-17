@@ -33,6 +33,7 @@ import VendorProfile from "../components/commons/profile/VendorProfile.jsx";
 import UpdatePassword from "../components/commons/profile/UpdatePassword.jsx";
 import OrderSuccessPage from "../pages/OrderSuccessPage.jsx";
 import ShopDetailPage from "../pages/ShopDetailPage.jsx";
+import PolicyPage from "../pages/PolicyPage.jsx";
 
 const router = createBrowserRouter([
     {
@@ -44,6 +45,8 @@ const router = createBrowserRouter([
             { path: "customer/productdetail", element: <ProductDetailPage /> }, // also public
             { path: "shop/:shopId", element: <ShopDetailPage /> }, // public shop detail page
             { path: "about", element: <AboutPage /> }, // about page
+            { path: "help", element: <HelpPage /> }, // help page
+            { path: "policy", element: <PolicyPage /> }, // policy page
         ],
     },
     {

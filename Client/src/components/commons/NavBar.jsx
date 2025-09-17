@@ -3,7 +3,7 @@ import { FaBars, FaFacebook, FaInstagram, FaTimes, FaUser, FaShoppingCart, FaHis
 import { useDispatch, useSelector } from "react-redux";
 import { showSignIn } from "../features/model/signInSlice";
 import { showSignUp } from "../features/model/signUpSlice";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { clearCustomer } from "../features/customer/customerSlice.js";
 import { useLogout } from "../features/auth/useLogout.js";
 import { resetAll } from "../../app/store";
@@ -81,12 +81,12 @@ const TopNav = () => {
 
                     {/* Right side (desktop only) */}
                     <div className="hidden lg:flex items-center space-x-6 text-sm">
-                        <a 
-                            href="#" 
+                        <Link 
+                            to="/help" 
                             className="hover:text-white transition-colors duration-200 font-medium"
                         >
                             Help
-                        </a>
+                        </Link>
 
                         {/* ✅ Show username if logged in, otherwise show auth buttons */}
                         {user && role === "customer" ? (
@@ -238,13 +238,13 @@ const TopNav = () => {
                                 <FaInstagram className="w-5 h-5" />
                             </a>
                         </div>
-                        <a 
-                            href="#" 
+                        <Link 
+                            to="/help" 
                             className="flex items-center space-x-3 hover:text-yellow-400 text-base sm:text-lg transition-colors duration-200 py-2 px-3 rounded-lg hover:bg-white/10"
                         >
                             <span className="w-2 h-2 bg-gray-400 rounded-full"></span>
                             Help
-                        </a>
+                        </Link>
 
                         {/* ✅ Mobile: show username if logged in */}
                         {user && role === "customer" ? (
