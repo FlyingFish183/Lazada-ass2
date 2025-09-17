@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 // customer-experience/domain/entities/ItemDetail.js
 export default class ItemDetail {
   constructor({ productId, quantity = 1, color = null, size = null, price = 0 }) {

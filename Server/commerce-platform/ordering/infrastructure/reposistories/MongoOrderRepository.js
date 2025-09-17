@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // ordering/infrastructure/repositories/MongoOrderRepository.js
 import OrderRepository from '../../domain/repositories/OrderRepository.js';
 import OrderModel from '../models/orderSchema.js';

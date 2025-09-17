@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 export class ShipperOrder {
     constructor(orderId, customerId, items, shippingAddress, totalAmount, status = 'PENDING', hubId = null, shipperId = null) {
         this.orderId = orderId;

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // domain/services/authDomainService.js
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
