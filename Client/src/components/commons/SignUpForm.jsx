@@ -186,6 +186,11 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false, onSucces
 
     const handleSuccessContinue = () => {
         setShowSuccess(false);
+        // Call the onSuccess callback if provided
+        if (onSuccess) {
+            onSuccess();
+        }
+        
         // Reset form
         setForm({
             username: "",

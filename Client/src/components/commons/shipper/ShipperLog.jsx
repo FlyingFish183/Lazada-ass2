@@ -1,10 +1,21 @@
 
 import SignInContent from "../SignInForm.jsx";
 import SignUpContent from "../SignUpForm.jsx";
+import SignUpSuccess from "../SignUpSuccess.jsx";
 import {useState} from "react";
 
 const ShipperLog = () => {
     const [isSignUp, setIsSignUp] = useState(false);
+    const [showSuccess, setShowSuccess] = useState(false);
+    
+    const handleSignUpSuccess = () => {
+        setShowSuccess(true);
+    };
+    
+    const handleContinueToSignIn = () => {
+        setShowSuccess(false);
+        setIsSignUp(false);
+    };
 
     return (
         <div className="flex flex-col lg:flex-row items-center justify-between
@@ -26,10 +37,16 @@ const ShipperLog = () => {
                 />
             </div>
 
-            {/* Right content (toggle between SignIn and SignUp) */}
+            {/* Right content (toggle between SignIn, SignUp, and Success) */}
             <div className="bg-white p-8 lg:p-12 rounded-xl shadow-lg w-full max-w-md">
-                {isSignUp ? (
-                    <SignUpContent defaultRole="shipper" hideRoleSelect={true} />
+                {showSuccess ? (
+                    <SignUpSuccess onContinue={handleContinueToSignIn} />
+                ) : isSignUp ? (
+                    <SignUpContent 
+                        defaultRole="shipper" 
+                        hideRoleSelect={true} 
+                        onSuccess={handleSignUpSuccess}
+                    />
                 ) : (
                     <SignInContent />
                 )}
