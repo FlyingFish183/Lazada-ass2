@@ -9,6 +9,27 @@ import React, { useEffect, useState } from "react";
 import { fetchShoppingHistoryAPI } from "../components/features/customer/customerAPI.js";
 import OrderItemCard from "../components/commons/OrderItemCard.jsx";
 
+// Helper functions for order ID handling
+const getOrderId = (order) => {
+  if (!order) return '';
+  // Check for orderId, _id, and id fields (backend may return orderId)
+  if (order.orderId) return order.orderId.toString();
+  if (order._id) return order._id.toString();
+  if (order.id) return order.id.toString();
+  return '';
+};
+
+const formatOrderId = (id, length = 8) => {
+  if (!id) return 'N/A';
+  try {
+    const idStr = id.toString();
+    return `#${idStr.substring(0, length)}${idStr.length > length ? '...' : ''}`;
+  } catch (error) {
+    console.error('Error formatting order ID:', error);
+    return 'N/A';
+  }
+};
+
 const OrderHistoryPage = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,6 +40,23 @@ const OrderHistoryPage = () => {
       try {
         const data = await fetchShoppingHistoryAPI(token);
         console.log("Shopping history API returned:", data);
+        
+        // Debug: Log the first order to check its structure
+        if (Array.isArray(data) && data.length > 0) {
+          console.log('First customer order:', data[0]);
+          console.log('Customer order ID fields:', {
+            id: data[0].id,
+            _id: data[0]._id,
+            orderId: data[0].orderId
+          });
+        } else if (data?.orders && Array.isArray(data.orders) && data.orders.length > 0) {
+          console.log('First customer order:', data.orders[0]);
+          console.log('Customer order ID fields:', {
+            id: data.orders[0].id,
+            _id: data.orders[0]._id,
+            orderId: data.orders[0].orderId
+          });
+        }
 
         if (Array.isArray(data)) {
           setOrders(data);
@@ -80,9 +118,22 @@ const OrderHistoryPage = () => {
             <div key={order._id || order.id || idx} className="bg-white rounded-lg shadow p-6">
               <div className="flex justify-between items-start mb-4">
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-gray-900">
-                    Order #{order._id || order.id || idx + 1}
-                  </h3>
+                  <div className="flex items-center space-x-2">
+                    <h3 className="text-lg font-semibold text-gray-900">
+                      Order #{idx + 1}
+                    </h3>
+                    <div className="relative group">
+                      <span 
+                        className="text-sm text-gray-700 font-mono bg-gray-50 border border-gray-200 px-2 py-0.5 rounded cursor-help"
+                        title={getOrderId(order)}
+                      >
+                        {formatOrderId(getOrderId(order))}
+                      </span>
+                      <div className="absolute z-10 hidden group-hover:block bg-white p-2 border border-gray-200 rounded shadow-lg text-xs font-mono whitespace-nowrap">
+                        {getOrderId(order) || 'N/A'}
+                      </div>
+                    </div>
+                  </div>
                   <p className="text-gray-600 mt-1">
                     {order.address?.name || 'Customer'}
                   </p>
@@ -103,7 +154,17 @@ const OrderHistoryPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                   <p className="text-sm text-gray-600">Order ID</p>
-                  <p className="font-medium">{order._id || order.id || 'N/A'}</p>
+                  <div className="relative group">
+                    <p 
+                      className="font-medium font-mono text-sm cursor-help"
+                      title={getOrderId(order)}
+                    >
+                      {formatOrderId(order._id || order.id, 12)}
+                    </p>
+                    <div className="absolute z-10 hidden group-hover:block bg-white p-2 border border-gray-200 rounded shadow-lg text-xs font-mono whitespace-nowrap">
+                      {getOrderId(order) || 'N/A'}
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Total Amount</p>

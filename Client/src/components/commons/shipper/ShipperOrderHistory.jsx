@@ -10,10 +10,34 @@ import { useEffect } from "react";
 import { fetchOrderHistory } from "../../features/shipper/shipperThunk.js";
 import OrderItemCard from "../OrderItemCard.jsx";
 
+// Helper functions for order ID handling
+const getOrderId = (order) => {
+  if (!order) return '';
+  // Check for orderId, id, and _id fields (backend returns orderId)
+  const orderId = order.orderId || order.id || order._id;
+  return orderId ? orderId.toString() : '';
+};
+
+const formatOrderId = (id, length = 8) => {
+  if (!id) return 'N/A';
+  try {
+    const idStr = id.toString();
+    return `#${idStr.substring(0, length)}${idStr.length > length ? '...' : ''}`;
+  } catch (error) {
+    console.error('Error formatting order ID:', error);
+    return 'N/A';
+  }
+};
+
 const ShipperOrderHistory = () => {
     const dispatch = useDispatch();
     const shipperState = useSelector((state) => state.shipper);
     
+    // Fetch order history when component mounts
+    useEffect(() => {
+        dispatch(fetchOrderHistory());
+    }, [dispatch]);
+
     // Handle case where shipper state might be undefined
     if (!shipperState) {
         return (
@@ -24,11 +48,16 @@ const ShipperOrderHistory = () => {
     }
 
     const { historyOrderList, status } = shipperState;
-
-    // Fetch order history when component mounts
-    useEffect(() => {
-        dispatch(fetchOrderHistory());
-    }, [dispatch]);
+    
+    // Debug: Log the first order to check its structure
+    if (historyOrderList && historyOrderList.length > 0) {
+        console.log('First order in history:', historyOrderList[0]);
+        console.log('Order ID fields:', {
+            id: historyOrderList[0].id,
+            _id: historyOrderList[0]._id,
+            orderId: historyOrderList[0].orderId
+        });
+    }
 
     if (status === "loading") {
         return (
@@ -122,7 +151,17 @@ const ShipperOrderHistory = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                         <div>
                                             <p className="text-sm text-gray-600">Order ID</p>
-                                            <p className="font-medium">{order._id || order.id}</p>
+                                            <div className="relative group">
+                                                <p 
+                                                  className="font-medium font-mono text-sm cursor-help"
+                                                  title={getOrderId(order)}
+                                                >
+                                                  {formatOrderId(order._id || order.id, 12)}
+                                                </p>
+                                                <div className="absolute z-10 hidden group-hover:block bg-white p-2 border border-gray-200 rounded shadow-lg text-xs font-mono whitespace-nowrap">
+                                                  {getOrderId(order) || 'N/A'}
+                                                </div>
+                                            </div>
                                         </div>
                                         <div>
                                             <p className="text-sm text-gray-600">Total Amount</p>

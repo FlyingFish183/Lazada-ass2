@@ -10,15 +10,23 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { showGuessNotice } from "../../features/model/guessNoticeSlice.js";
 import { addProductToCart } from "../../features/customer/customerThunk.js";
-// import { addToCart } from "../../features/cart/cartSlice.js"; // <-- example if you have cart slice
+import Notification from "../Notification.jsx";
 
 const ProductInfo = ({ product }) => {
     const [quantityNumber, setQuantityNumber] = useState(1);
     const [selectedColor, setSelectedColor] = useState(product.color?.[0] || '');
+    const [notification, setNotification] = useState({ show: false, type: '', message: '' });
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const { role, token } = useSelector((state) => state.auth);
+
+    const showNotification = (type, message) => {
+        setNotification({ show: true, type, message });
+        setTimeout(() => {
+            setNotification({ ...notification, show: false });
+        }, 3000);
+    };
 
     const handleDecrement = () => {
         if (quantityNumber > 0) {
@@ -44,7 +52,14 @@ const ProductInfo = ({ product }) => {
             };
 
             if (actionType === "cart") {
-                dispatch(addProductToCart(item)); // now matches slice
+                dispatch(addProductToCart(item))
+                    .unwrap()
+                    .then(() => {
+                        showNotification('success', 'Product added to cart successfully!');
+                    })
+                    .catch((error) => {
+                        showNotification('error', error.message || 'Failed to add product to cart');
+                    });
             } else if (actionType === "buy") {
                 // Create a complete item with all product details for checkout
                 const checkoutItem = {
@@ -70,7 +85,15 @@ const ProductInfo = ({ product }) => {
 
 
     return (
-        <div className="w-full bg-white mb-2 rounded-sm shadow-sm border border-gray-100">
+        <div className="relative">
+            {notification.show && (
+                <Notification 
+                    type={notification.type}
+                    message={notification.message}
+                    onClose={() => setNotification({ ...notification, show: false })}
+                />
+            )}
+            <div className="w-full bg-white mb-2 rounded-sm shadow-sm border border-gray-100">
             <div className="flex flex-col md:flex-row gap-4 p-4">
                 {/* Left: Product Images */}
                 <div className="flex flex-col gap-2 w-full md:w-1/3">
@@ -172,6 +195,7 @@ const ProductInfo = ({ product }) => {
                         </button>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     );

@@ -166,8 +166,21 @@ export class AuthService {
             this.shipperRepo.findByEmail(email),
             this.shipperRepo.findByUsername(username),
         ]);
-        if (cByEmail || cByUser || sByEmail || sByUser || shByEmail || shByUser) {
-            throw new Error('Email or username already exists');
+
+        // Check for existing username
+        if (cByUser || sByUser || shByUser) {
+            const error = new Error('Username already exists');
+            error.field = 'username';
+            error.code = 'USERNAME_EXISTS';
+            throw error;
+        }
+
+        // Check for existing email
+        if (cByEmail || sByEmail || shByEmail) {
+            const error = new Error('Email already registered');
+            error.field = 'email';
+            error.code = 'EMAIL_EXISTS';
+            throw error;
         }
     }
 

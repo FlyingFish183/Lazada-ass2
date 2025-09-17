@@ -24,8 +24,32 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false, onSucces
             }
         },
         onError: (error) => {
-            setErrorMessage(error.message || error.toString());
+            console.log('Signup error:', error);
+            
+            // Extract error message and details from the error
+            const errorMessage = error.message || 'An error occurred during signup. Please try again.';
+            const errorField = error.field || (errorMessage.toLowerCase().includes('email') ? 'email' : 
+                                 errorMessage.toLowerCase().includes('username') ? 'username' : null);
+            
+            // Set the error message and show the error modal
+            setErrorMessage(errorMessage);
             setShowError(true);
+            
+            // If we have a field-specific error, focus and clear that field
+            if (errorField) {
+                setTimeout(() => {
+                    const input = document.querySelector(`input[name="${errorField}"]`);
+                    if (input) {
+                        // Clear the field that caused the error
+                        setForm(prev => ({
+                            ...prev,
+                            [errorField]: ''
+                        }));
+                        // Focus the field after state update
+                        setTimeout(() => input.focus(), 0);
+                    }
+                }, 100);
+            }
         },
     });
 
@@ -68,55 +92,131 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false, onSucces
 
     const validate = (field, value) => {
         let message = "";
+        const minLength = 5; // Minimum length requirement for fields
+        const passwordMinLength = 8; // Stronger requirement for password
 
-        switch (field) {
+        // Handle nested fields (e.g., address.street)
+        const fieldParts = field.split('.');
+        const fieldName = fieldParts[0];
+        const subField = fieldParts[1];
+
+        // Get the value for nested fields
+        const fieldValue = subField ? (value || '') : value;
+
+        switch (fieldName) {
             case "username":
-                if (!value.trim()) message = "Username is required";
-                break;
-            case "email":
-                if (!value.trim()) message = "Email is required";
-                else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) message = "Invalid email format";
-                break;
-            case "fullname":
-                if (form.role === "shipper" && !value.trim()) message = "Full name is required";
-                break;
-            case "password":
-                if (!value.trim()) message = "Password is required";
-                else if (value.length < 8) message = "Password must be at least 8 characters";
-                else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/.test(value)) {
-                    message = "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&)";
+                if (!fieldValue.trim()) {
+                    message = "Username is required";
+                } else if (fieldValue.trim().length < minLength) {
+                    message = `Username must be at least ${minLength} characters`;
                 }
                 break;
+                
+            case "email":
+                if (!fieldValue.trim()) {
+                    message = "Email is required";
+                } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fieldValue)) {
+                    message = "Please enter a valid email address";
+                }
+                break;
+                
+            case "password":
+                if (!fieldValue) {
+                    message = "Password is required";
+                } else if (fieldValue.length < passwordMinLength) {
+                    message = `Password must be at least ${passwordMinLength} characters`;
+                } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/.test(fieldValue)) {
+                    message = "Password must include uppercase, lowercase, number, and special character";
+                } else if (form.confirmPassword && fieldValue !== form.confirmPassword) {
+                    message = "Passwords do not match";
+                }
+                break;
+                
             case "confirmPassword":
-                if (value !== form.password) message = "Passwords do not match";
+                if (!fieldValue) {
+                    message = "Please confirm your password";
+                } else if (fieldValue !== form.password) {
+                    message = "Passwords do not match";
+                }
                 break;
+                
+            case "fullname":
+                if (form.role === "shipper" && !fieldValue.trim()) {
+                    message = "Full name is required";
+                } else if (fieldValue && fieldValue.trim().length > 0 && fieldValue.trim().length < minLength) {
+                    message = `Full name must be at least ${minLength} characters`;
+                }
+                break;
+                
             case "phone":
-                if (!value.trim()) message = "Phone is required";
-                else if (!/^\d{10,15}$/.test(value)) message = "Phone must be 10-15 digits";
+                if (form.role === "shipper" && !fieldValue.trim()) {
+                    message = "Phone number is required";
+                } else if (fieldValue && fieldValue.trim().length > 0) {
+                    if (fieldValue.trim().length < 10 || fieldValue.trim().length > 15) {
+                        message = "Phone number must be 10-15 digits";
+                    } else if (!/^\d+$/.test(fieldValue.trim())) {
+                        message = "Phone number must contain only digits";
+                    }
+                }
                 break;
-            case "address.street":
-                if (!value.trim()) message = "Street address is required";
-                break;
-            case "address.district":
-                if (!value.trim()) message = "District is required";
-                break;
-            case "address.city":
-                if (!value.trim()) message = "City is required";
-                break;
+                
             case "businessName":
-                if (form.role === "seller" && !value.trim()) message = "Business name is required";
+                if (form.role === "seller") {
+                    if (!fieldValue.trim()) {
+                        message = "Business name is required";
+                    } else if (fieldValue.trim().length < minLength) {
+                        message = `Business name must be at least ${minLength} characters`;
+                    }
+                }
                 break;
+                
             case "businessDescription":
-                if (form.role === "seller" && !value.trim()) message = "Business description is required";
+                if (form.role === "seller") {
+                    if (!fieldValue.trim()) {
+                        message = "Business description is required";
+                    } else if (fieldValue.trim().length < minLength) {
+                        message = `Business description must be at least ${minLength} characters`;
+                    }
+                }
                 break;
+                
             case "hub":
-                if (form.role === "shipper" && !value.trim()) message = "Please choose a shipping hub";
+                if (form.role === "shipper") {
+                    if (!fieldValue.trim()) {
+                        message = "Please choose a shipping hub";
+                    }
+                }
                 break;
-            case "vehicleInfo.type":
-                if (form.role === "shipper" && !value.trim()) message = "Vehicle type is required";
+                
+            case "type":
+            case "plateNumber":
+                if (form.role === "shipper") {
+                    if (!fieldValue.trim()) {
+                        message = `Vehicle ${fieldName === 'type' ? 'type' : 'plate number'} is required`;
+                    } else if (fieldName === 'plateNumber' && fieldValue.trim().length < minLength) {
+                        message = `Plate number must be at least ${minLength} characters`;
+                    }
+                }
                 break;
-            case "vehicleInfo.plateNumber":
-                if (form.role === "shipper" && !value.trim()) message = "Plate number is required";
+                
+            case "address":
+                if (subField) {
+                    if (!fieldValue.trim()) {
+                        message = `${subField.charAt(0).toUpperCase() + subField.slice(1)} is required`;
+                    } else if (fieldValue.trim().length < minLength) {
+                        message = `${subField.charAt(0).toUpperCase() + subField.slice(1)} must be at least ${minLength} characters`;
+                    }
+                }
+                break;
+                
+            case "vehicleInfo":
+                if (form.role === "shipper" && subField) {
+                    if (!fieldValue.trim()) {
+                        message = `${subField === 'type' ? 'Vehicle type' : 'Plate number'} is required`;
+                    } else if (subField === 'plateNumber' && fieldValue.trim().length < minLength) {
+                        message = `Plate number must be at least ${minLength} characters`;
+                    }
+                }
                 break;
             default:
                 break;
@@ -227,7 +327,30 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false, onSucces
 
     const handleErrorClose = () => {
         setShowError(false);
-        setErrorMessage("");
+        setErrorMessage('');
+        
+        // Clear the specific field that caused the error
+        if (errorMessage.includes('username') || errorMessage.includes('Username')) {
+            setForm(prev => ({
+                ...prev,
+                username: ''
+            }));
+            // Focus the username field
+            setTimeout(() => {
+                const usernameInput = document.querySelector('input[name="username"]');
+                if (usernameInput) usernameInput.focus();
+            }, 100);
+        } else if (errorMessage.includes('email') || errorMessage.includes('Email')) {
+            setForm(prev => ({
+                ...prev,
+                email: ''
+            }));
+            // Focus the email field
+            setTimeout(() => {
+                const emailInput = document.querySelector('input[name="email"]');
+                if (emailInput) emailInput.focus();
+            }, 100);
+        }
     };
 
     const handleErrorRetry = () => {
@@ -249,7 +372,41 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false, onSucces
     return (
         <>
             {!onSuccess && showSuccess && <SignUpSuccess onContinue={handleSuccessContinue} />}
-            {showError && <SignUpError error={errorMessage} onRetry={handleErrorRetry} onClose={handleErrorClose} />}
+            {showError && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div className="w-full max-w-md p-6 mx-4 bg-white rounded-lg shadow-xl">
+                        <div className="flex items-start">
+                            <div className="flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-full bg-red-100">
+                                <svg className="w-6 h-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </div>
+                            <div className="ml-4">
+                                <h3 className="text-lg font-medium text-gray-900">Sign Up Failed</h3>
+                                <div className="mt-2">
+                                    <p className="text-sm text-gray-600">{errorMessage}</p>
+                                </div>
+                                <div className="flex justify-end mt-4 space-x-3">
+                                    <button
+                                        type="button"
+                                        onClick={handleErrorClose}
+                                        className="inline-flex justify-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                    >
+                                        Close
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleErrorRetry}
+                                        className="inline-flex justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                    >
+                                        Try Again
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
             <div className="max-w-sm mx-auto p-6 bg-white rounded-xl shadow-md">
                 <h2 className="text-xl font-bold mb-4">Sign Up</h2>
                 <form onSubmit={handleSubmit} className="space-y-3">
@@ -498,20 +655,22 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false, onSucces
                         >
                             <option value="">Select shipping hub</option>
                             <option value="68ba7ae2e80425da7cfc69c0">District 1 Hub</option>
-                            <option value="district3">District 3 Hub</option>
-                            <option value="district4">District 4 Hub</option>
-                            <option value="district6">District 6 Hub</option>
-                            <option value="district7">District 7 Hub</option>
-                            <option value="district8">District 8 Hub</option>
-                            <option value="district10">District 10 Hub</option>
-                            <option value="district11">District 11 Hub</option>
-                            <option value="district12">District 12 Hub</option>
-                            <option value="phu-nhuan">District Phu Nhuan Hub</option>
-                            <option value="binh-thanh">District Binh Thanh Hub</option>
-                            <option value="go-vap">District Go Vap Hub</option>
-                            <option value="tan-binh">District Tan Binh Hub</option>
-                            <option value="binh-tan">District Binh Tan Hub</option>
-                            <option value="tan-phu">District Tan Phu Hub</option>
+                            <option value="68ca70d9fb3601d36992633b">District 2 Hub</option>
+                            <option value="68ca7125fb3601d36992633e">District 3 Hub</option>
+                            <option value="68ca7137fb3601d369926341">District 4 Hub</option>
+                            <option value="68ca715dfb3601d369926344">District 5 Hub</option>
+                            <option value="68ca7181fb3601d369926347">District 6 Hub</option>
+                            <option value="68ca7191fb3601d36992634a">District 7 Hub</option>
+                            <option value="68ca71a2fb3601d36992634d">District 8 Hub</option>
+                            <option value="68ca721dfb3601d369926359">District 9 Hub</option>
+                            <option value="68ca71adfb3601d369926350">District 10 Hub</option>
+                            <option value="68ca71bafb3601d369926353">District 11 Hub</option>
+                            <option value="68ca71c7fb3601d369926356">District 12 Hub</option>
+                            <option value="68ca7258fb3601d36992635c">District Phu Nhuan Hub</option>
+                            <option value="68ca726dfb3601d36992635f">District Binh Thanh Hub</option>
+                            <option value="68ca7281fb3601d369926362">District Go Vap Hub</option>
+                            <option value="68ca7290fb3601d369926365">District Tan Binh Hub</option>
+                            <option value="68ca729ffb3601d369926368">District Tan Phu Hub</option>
                         </select>
                         {touched.hub && errors.hub && (
                             <p className="text-red-500 text-sm">{errors.hub}</p>
