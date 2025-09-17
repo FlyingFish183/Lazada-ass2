@@ -37,8 +37,8 @@ The platform is built with a **React frontend using Redux Toolkit**, an **Expres
 ## Steps to Start and Run the Website
 
 ### 1. Clone the repository
-git clone <repository-link>
-cd <project-folder>
+git clone (repository-link)
+cd (project-folder)
 
 ### 2. Run the backend -> Change the directory to Server
 cd Server
