@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 import express from 'express';
 import { validationResult, body } from 'express-validator';
 import CartController from '../controller/cartController.js';
@@ -27,6 +34,7 @@ router.get(
   CartController.list
 );
 router.get('/_ping', (req, res) => res.json({ ok: true }));
+
 // POST /customer/cart/:productId
 router.post(
   '/:productId',

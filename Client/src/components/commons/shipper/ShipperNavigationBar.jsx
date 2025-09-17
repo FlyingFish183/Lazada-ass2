@@ -7,19 +7,15 @@
 
 import { NavLink, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { logout } from "../../features/auth/authSlice.js";
-import { clearShipper } from "../../features/shipper/shipperSlice.js";
-import { resetAll } from "../../../app/store.js";
+import { useLogout } from "../../features/auth/useLogout.js";
 
 const ShipperNavigationBar = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { logout } = useLogout();
 
     const handleLogout = () => {
-        dispatch(logout());
-        dispatch(clearShipper());
-        dispatch(resetAll());
-        navigate("/shipper/log");
+        logout();
     };
 
     return (
@@ -56,6 +52,18 @@ const ShipperNavigationBar = () => {
                             }
                         >
                             Active Orders
+                        </NavLink>
+                        <NavLink
+                            to="/shipper/available-orders"
+                            className={({ isActive }) =>
+                                `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                                    isActive
+                                        ? "bg-gray-700 text-white"
+                                        : "text-gray-300 hover:text-white hover:bg-gray-700"
+                                }`
+                            }
+                        >
+                            Available Orders
                         </NavLink>
                         <NavLink
                             to="/shipper/history"

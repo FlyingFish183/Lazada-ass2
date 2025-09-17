@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 // ordering/presentation/router/orderRouter.js
 import express from 'express';
 import { validationResult, body } from 'express-validator';
@@ -20,6 +27,7 @@ export default function createOrderRouter(hubApplicationService) {
     body('items').isArray({ min: 1 }).withMessage('Items array is required and must not be empty'),
     body('items.*.productId').notEmpty().withMessage('Product ID is required for each item'),
     body('items.*.quantity').isInt({ min: 1 }).withMessage('Quantity must be a positive integer'),
+    body('items.*.price').isFloat({ min: 0 }).withMessage('Price must be a non-negative number'),
     body('items.*.color').optional().isString(),
     body('items.*.size').optional().isString(),
     body('shippingAddress.name').notEmpty().withMessage('Name is required'),
@@ -51,6 +59,14 @@ export default function createOrderRouter(hubApplicationService) {
     AuthMiddleware.authenticate,
     requireCustomer,
     (req, res) => orderController.getOrders(req, res)
+  );
+
+  // GET /orders/active - Get all active orders
+  router.get(
+    '/active',
+    AuthMiddleware.authenticate,
+    requireCustomer,
+    (req, res) => orderController.getActiveOrders(req, res)
   );
 
   // GET /orders/:orderId - Get specific order

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import mongoose from 'mongoose';
 import AddressSchema from './AddressSchema.js';
 const sellerSchema = new mongoose.Schema(
@@ -52,7 +59,7 @@ const sellerSchema = new mongoose.Schema(
         },
         businessDescription: {
             type: String,
-            required: true,
+            required: false,
         },
         isActive: {
             type: Boolean,
@@ -65,13 +72,17 @@ const sellerSchema = new mongoose.Schema(
                 default: [],
             },
         ],
-        order: [
+        orders: [
             {
                 type: mongoose.Schema.Types.ObjectId,
                 ref: 'Order', // Assuming a separate Order model
                 default: [],
             },
         ],
+        lastLogin: {
+            type: Date,
+            default: null,
+        },
     },
     {
         timestamps: true,

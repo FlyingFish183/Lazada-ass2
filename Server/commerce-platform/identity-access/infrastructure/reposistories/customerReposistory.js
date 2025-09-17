@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { UserRepositoryInterface } from '../../domain/repositories/userRepostioryInterFace.js';
 import customerModel from '../models/customerSchema.js';
 import { createUserByRole } from '../../domain/entities/userFactory.js';
@@ -17,6 +24,7 @@ export class CustomerRepository extends UserRepositoryInterface {
             phone: userDoc.phone,
             role: userDoc.role,
             isActive: userDoc.isActive,
+            lastLogin: userDoc.lastLogin,
             createdAt: userDoc.createdAt,
             updatedAt: userDoc.updatedAt,
             shoppingCart: userDoc.shoppingCart,
@@ -56,6 +64,15 @@ export class CustomerRepository extends UserRepositoryInterface {
     async delete(id) {
         const result = await customerModel.findByIdAndDelete(id);
         return !!result;
+    }
+
+    async updateLastLogin(id) {
+        const userDoc = await customerModel.findByIdAndUpdate(
+            id,
+            { lastLogin: new Date() },
+            { new: true }
+        );
+        return userDoc ? this._toDomainEntity(userDoc) : null;
     }
 
 }

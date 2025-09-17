@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import axios from "axios";
 
 // Base API URL
@@ -59,16 +66,26 @@ const registrationAPI = async (role, formData) => {
 
     return data;
   } catch (error) {
-    // Axios errors are wrapped, so handle correctly
-    if (error.response) {
-      // Server responded with a status code outside 2xx
-      throw new Error(error.response.data.message || `Registration failed: ${error.response.status}`);
-    } else if (error.request) {
-      // No response received
-      throw new Error("No response from server. Please try again later.");
-    } else {
-      // Something else went wrong
-      throw new Error(error.message);
+    console.error('Registration API error:', error);
+    
+    // If we have a response from the server with error details
+    if (error.response?.data) {
+      const serverError = error.response.data;
+      const errorToThrow = new Error(serverError.error || serverError.message || 'Registration failed');
+      
+      // Attach additional error details if available
+      if (serverError.field) errorToThrow.field = serverError.field;
+      if (serverError.code) errorToThrow.code = serverError.code;
+      
+      throw errorToThrow;
+    } 
+    // Network error or no response
+    else if (error.request) {
+      throw new Error("No response from server. Please check your connection and try again.");
+    } 
+    // Other errors
+    else {
+      throw new Error(error.message || 'An unexpected error occurred during registration');
     }
   }
 };

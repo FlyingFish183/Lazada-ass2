@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { FaSearch } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { useState } from "react";
@@ -14,7 +21,7 @@ const SearchBar = () => {
         if (!query.trim()) return;
 
         dispatch(setSearchQuery(query));
-        navigate("/search");
+        navigate(`/search?q=${encodeURIComponent(query)}`);
     };
 
     return (
@@ -34,7 +41,7 @@ const SearchBar = () => {
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search in Lazada"
+                        placeholder="Search in Team6-Rmit"
                         className="w-full px-4 py-2 pr-12 border border-gray-300 rounded-md text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-700"
                         onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                     />

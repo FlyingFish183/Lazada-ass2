@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import express from 'express';
 import { ShipperOrderController } from '../controller/ShipperOrderController.js';
 import { AuthMiddleware } from '../../../identity-access/presentation/middleware/authMiddleware.js';
@@ -13,6 +20,12 @@ router.get('/hub/:hubId/orders', (req, res) => controller.getHubOrders(req, res)
 
 // Get orders assigned to the authenticated shipper
 router.get('/my-orders', (req, res) => controller.getMyOrders(req, res));
+
+// Get active orders (SHIPPED status) for the authenticated shipper
+router.get('/my-orders/active', (req, res) => controller.getMyActiveOrders(req, res));
+
+// Get delivered orders (DELIVERED status) for the authenticated shipper
+router.get('/my-orders/delivered', (req, res) => controller.getMyDeliveredOrders(req, res));
 
 // Accept an order for shipping (PENDING -> SHIPPED)
 router.post('/orders/:orderId/accept', (req, res) => controller.acceptOrder(req, res));

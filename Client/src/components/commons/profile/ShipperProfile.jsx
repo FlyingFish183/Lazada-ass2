@@ -7,24 +7,31 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { logout } from "../../features/auth/authSlice.js";
-import { clearShipper } from "../../features/shipper/shipperSlice.js";
+import { useLogout } from "../../features/auth/useLogout.js";
 import { fetchShipperInfo, updateShipperProfile } from "../../features/shipper/shipperThunk.js";
-import { resetAll } from "../../../app/store.js";
 import { formatAddressForDisplay, parseAddressString } from "../../../utils/addressUtils.js";
 import UpdatePassword from "./UpdatePassword.jsx";
+import UploadStatus from "../UploadStatus.jsx";
 
 const ShipperProfile = () => {
     const dispatch = useDispatch();
+    const { logout } = useLogout();
     const shipperState = useSelector((state) => state.shipper);
     
     // Local state for editing - must be at top level
     const [isEditing, setIsEditing] = useState(false);
     const [showPasswordForm, setShowPasswordForm] = useState(false);
+    const [uploadStatus, setUploadStatus] = useState({
+        show: false,
+        status: 'idle', // 'idle', 'uploading', 'success', 'error'
+        message: '',
+        progress: 0
+    });
     const [formData, setFormData] = useState({
         fullname: "",
         email: "",
         image: "",
+        imageFile: null,
         address: "",
         phone: "",
         vehicleType: "",
@@ -59,6 +66,7 @@ const ShipperProfile = () => {
                 fullname: fullname || "",
                 email: email || "",
                 image: image || "",
+                imageFile: null,
                 address: formatAddressForDisplay(address) || "",
                 phone: phone || "",
                 vehicleType: vehicleInfo?.vehicleType || "",
@@ -86,43 +94,89 @@ const ShipperProfile = () => {
 
     const handleSave = async () => {
         try {
+            // Show upload status
+            setUploadStatus({
+                show: true,
+                status: 'uploading',
+                message: 'Saving profile...',
+                progress: 0
+            });
+
             // Convert address string back to object for backend
             const parsedAddress = parseAddressString(formData.address);
             
-            // Create update data with proper address object
-            const updateData = {
-                fullname: String(formData.fullname || ''),
-                email: String(formData.email || ''),
-                phone: String(formData.phone || ''),
-                address: {
-                    street: String(parsedAddress.street || ''),
-                    district: String(parsedAddress.district || ''),
-                    city: String(parsedAddress.city || ''),
-                    country: String(parsedAddress.country || '')
-                },
-                image: String(formData.image || ''),
-                vehicleInfo: {
-                    vehicleType: String(formData.vehicleType || ''),
-                    licensePlate: String(formData.licensePlate || '')
-                }
-            };
+            // Create FormData for file upload
+            const formDataToSend = new FormData();
+            formDataToSend.append('fullname', String(formData.fullname || ''));
+            formDataToSend.append('email', String(formData.email || ''));
+            formDataToSend.append('phone', String(formData.phone || ''));
+            formDataToSend.append('address', JSON.stringify({
+                street: String(parsedAddress.street || ''),
+                district: String(parsedAddress.district || ''),
+                city: String(parsedAddress.city || ''),
+                country: String(parsedAddress.country || '')
+            }));
+            formDataToSend.append('vehicleInfo', JSON.stringify({
+                vehicleType: String(formData.vehicleType || ''),
+                licensePlate: String(formData.licensePlate || '')
+            }));
             
-            console.log('Saving shipper profile with data:', updateData);
+            // Add image file if selected
+            if (formData.imageFile) {
+                formDataToSend.append('image', formData.imageFile);
+            } else if (formData.image && !formData.image.startsWith('blob:')) {
+                // If it's an existing image URL (not a blob), keep it
+                formDataToSend.append('image', String(formData.image));
+            }
             
-            const result = await dispatch(updateShipperProfile(updateData));
+            console.log('Saving shipper profile with FormData, image file:', formData.imageFile?.name);
+            
+            // Simulate progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 20;
+                setUploadStatus(prev => ({
+                    ...prev,
+                    progress: Math.min(progress, 80)
+                }));
+            }, 200);
+            
+            const result = await dispatch(updateShipperProfile(formDataToSend));
+            
+            clearInterval(progressInterval);
             
             if (result.type.endsWith('/fulfilled')) {
-                alert('Profile updated successfully!');
+                setUploadStatus({
+                    show: true,
+                    status: 'success',
+                    message: 'Profile updated successfully!',
+                    progress: 100
+                });
                 setIsEditing(false);
+                
+                // Auto-hide after 3 seconds
+                setTimeout(() => {
+                    setUploadStatus(prev => ({ ...prev, show: false }));
+                }, 3000);
             } else if (result.type.endsWith('/rejected')) {
                 console.error('Profile update failed:', result.payload);
                 const errorMessage = typeof result.payload === 'string' ? result.payload : 
                                    result.payload?.message || 'Unknown error occurred';
-                alert(`Failed to update profile: ${errorMessage}`);
+                setUploadStatus({
+                    show: true,
+                    status: 'error',
+                    message: `Failed to update profile: ${errorMessage}`,
+                    progress: 0
+                });
             }
         } catch (error) {
             console.error('Profile update error:', error);
-            alert('Failed to update profile. Please try again.');
+            setUploadStatus({
+                show: true,
+                status: 'error',
+                message: 'Failed to update profile. Please try again.',
+                progress: 0
+            });
         }
     };
 
@@ -131,6 +185,7 @@ const ShipperProfile = () => {
             fullname: fullname || "",
             email: email || "",
             image: image || "",
+            imageFile: null,
             address: formatAddressForDisplay(address) || "",
             phone: phone || "",
             vehicleType: vehicleInfo?.vehicleType || "",
@@ -141,10 +196,75 @@ const ShipperProfile = () => {
 
 
 
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                setUploadStatus({
+                    show: true,
+                    status: 'error',
+                    message: 'Please select a valid image file',
+                    progress: 0
+                });
+                return;
+            }
+            
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                setUploadStatus({
+                    show: true,
+                    status: 'error',
+                    message: 'Image size must be less than 5MB',
+                    progress: 0
+                });
+                return;
+            }
+            
+            // Show upload status
+            setUploadStatus({
+                show: true,
+                status: 'uploading',
+                message: 'Processing image...',
+                progress: 0
+            });
+            
+            // Store the file for upload and create preview
+            setFormData(prev => ({
+                ...prev,
+                imageFile: file,
+                image: URL.createObjectURL(file) // For preview
+            }));
+            
+            // Simulate upload progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 10;
+                setUploadStatus(prev => ({
+                    ...prev,
+                    progress: Math.min(progress, 90)
+                }));
+                
+                if (progress >= 90) {
+                    clearInterval(progressInterval);
+                    setUploadStatus({
+                        show: true,
+                        status: 'success',
+                        message: 'Image ready for upload',
+                        progress: 100
+                    });
+                    
+                    // Auto-hide after 2 seconds
+                    setTimeout(() => {
+                        setUploadStatus(prev => ({ ...prev, show: false }));
+                    }, 2000);
+                }
+            }, 100);
+        }
+    };
+
     const handleLogout = () => {
-        dispatch(logout());
-        dispatch(clearShipper());
-        dispatch(resetAll());
+        logout();
     };
 
     // Show password update component if requested
@@ -163,16 +283,40 @@ const ShipperProfile = () => {
                     {/* Header Section */}
                     <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
                         <div className="flex items-center space-x-4">
-                            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
-                                {image ? (
-                                    <img src={image} alt="Profile" className="w-14 h-14 rounded-full object-cover" />
+                            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center relative">
+                                {(isEditing ? formData.image : image) ? (
+                                    <img 
+                                        src={isEditing ? formData.image : image} 
+                                        alt="Profile" 
+                                        className="w-14 h-14 rounded-full object-cover" 
+                                    />
                                 ) : (
                                     <div className="w-14 h-14 bg-gray-300 rounded-full flex items-center justify-center">
                                         <span className="text-gray-600 text-xl font-bold">
-                                            {fullname ? fullname.charAt(0).toUpperCase() : 'S'}
+                                            {(isEditing ? formData.fullname : fullname) ? 
+                                                (isEditing ? formData.fullname : fullname).charAt(0).toUpperCase() : 'S'}
                                         </span>
                                     </div>
                                 )}
+                                {isEditing && (
+                                    <label
+                                        htmlFor="shipper-file-upload"
+                                        className="absolute -bottom-2 -right-2 bg-blue-600 text-white rounded-full p-2 cursor-pointer shadow-md hover:bg-blue-700 transition-colors"
+                                        title="Change Photo"
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                    </label>
+                                )}
+                                <input
+                                    id="shipper-file-upload"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleImageChange}
+                                    className="hidden"
+                                />
                             </div>
                             <div className="text-white">
                                 <h3 className="text-xl font-semibold">{fullname || 'Shipper Name'}</h3>
@@ -384,6 +528,15 @@ const ShipperProfile = () => {
                     </div>
                 </div>
             </div>
+            
+            {/* Upload Status Component */}
+            <UploadStatus
+                show={uploadStatus.show}
+                status={uploadStatus.status}
+                message={uploadStatus.message}
+                progress={uploadStatus.progress}
+                onClose={() => setUploadStatus(prev => ({ ...prev, show: false }))}
+            />
         </div>
     );
 };

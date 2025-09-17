@@ -1,335 +1,141 @@
-const dummyProducts = [
-    {
-        id: 1,
-        shopId: 1,
-        name: "Premium Headphones",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 89.99,
-        category: "Consumer Electronics",
-        colors: ["black", "silver"],
-        inStock: true,
-        rating: 4.5,
-        quantity: 40,
-        freeShipping: true,
-        isNew: true,
-        createdAt: "2023-11-15",
-        productDescription: "High-quality over-ear headphones with rich sound and deep bass.",
-    },
-    {
-        id: 2,
-        shopId: 1,
-        name: "Smart Fitness Band",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 49.99,
-        category: "Sport & Outdoor",
-        colors: ["black", "blue"],
-        inStock: true,
-        rating: 4.2,
-        quantity: 40,
-        freeShipping: false,
-        isNew: false,
-        createdAt: "2023-10-10",
-        productDescription: "Track your fitness, sleep, and heart rate with ease.",
-    },
-    {
-        id: 3,
-        shopId: 1,
-        name: "Bluetooth Speaker",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 59.99,
-        category: "Consumer Electronics",
-        colors: ["black", "red"],
-        inStock: true,
-        rating: 4.7,
-        quantity: 40,
-        freeShipping: true,
-        isNew: true,
-        createdAt: "2023-11-01",
-        productDescription: "Portable wireless speaker with deep bass and long battery life.",
-    },
-    {
-        id: 4,
-        shopId: 1,
-        name: "Leather Laptop Bag",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 79.99,
-        category: "Women Bags & Accessories",
-        colors: ["brown", "black"],
-        inStock: true,
-        rating: 4.3,
-        quantity: 40,
-        freeShipping: true,
-        isNew: false,
-        createdAt: "2023-09-20",
-        productDescription: "Elegant leather bag for laptops and daily essentials.",
-    },
-    {
-        id: 5,
-        shopId: 1,
-        name: "Wireless Earbuds",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 69.99,
-        category: "Consumer Electronics",
-        colors: ["white", "black"],
-        inStock: true,
-        rating: 4.6,
-        quantity: 40,
-        freeShipping: false,
-        isNew: true,
-        createdAt: "2023-11-05",
-        productDescription: "Compact earbuds with crystal-clear sound and noise isolation.",
-    },
-    {
-        id: 6,
-        shopId: 1,
-        name: "Smartphone Stand",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 19.99,
-        category: "Computer & Accessories",
-        colors: ["silver", "gold"],
-        inStock: true,
-        rating: 4.0,
-        quantity: 40,
-        freeShipping: true,
-        isNew: false,
-        createdAt: "2023-08-15",
-        productDescription: "Durable adjustable stand for smartphones and tablets.",
-    },
-    {
-        id: 7,
-        shopId: 1,
-        name: "Gaming Mouse",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 39.99,
-        category: "Computer & Accessories",
-        colors: ["black", "rgb"],
-        inStock: true,
-        rating: 4.8,
-        quantity: 40,
-        freeShipping: true,
-        isNew: true,
-        createdAt: "2023-10-30",
-        productDescription: "High-precision gaming mouse with RGB lighting.",
-    },
-    {
-        id: 8,
-        shopId: 1,
-        name: "Desk Lamp",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 29.99,
-        category: "Home & Living",
-        colors: ["white", "black"],
-        inStock: true,
-        rating: 4.1,
-        quantity: 40,
-        freeShipping: false,
-        isNew: false,
-        createdAt: "2023-07-22",
-        productDescription: "Modern desk lamp with adjustable brightness.",
-    },
-    {
-        id: 9,
-        shopId: 1,
-        name: "Portable Charger",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 34.99,
-        category: "Mobile & Gadgets",
-        colors: ["black", "blue"],
-        inStock: true,
-        rating: 4.4,
-        quantity: 40,
-        freeShipping: true,
-        isNew: false,
-        createdAt: "2023-09-05",
-        productDescription: "Compact power bank with fast charging technology.",
-    },
-    {
-        id: 10,
-        shopId: 1,
-        name: "Stainless Water Bottle",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 24.99,
-        category: "Sport & Outdoor",
-        colors: ["silver", "black"],
-        inStock: true,
-        rating: 4.7,
-        quantity: 40,
-        freeShipping: true,
-        isNew: true,
-        createdAt: "2023-11-10",
-        productDescription: "Durable stainless steel bottle keeps drinks hot or cold.",
-    },
-    {
-        id: 11,
-        shopId: 1,
-        name: "Mechanical Keyboard",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 89.99,
-        category: "Computer & Accessories",
-        colors: ["black", "white"],
-        inStock: true,
-        rating: 4.9,
-        quantity: 40,
-        freeShipping: true,
-        isNew: true,
-        createdAt: "2023-10-25",
-        productDescription: "RGB backlit mechanical keyboard with tactile keys.",
-    },
-    {
-        id: 12,
-        shopId: 1,
-        name: "Yoga Mat",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 29.99,
-        category: "Sport & Outdoor",
-        colors: ["purple", "blue"],
-        inStock: true,
-        rating: 4.3,
-        quantity: 40,
-        freeShipping: false,
-        isNew: false,
-        createdAt: "2023-08-30",
-        productDescription: "Comfortable non-slip mat ideal for yoga and fitness.",
-    },
-    {
-        id: 13,
-        shopId: 1,
-        name: "Wireless Charger",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 27.99,
-        category: "Mobile & Gadgets",
-        colors: ["white", "black"],
-        inStock: true,
-        rating: 4.2,
-        quantity: 40,
-        freeShipping: true,
-        isNew: false,
-        createdAt: "2023-09-15",
-        productDescription: "Qi-enabled charger for fast and cable-free charging.",
-    },
-    {
-        id: 14,
-        shopId: 1,
-        name: "Smart Desk Clock",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 39.99,
-        category: "Home Appliances",
-        colors: ["black", "wood"],
-        inStock: true,
-        rating: 4.0,
-        quantity: 40,
-        freeShipping: true,
-        isNew: true,
-        createdAt: "2023-11-01",
-        productDescription: "Smart clock with alarm, LED display, and Bluetooth speaker.",
-    },
-    {
-        id: 15,
-        shopId: 1,
-        name: "Noise Cancelling Earbuds",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 119.99,
-        category: "Consumer Electronics",
-        colors: ["black", "silver"],
-        inStock: true,
-        rating: 4.8,
-        quantity: 40,
-        freeShipping: true,
-        isNew: true,
-        createdAt: "2023-10-20",
-        productDescription: "Premium earbuds with active noise cancellation and deep bass.",
-    },
-    {
-        id: 16,
-        shopId: 1,
-        name: "Phone Grip Stand",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 12.99,
-        category: "Mobile & Gadgets",
-        colors: ["clear", "black"],
-        inStock: true,
-        rating: 4.1,
-        quantity: 40,
-        freeShipping: false,
-        isNew: false,
-        createdAt: "2023-07-10",
-        productDescription: "Convenient grip and stand for smartphones of all sizes.",
-    },
-    {
-        id: 17,
-        shopId: 1,
-        name: "Adjustable Dumbbells",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 149.99,
-        category: "Sport & Outdoor",
-        colors: ["black", "chrome"],
-        inStock: true,
-        rating: 4.7,
-        quantity: 40,
-        freeShipping: true,
-        isNew: false,
-        createdAt: "2023-08-05",
-        productDescription: "Space-saving dumbbells with adjustable weight settings.",
-    },
-    {
-        id: 18,
-        shopId: 1,
-        name: "LED Desk Light",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 34.99,
-        category: "Home & Living",
-        colors: ["white", "silver"],
-        inStock: true,
-        rating: 4.4,
-        quantity: 40,
-        freeShipping: true,
-        isNew: true,
-        createdAt: "2023-10-15",
-        productDescription: "Energy-efficient LED lamp with adjustable brightness.",
-    },
-    {
-        id: 19,
-        shopId: 1,
-        name: "Webcam HD",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 59.99,
-        category: "Cameras",
-        colors: ["black"],
-        inStock: true,
-        rating: 4.3,
-        quantity: 40,
-        freeShipping: false,
-        isNew: false,
-        createdAt: "2023-09-01",
-        productDescription: "HD webcam for video calls, streaming, and conferences.",
-    },
-    {
-        id: 20,
-        shopId: 1,
-        name: "Resistance Bands Set",
-        img: "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
-        price: 24.99,
-        category: "Sport & Outdoor",
-        colors: ["multicolor"],
-        inStock: true,
-        rating: 4.5,
-        quantity: 40,
-        freeShipping: true,
-        isNew: true,
-        createdAt: "2023-11-05",
-        productDescription: "Set of resistance bands for strength training and stretching.",
-    },
-];
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
 
-// In productsApi.js
+// Real API functions for connecting to backend catalog service
+
+// Fetch landing page products
+export const fetchLandingProductsAPI = async (limit = 20) => {
+    try {
+        console.log("Fetching landing products with limit:", limit);
+        
+        const response = await fetch(`http://localhost:5000/catalog/landing-products?limit=${limit}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('Landing products API response:', result);
+        
+        if (result.success) {
+            return result.items;
+        } else {
+            throw new Error(result.error || 'Failed to fetch landing products');
+        }
+    } catch (error) {
+        console.error('fetchLandingProductsAPI error:', error);
+        throw error;
+    }
+};
+
+// Search products with filters
+export const searchProductsAPI = async (searchParams = {}) => {
+    try {
+        console.log("Searching products with params:", searchParams);
+        
+        // Build query string from search parameters
+        const queryParams = new URLSearchParams();
+        
+        if (searchParams.searchQuery) queryParams.append('searchQuery', searchParams.searchQuery);
+        if (searchParams.category) queryParams.append('category', searchParams.category);
+        if (searchParams.color) queryParams.append('color', searchParams.color);
+        if (searchParams.rating) queryParams.append('rating', searchParams.rating);
+        if (searchParams.minPrice !== undefined) queryParams.append('minPrice', searchParams.minPrice);
+        if (searchParams.maxPrice !== undefined) queryParams.append('maxPrice', searchParams.maxPrice);
+        if (searchParams.sortBy) queryParams.append('sortBy', searchParams.sortBy);
+        if (searchParams.page) queryParams.append('page', searchParams.page);
+        if (searchParams.limit) queryParams.append('limit', searchParams.limit);
+
+        const url = `http://localhost:5000/catalog/search?${queryParams.toString()}`;
+        console.log('Search API URL:', url);
+        
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+            console.error('Search API error response:', errorData);
+            throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('Search products API response:', result);
+        
+        if (result.success) {
+            return {
+                items: result.items || [],
+                total: result.total || 0,
+                page: result.page || 1,
+                limit: result.limit || 20,
+                totalPages: result.totalPages || 1
+            };
+        } else {
+            console.error('Search API failed:', result);
+            throw new Error(result.error || 'Failed to search products');
+        }
+    } catch (error) {
+        console.error('searchProductsAPI error:', error);
+        throw error;
+    }
+};
+
+// Get product by ID (for product detail page)
+export const fetchProductByIdAPI = async (productId) => {
+    try {
+        console.log("Fetching product by ID:", productId);
+        
+        const response = await fetch(`http://localhost:5000/catalog/products/${productId}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('Product by ID API response:', result);
+        
+        if (result.success && result.product) {
+            return result.product;
+        } else {
+            throw new Error('Product not found');
+        }
+    } catch (error) {
+        console.error('fetchProductByIdAPI error:', error);
+        throw error;
+    }
+};
+
+// Legacy function for backward compatibility
 export const fetchProducts = (simulateError = false) => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
             if (simulateError) {
                 reject(new Error('Failed to fetch products'));
             } else {
-                resolve({ data: dummyProducts });
+                // Use the new API
+                fetchLandingProductsAPI(20).then(products => {
+                    resolve({ data: products });
+                }).catch(reject);
             }
-        }, 3000);
+        }, 1000); // Reduced delay since we're using real API
     });
 };

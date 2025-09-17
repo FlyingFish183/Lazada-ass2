@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 // customer-experience/domain/service/CartDomainService.js
 import ItemDetail from '../entities/ItemDetail.js';
 
@@ -14,14 +21,29 @@ export default class CartDomainService {
     const productIds = cartItems.map(item => item.productId);
     const products = await this.productGateway.getProductsByIds(productIds);
     
-    // Combine cart items with product details
+    // Combine cart items with product details in frontend-expected format
     return cartItems.map(item => {
       const product = products.find(p => String(p._id) === String(item.productId));
+      
+      if (!product) return null;
+      
       return {
-        ...item,
-        product: product || null
+        productId: item.productId,
+        quantity: item.quantity || 1,
+        selectedColor: item.color,
+        selectedSize: item.size,
+        // Product details
+        name: product.name,
+        price: product.price,
+        img: product.img?.[0]?.url || product.img || "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
+        category: product.category,
+        sellerId: product.sellerId,
+        // Additional fields for display
+        shopId: product.sellerId,
+        shopName: "Shop Name", // TODO: Get actual shop name from seller service
+        shopImg: null // TODO: Get actual shop image from seller service
       };
-    });
+    }).filter(item => item !== null); // Remove null items where product wasn't found
   }
 
   async addItem(customerId, productId, itemDetails = {}) {

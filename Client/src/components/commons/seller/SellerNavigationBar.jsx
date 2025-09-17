@@ -1,18 +1,21 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { NavLink, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { logout } from "../../features/auth/authSlice.js";
-import { clearSeller } from "../../features/shop/shopInforSlice.js";
-import { resetAll } from "../../../app/store.js";
+import { useLogout } from "../../features/auth/useLogout.js";
 
 const SellerNavigationBar = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { logout } = useLogout();
 
     const handleLogout = () => {
-        dispatch(logout());
-        dispatch(clearSeller());
-        dispatch(resetAll());
-        navigate("/seller/login");
+        logout();
     };
 
     return (

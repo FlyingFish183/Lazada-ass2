@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { HubApplicationService } from '../application/HubApplicationService.js';
 import { HubDomainService } from '../domain/services/HubDomainService.js';
 import { MongoHubRepository } from './repositories/MongoHubRepository.js';

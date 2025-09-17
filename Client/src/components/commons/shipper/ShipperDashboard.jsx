@@ -36,7 +36,9 @@ const ShipperDashboard = () => {
 
     const activeOrders = currentResponsibleOrderList?.length || 0;
     const completedOrders = historyOrderList?.length || 0;
-    const totalEarnings = historyOrderList?.reduce((sum, order) => sum + (order.deliveryFee || 0), 0) || 0;
+    // Each delivered order earns $0.60
+    const deliveryFeePerOrder = 0.60;
+    const totalEarnings = (completedOrders * deliveryFeePerOrder) || 0;
 
     return (
         <div className="space-y-6">
@@ -111,21 +113,21 @@ const ShipperDashboard = () => {
                     ) : (
                         <div className="space-y-4">
                             {currentResponsibleOrderList?.slice(0, 3).map((order) => (
-                                <div key={order.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div key={order._id || order.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                                     <div>
-                                        <h3 className="font-medium text-gray-900">{order.customerName}</h3>
-                                        <p className="text-sm text-gray-600">{order.customerAddress}</p>
-                                        <p className="text-sm text-gray-500">Product: {order.product}</p>
+                                        <h3 className="font-medium text-gray-900">{order.address?.name || 'Customer'}</h3>
+                                        <p className="text-sm text-gray-600">{order.address?.street || 'Address not available'}</p>
+                                        <p className="text-sm text-gray-500">Items: {order.items?.length || 0} item(s)</p>
                                     </div>
                                     <div className="text-right">
                                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                                            order.status === 'picked_up' ? 'bg-blue-100 text-blue-800' :
-                                            order.status === 'in_transit' ? 'bg-yellow-100 text-yellow-800' :
+                                            order.status === 'SHIPPED' ? 'bg-blue-100 text-blue-800' :
+                                            order.status === 'DELIVERED' ? 'bg-green-100 text-green-800' :
                                             'bg-gray-100 text-gray-800'
                                         }`}>
-                                            {order.status.replace('_', ' ').toUpperCase()}
+                                            {order.status || 'SHIPPED'}
                                         </span>
-                                        <p className="text-sm text-gray-500 mt-1">${order.deliveryFee}</p>
+                                        <p className="text-sm text-gray-500 mt-1">${deliveryFeePerOrder.toFixed(2)}</p>
                                     </div>
                                 </div>
                             ))}

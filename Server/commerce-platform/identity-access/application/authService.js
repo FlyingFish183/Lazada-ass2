@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import process from 'process';
@@ -133,6 +140,13 @@ export class AuthService {
             throw new Error('Invalid credentials');
         }
         
+        // Update lastLogin for sellers and shippers
+        if (user.role === 'seller') {
+            await this.sellerRepo.updateLastLogin(user.userID || user._id);
+        } else if (user.role === 'shipper') {
+            await this.shipperRepo.updateLastLogin(user.userID || user._id);
+        }
+        
         const token = this._generateToken(user);
         
         return {
@@ -152,8 +166,21 @@ export class AuthService {
             this.shipperRepo.findByEmail(email),
             this.shipperRepo.findByUsername(username),
         ]);
-        if (cByEmail || cByUser || sByEmail || sByUser || shByEmail || shByUser) {
-            throw new Error('Email or username already exists');
+
+        // Check for existing username
+        if (cByUser || sByUser || shByUser) {
+            const error = new Error('Username already exists');
+            error.field = 'username';
+            error.code = 'USERNAME_EXISTS';
+            throw error;
+        }
+
+        // Check for existing email
+        if (cByEmail || sByEmail || shByEmail) {
+            const error = new Error('Email already registered');
+            error.field = 'email';
+            error.code = 'EMAIL_EXISTS';
+            throw error;
         }
     }
 

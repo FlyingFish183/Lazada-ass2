@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // seller-operations/application/productSellerService.js
 import ProductRepository from '../infrastructure/reposistories/productRepository.js';
 import ProductDomainService from '../domain/service/productDomainService.js';
@@ -20,6 +27,10 @@ export default class ProductSellerService {
 
   async updateProduct(sellerId, id, payload) {
     return await this.domain.updateProductForSeller(sellerId, id, payload);
+  }
+
+  async deleteProduct(sellerId, id) {
+    return await this.domain.deleteProductForSeller(sellerId, id);
   }
 }
 

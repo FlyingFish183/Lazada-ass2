@@ -2,7 +2,7 @@
 
 A Domain-Driven Design (DDD) implementation of an e-commerce backend with role-based authentication and authorization for Customers, Sellers, and Shippers.
 
-## 🏗️ Architecture
+## Architecture
 
 This project follows Domain-Driven Design principles with a clean architecture:
 
@@ -27,7 +27,7 @@ commerce-platform/
 └── server.js               # Server startup
 ```
 
-## 🚀 Features
+## Features
 
 ### Authentication & Authorization
 - **JWT-based authentication** with role-specific token expiration
@@ -64,7 +64,7 @@ commerce-platform/
 - `GET /api/auth/verified-sellers` - List verified sellers
 - `GET /api/auth/verified-shippers` - List verified shippers
 
-## 🛠️ Setup
+## Setup
 
 ### Prerequisites
 - Node.js 16+
@@ -98,7 +98,7 @@ npm run dev
 npm start
 ```
 
-## 📝 API Usage Examples
+## API Usage Examples
 
 ### User Registration
 ```bash
@@ -133,7 +133,7 @@ curl -X GET http://localhost:5000/api/auth/seller-dashboard \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
-## 🔐 Role-Based Access Control
+## Role-Based Access Control
 
 ### Token Structure
 JWT tokens include role-specific information:
@@ -173,7 +173,7 @@ router.get('/seller-only', requireSeller, controller);
 router.post('/products', requireProductManagement, controller);
 ```
 
-## 🗄️ Database Schema
+## Database Schema
 
 ### User Model
 ```javascript
@@ -195,7 +195,7 @@ router.post('/products', requireProductManagement, controller);
 }
 ```
 
-## 🛡️ Security Features
+## Security Features
 
 - **Password hashing** with bcrypt (12 salt rounds)
 - **JWT token validation** with configurable expiration
@@ -204,14 +204,14 @@ router.post('/products', requireProductManagement, controller);
 - **CORS configuration** for frontend integration
 - **Environment-based configuration** for security
 
-## 🚦 Health Check
+## Health Check
 
 Check if the API is running:
 ```bash
 curl http://localhost:5000/health
 ```
 
-## 📚 Development
+## Development
 
 ### Project Structure
 - **Domain Layer**: Business logic and rules
@@ -226,7 +226,7 @@ curl http://localhost:5000/health
 4. Add presentation layer (controllers, routes)
 5. Configure middleware and validation
 
-## 🔧 Environment Variables
+## Environment Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
@@ -237,7 +237,7 @@ curl http://localhost:5000/health
 | `NODE_ENV` | Environment mode | development |
 | `FRONTEND_URL` | Frontend URL for CORS | http://localhost:3000 |
 
-## 🤝 Contributing
+## Contributing
 
 1. Follow Domain-Driven Design principles
 2. Maintain clean architecture separation
@@ -245,6 +245,6 @@ curl http://localhost:5000/health
 4. Include comprehensive tests
 5. Update documentation
 
-## 📄 License
+## License
 
 ISC License

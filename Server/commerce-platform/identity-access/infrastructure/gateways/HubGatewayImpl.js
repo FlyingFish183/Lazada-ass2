@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import HubGateway from '../../domain/gateways/HubGateway.js';
 
 const HUB_OPERATIONS_BASE_URL = process.env.HUB_OPERATIONS_URL || 'http://localhost:5000/hubs';

@@ -1,5 +1,12 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchShipperInfo, fetchCurrentOrders, updateOrderStatus, updateShipperInfo, updateShipperProfile, updateShipperPassword } from "./shipperThunk.js";
+import { fetchShipperInfo, fetchCurrentOrders, fetchOrderHistory, fetchAvailableOrders, updateOrderStatus, acceptOrderThunk, updateShipperInfo, updateShipperProfile, updateShipperPassword } from "./shipperThunk.js";
 
 // Reducer state
 const initialState = {
@@ -21,6 +28,7 @@ const initialState = {
     lastLogin: null,
     historyOrderList: [],  // Orders that have been completed/delivered
     currentResponsibleOrderList: [],  // Orders currently being handled
+    availableOrdersList: [],  // Available orders for the shipper's hub
     status: "idle",
     error: null,
 };
@@ -98,12 +106,41 @@ export const shipperSlice = createSlice({
             .addCase(fetchCurrentOrders.fulfilled, (state, action) => {
                 state.currentResponsibleOrderList = action.payload;
             })
+            .addCase(fetchOrderHistory.fulfilled, (state, action) => {
+                state.historyOrderList = action.payload;
+            })
             .addCase(updateOrderStatus.fulfilled, (state, action) => {
-                const { orderId, status } = action.payload;
-                const order = state.currentResponsibleOrderList.find(order => order.id === orderId);
-                if (order) {
-                    order.status = status;
-                    order.updatedAt = new Date().toISOString();
+                // Backend returns the updated order; normalize id
+                const updated = action.payload || {};
+                const updatedId = updated._id || updated.id || updated.orderId;
+                const newStatus = updated.status || updated.newStatus;
+
+                // Fallback to request meta if payload lacks id
+                const targetId = updatedId || action.meta?.arg?.orderId;
+                const status = newStatus || action.meta?.arg?.status;
+
+                if (!Array.isArray(state.currentResponsibleOrderList)) {
+                    state.currentResponsibleOrderList = [];
+                }
+
+                const idx = state.currentResponsibleOrderList.findIndex(o => (o._id || o.id) === targetId);
+                if (idx !== -1) {
+                    state.currentResponsibleOrderList[idx] = {
+                        ...state.currentResponsibleOrderList[idx],
+                        ...updated,
+                        status,
+                        updatedAt: new Date().toISOString(),
+                    };
+                }
+
+                // If delivered, remove from active list immediately
+                if (String(status).toUpperCase() === 'DELIVERED') {
+                    state.currentResponsibleOrderList = state.currentResponsibleOrderList.filter(
+                        o => (o._id || o.id) !== targetId
+                    );
+                    // Optionally prepend to history list if backend doesn't do it
+                    state.historyOrderList = Array.isArray(state.historyOrderList) ? state.historyOrderList : [];
+                    state.historyOrderList.unshift({ ...updated, _id: targetId, status });
                 }
             })
             .addCase(updateShipperInfo.pending, (state) => {
@@ -146,6 +183,36 @@ export const shipperSlice = createSlice({
                 // Password updated successfully - no state changes needed
             })
             .addCase(updateShipperPassword.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
+            })
+            // Available orders cases
+            .addCase(fetchAvailableOrders.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(fetchAvailableOrders.fulfilled, (state, action) => {
+                state.status = "succeeded";
+                state.availableOrdersList = action.payload;
+            })
+            .addCase(fetchAvailableOrders.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
+            })
+            // Accept order cases
+            .addCase(acceptOrderThunk.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(acceptOrderThunk.fulfilled, (state, action) => {
+                state.status = "succeeded";
+                // Remove the accepted order from available orders
+                const acceptedOrderId = action.payload._id || action.payload.id;
+                state.availableOrdersList = state.availableOrdersList.filter(
+                    order => (order._id || order.id) !== acceptedOrderId
+                );
+                // Add to current responsible orders
+                state.currentResponsibleOrderList.push(action.payload);
+            })
+            .addCase(acceptOrderThunk.rejected, (state, action) => {
                 state.status = "failed";
                 state.error = action.payload;
             });

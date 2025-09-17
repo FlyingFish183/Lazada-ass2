@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // controllers/authController.js
 import AuthService from "../../application/authService.js";
 import ProfileService from "../../application/profileService.js";
@@ -155,9 +162,12 @@ export class AuthController {
                 data: result
             });
         } catch (error) {
-            res.status(400).json({
+            const statusCode = error.code === 'USERNAME_EXISTS' || error.code === 'EMAIL_EXISTS' ? 409 : 400;
+            res.status(statusCode).json({
                 success: false,
-                error: error.message
+                error: error.message,
+                field: error.field,
+                code: error.code
             });
         }
     }
@@ -171,9 +181,12 @@ export class AuthController {
                 data: result
             });
         } catch (error) {
-            res.status(400).json({
+            const statusCode = error.code === 'USERNAME_EXISTS' || error.code === 'EMAIL_EXISTS' ? 409 : 400;
+            res.status(statusCode).json({
                 success: false,
-                error: error.message
+                error: error.message,
+                field: error.field,
+                code: error.code
             });
         }
     }
@@ -187,9 +200,12 @@ export class AuthController {
                 data: result
             });
         } catch (error) {
-            res.status(400).json({
+            const statusCode = error.code === 'USERNAME_EXISTS' || error.code === 'EMAIL_EXISTS' ? 409 : 400;
+            res.status(statusCode).json({
                 success: false,
-                error: error.message
+                error: error.message,
+                field: error.field,
+                code: error.code
             });
         }
     }

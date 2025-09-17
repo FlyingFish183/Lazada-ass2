@@ -1,12 +1,35 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import ProfileService from '../../application/profileService.js';
 
 class ProfileController {
   static async updateCustomer(req, res) {
     try {
       const userId = req.user.userId;
-      const updated = await ProfileService.updateCustomerProfile(userId, req.body);
+      console.log('Backend received updateData:', req.body);
+      console.log('Backend received file:', req.file);
+      
+      // Process the request body and file
+      let updateData = { ...req.body };
+      
+      // If there's an uploaded file, add the file path to updateData
+      if (req.file) {
+        updateData.image = `http://localhost:5000/uploads/profiles/${req.file.filename}`;
+        console.log('Image uploaded to:', updateData.image);
+      }
+      
+      // JSON fields are already parsed by parseFormDataFields middleware
+      console.log('Processed updateData:', updateData);
+      
+      const updated = await ProfileService.updateCustomerProfile(userId, updateData);
       res.json({ success: true, user: updated });
     } catch (error) {
+      console.error('ProfileController.updateCustomer error:', error);
       res.status(400).json({ success: false, error: error.message });
     }
   }
@@ -14,9 +37,25 @@ class ProfileController {
   static async updateSeller(req, res) {
     try {
       const userId = req.user.userId;
-      const updated = await ProfileService.updateSellerProfile(userId, req.body);
+      console.log('Backend received updateData:', req.body);
+      console.log('Backend received file:', req.file);
+      
+      // Process the request body and file
+      let updateData = { ...req.body };
+      
+      // If there's an uploaded file, add the file path to updateData
+      if (req.file) {
+        updateData.image = `http://localhost:5000/uploads/profiles/${req.file.filename}`;
+        console.log('Image uploaded to:', updateData.image);
+      }
+      
+      // JSON fields are already parsed by parseFormDataFields middleware
+      console.log('Processed updateData:', updateData);
+      
+      const updated = await ProfileService.updateSellerProfile(userId, updateData);
       res.json({ success: true, user: updated });
     } catch (error) {
+      console.error('ProfileController.updateSeller error:', error);
       res.status(400).json({ success: false, error: error.message });
     }
   }
@@ -25,9 +64,22 @@ class ProfileController {
     try {
       const userId = req.user.userId;
       console.log('ProfileController.updateShipper called with userId:', userId);
-      console.log('Request body:', JSON.stringify(req.body, null, 2));
+      console.log('Backend received updateData:', req.body);
+      console.log('Backend received file:', req.file);
       
-      const updated = await ProfileService.updateShipperProfile(userId, req.body);
+      // Process the request body and file
+      let updateData = { ...req.body };
+      
+      // If there's an uploaded file, add the file path to updateData
+      if (req.file) {
+        updateData.image = `http://localhost:5000/uploads/profiles/${req.file.filename}`;
+        console.log('Image uploaded to:', updateData.image);
+      }
+      
+      // JSON fields are already parsed by parseFormDataFields middleware
+      console.log('Processed updateData:', updateData);
+      
+      const updated = await ProfileService.updateShipperProfile(userId, updateData);
       console.log('Profile updated successfully, returning:', updated);
       res.json({ success: true, user: updated });
     } catch (error) {

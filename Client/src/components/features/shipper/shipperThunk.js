@@ -1,10 +1,19 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // Async Thunks --------------------
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { 
     fetchShipperInfoAPI, 
     fetchOrderHistoryAPI, 
     fetchCurrentOrdersAPI,
+    fetchAvailableOrdersAPI,
     updateOrderStatusAPI,
+    acceptOrderAPI,
     updateShipperInfoAPI,
     updateShipperProfileAPI,
     updateShipperPasswordAPI
@@ -132,6 +141,46 @@ export const updateShipperPassword = createAsyncThunk(
             return data;
         } catch (err) {
             return rejectWithValue(err.message || "Failed to update password");
+        }
+    }
+);
+
+// Fetch available orders for a hub
+export const fetchAvailableOrders = createAsyncThunk(
+    "shipper/fetchAvailableOrders",
+    async (hubId, { rejectWithValue, getState }) => {
+        try {
+            const { auth } = getState();
+            const token = auth.token;
+            
+            if (!token) {
+                return rejectWithValue("No authentication token found");
+            }
+            
+            const data = await fetchAvailableOrdersAPI(token, hubId);
+            return data;
+        } catch (err) {
+            return rejectWithValue(err.message || "Failed to fetch available orders");
+        }
+    }
+);
+
+// Accept an order
+export const acceptOrderThunk = createAsyncThunk(
+    "shipper/acceptOrder",
+    async (orderId, { rejectWithValue, getState }) => {
+        try {
+            const { auth } = getState();
+            const token = auth.token;
+            
+            if (!token) {
+                return rejectWithValue("No authentication token found");
+            }
+            
+            const data = await acceptOrderAPI(token, orderId);
+            return data;
+        } catch (err) {
+            return rejectWithValue(err.message || "Failed to accept order");
         }
     }
 );

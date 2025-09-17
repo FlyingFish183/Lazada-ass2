@@ -1,5 +1,13 @@
-import { getShopStatistic, fetchSellerInfo, fetchSellerProducts, updateSellerInfo } from "./shopThunk.js";
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
+import { getShopStatistic, fetchSellerInfo, fetchSellerProducts, updateSellerInfo, addProduct, updateProduct, deleteProduct } from "./shopThunk.js";
 import { createSlice, createSelector } from "@reduxjs/toolkit";
+import { prepareProductForFrontend } from "./productValidation.js";
 
 const initialState = {
     // Shop statistics (public view)
@@ -79,7 +87,8 @@ export const shopSlice = createSlice({
                 state.phone = action.payload.phone;
                 state.businessName = action.payload.businessName;
                 state.businessDescription = action.payload.businessDescription;
-                state.listingProducts = action.payload.listingProducts;
+                // Don't overwrite listingProducts here - let fetchSellerProducts handle it
+                // state.listingProducts = action.payload.listingProducts;
                 state.totalSales = action.payload.totalSales;
                 state.joinedDate = action.payload.joinedDate;
                 state.isVerified = action.payload.isVerified;
@@ -91,7 +100,20 @@ export const shopSlice = createSlice({
             
             // Seller products
             .addCase(fetchSellerProducts.fulfilled, (state, action) => {
-                state.listingProducts = action.payload;
+                console.log('Redux: fetchSellerProducts.fulfilled with payload:', action.payload);
+                // Use validation utility to map backend product format to frontend format
+                const mappedProducts = action.payload.map(product => {
+                    const mapped = prepareProductForFrontend(product);
+                    console.log('Redux: Mapped product:', mapped);
+                    return mapped;
+                });
+                state.listingProducts = mappedProducts;
+                console.log('Redux: Final listingProducts:', state.listingProducts);
+            })
+            .addCase(fetchSellerProducts.rejected, (state, action) => {
+                console.log('Redux: fetchSellerProducts rejected with error:', action.payload);
+                state.sellerStatus = "failed";
+                state.error = action.payload;
             })
             
             // Update seller info
@@ -141,6 +163,84 @@ export const shopSlice = createSlice({
             })
             .addCase(updateSellerInfo.rejected, (state, action) => {
                 console.log('Redux: updateSellerInfo rejected with error:', action.payload);
+                state.sellerStatus = "failed";
+                state.error = action.payload;
+            })
+            
+            // Product Management
+            .addCase(addProduct.pending, (state) => {
+                state.sellerStatus = "loading";
+            })
+            .addCase(addProduct.fulfilled, (state, action) => {
+                console.log('Redux: addProduct fulfilled with payload:', action.payload);
+                state.sellerStatus = "succeeded";
+                // Use validation utility to prepare the new product
+                const newProduct = prepareProductForFrontend(action.payload);
+                state.listingProducts.push(newProduct);
+            })
+            .addCase(addProduct.rejected, (state, action) => {
+                console.log('Redux: addProduct rejected with error:', action.payload);
+                state.sellerStatus = "failed";
+                state.error = action.payload;
+            })
+            
+            .addCase(updateProduct.pending, (state) => {
+                state.sellerStatus = "loading";
+            })
+            .addCase(updateProduct.fulfilled, (state, action) => {
+                console.log('=== REDUX UPDATE DEBUG ===');
+                console.log('Redux: updateProduct fulfilled with payload:', action.payload);
+                state.sellerStatus = "succeeded";
+                // Update the product in the listing
+                const updatedProduct = action.payload;
+                console.log('Looking for product with ID:', updatedProduct._id || updatedProduct.id);
+                console.log('Current products in state:', state.listingProducts.map(p => ({ id: p.id, status: p.status })));
+                
+                const productIndex = state.listingProducts.findIndex(p => p.id === updatedProduct._id || p.id === updatedProduct.id);
+                console.log('Found product at index:', productIndex);
+                
+                if (productIndex !== -1) {
+                    // Merge the existing product with the updated data using the validation utility
+                    const currentProduct = state.listingProducts[productIndex];
+                    console.log('Current product before update:', { id: currentProduct.id, status: currentProduct.status });
+                    
+                    const preparedProduct = prepareProductForFrontend(updatedProduct);
+                    console.log('Prepared product from backend:', { id: preparedProduct.id, status: preparedProduct.status });
+                    
+                    const mergedProduct = {
+                        ...currentProduct,
+                        ...preparedProduct,
+                        // Preserve fields that might not be in the update response
+                        sales: currentProduct.sales,
+                        createdAt: currentProduct.createdAt
+                    };
+                    console.log('Final merged product:', { id: mergedProduct.id, status: mergedProduct.status });
+                    
+                    state.listingProducts[productIndex] = mergedProduct;
+                    console.log('Product updated in Redux state');
+                } else {
+                    console.log('Product not found in state for update');
+                }
+                console.log('=== END REDUX UPDATE DEBUG ===');
+            })
+            .addCase(updateProduct.rejected, (state, action) => {
+                console.log('Redux: updateProduct rejected with error:', action.payload);
+                state.sellerStatus = "failed";
+                state.error = action.payload;
+            })
+            
+            .addCase(deleteProduct.pending, (state) => {
+                state.sellerStatus = "loading";
+            })
+            .addCase(deleteProduct.fulfilled, (state, action) => {
+                console.log('Redux: deleteProduct fulfilled with payload:', action.payload);
+                state.sellerStatus = "succeeded";
+                // Remove the product from the listing
+                const { productId } = action.payload;
+                state.listingProducts = state.listingProducts.filter(p => p.id !== productId);
+            })
+            .addCase(deleteProduct.rejected, (state, action) => {
+                console.log('Redux: deleteProduct rejected with error:', action.payload);
                 state.sellerStatus = "failed";
                 state.error = action.payload;
             });

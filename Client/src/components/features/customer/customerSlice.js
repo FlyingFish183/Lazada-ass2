@@ -1,5 +1,12 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchCustomerInfo, updateCustomerInfo, updateCustomerPassword } from "./customerThunk";
+import { fetchCustomerInfo, updateCustomerInfo, updateCustomerPassword, addProductToCart, updateCartQuantity, removeCartItem } from "./customerThunk";
 
 const initialState = {
     username: null,
@@ -22,19 +29,11 @@ export const customerSlice = createSlice({
         // Clear all customer info
         clearCustomer: () => initialState,
 
-        // Add a product to cart
-        addProductToCart: (state, action) => {
-            const { productId, quantity = 1, color = null } = action.payload;
-            // Treat same product with different color as separate cart lines
-            const existing = state.shoppingCart.find((p) => p.productId === productId && (p.color ?? null) === (color ?? null));
-            if (existing) {
-                existing.quantity += quantity;
-                // Update selected attribute if provided
-                if (color !== null) existing.color = color;
-            } else {
-                state.shoppingCart.push({ productId, quantity, color });
-            }
+        // Set shopping cart data
+        setShoppingCart: (state, action) => {
+            state.shoppingCart = action.payload;
         },
+
 
         // Remove a product from cart
         removeProductFromCart: (state, action) => {
@@ -107,13 +106,68 @@ export const customerSlice = createSlice({
             .addCase(updateCustomerPassword.rejected, (state, action) => {
                 state.status = "failed";
                 state.error = action.payload;
+            })
+            // Add product to cart thunk cases
+            .addCase(addProductToCart.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(addProductToCart.fulfilled, (state, action) => {
+                state.status = "succeeded";
+                state.error = null;
+                // Refresh cart data after adding item
+                if (action.payload && action.payload.cart) {
+                    state.shoppingCart = action.payload.cart;
+                }
+            })
+            .addCase(addProductToCart.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
+            })
+            // Update cart quantity thunk cases
+            .addCase(updateCartQuantity.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(updateCartQuantity.fulfilled, (state, action) => {
+                state.status = "succeeded";
+                state.error = null;
+                // Update cart item quantity in Redux state
+                const { productId, quantity, color } = action.payload;
+                const itemIndex = state.shoppingCart.findIndex(item => 
+                    item.productId === productId && 
+                    (color ? item.selectedColor === color : true)
+                );
+                if (itemIndex !== -1) {
+                    state.shoppingCart[itemIndex].quantity = quantity;
+                }
+            })
+            .addCase(updateCartQuantity.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
+            })
+            // Remove cart item thunk cases
+            .addCase(removeCartItem.pending, (state) => {
+                state.status = "loading";
+            })
+            .addCase(removeCartItem.fulfilled, (state, action) => {
+                state.status = "succeeded";
+                state.error = null;
+                // Remove cart item from Redux state
+                const { productId, color } = action.payload;
+                state.shoppingCart = state.shoppingCart.filter(item => 
+                    !(item.productId === productId && 
+                      (color ? item.selectedColor === color : true))
+                );
+            })
+            .addCase(removeCartItem.rejected, (state, action) => {
+                state.status = "failed";
+                state.error = action.payload;
             });
     },
 });
 
 export const {
     clearCustomer,
-    addProductToCart,
+    setShoppingCart,
     removeProductFromCart,
     updateProductQuantity,
 } = customerSlice.actions;

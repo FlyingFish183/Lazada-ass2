@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import {UserRepositoryInterface} from "../../domain/repositories/userRepostioryInterFace.js";
 import {createUserByRole} from "../../domain/entities/userFactory.js";
 import ShipperModel from "../models/shipperSchema.js";
@@ -19,6 +26,10 @@ export class ShipperRepository extends UserRepositoryInterface {
             hub: shipperDoc.hub,
             listingProduct: shipperDoc.listingProduct,
             order: shipperDoc.order,
+            isActive: shipperDoc.isActive,
+            lastLogin: shipperDoc.lastLogin,
+            createdAt: shipperDoc.createdAt,
+            updatedAt: shipperDoc.updatedAt,
         });
     }
 
@@ -61,6 +72,13 @@ export class ShipperRepository extends UserRepositoryInterface {
         return !!result;
     }
 
-
+    async updateLastLogin(id) {
+        const shipperDoc = await ShipperModel.findByIdAndUpdate(
+            id,
+            { lastLogin: new Date() },
+            { new: true }
+        );
+        return shipperDoc ? this._toDomainEntity(shipperDoc) : null;
+    }
 
 }

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import {productsSlice} from "../components/features/products/productSlice.js";
 import {signInSlice} from "../components/features/model/signInSlice.js";
@@ -7,6 +14,7 @@ import {shopSlice} from "../components/features/shop/shopInforSlice";
 import {authSlice} from "../components/features/auth/authSlice.js";
 import {customerSlice} from "../components/features/customer/customerSlice.js";
 import {shipperSlice} from "../components/features/shipper/shipperSlice.js";
+import {orderSlice} from "../components/features/order/orderSlice.js";
 
 
 const appReducer = combineReducers({
@@ -18,6 +26,7 @@ const appReducer = combineReducers({
     auth: authSlice.reducer,
     customer : customerSlice.reducer,
     shipper: shipperSlice.reducer,
+    order: orderSlice.reducer,
 });
 
 // Global reset action

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import OrderGatewayImpl from '../infrastructure/gateways/OrderGatewayImpl.js';
 import ShipperModel from '../../identity-access/infrastructure/models/shipperSchema.js';
 
@@ -30,6 +37,20 @@ export class ShipperOrderService {
             return await this.shipperOrderRepository.findByShipperId(shipperId);
         } catch (error) {
             throw new Error(`Failed to get orders for shipper: ${error.message}`);
+        }
+    }
+
+    /**
+     * Get orders assigned to a specific shipper by status
+     * @param {string} shipperId - The shipper ID
+     * @param {string} status - The order status (SHIPPED, DELIVERED, etc.)
+     * @returns {Promise<Array>}
+     */
+    async getOrdersForShipperByStatus(shipperId, status) {
+        try {
+            return await this.shipperOrderRepository.findByShipperIdAndStatus(shipperId, status);
+        } catch (error) {
+            throw new Error(`Failed to get orders for shipper by status: ${error.message}`);
         }
     }
 

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // ordering/domain/valueObjects/Address.js
 export class Address {
   constructor(name, phone, street, city, country, district, postalCode = '') {

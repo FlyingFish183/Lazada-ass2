@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 import ShoppingCardService from '../../application/ShoppingCardService.js';
 
 const service = new ShoppingCardService();
@@ -7,7 +14,8 @@ class CartController {
     try {
       const userId = req.user.userId;
       const cart = await service.getCart(userId);
-      res.json({ success: true, cart });
+      // Return cart items directly in the expected format
+      res.json({ success: true, items: cart });
     } catch (error) {
       res.status(400).json({ success: false, error: error.message });
     }

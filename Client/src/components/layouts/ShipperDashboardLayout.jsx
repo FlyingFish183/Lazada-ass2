@@ -7,7 +7,7 @@
 
 import { Outlet } from "react-router-dom";
 import { useEffect } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import ShipperNavigationBar from "../commons/shipper/ShipperNavigationBar.jsx";
 import { fetchShipperInfo } from "../features/shipper/shipperThunk.js";
 import ShipperTopBar from "../commons/shipper/ShipperTopBar.jsx";
@@ -15,11 +15,14 @@ import Footer from "../commons/Footer.jsx";
 
 const ShipperDashboardLayout = () => {
     const dispatch = useDispatch();
+    const { token } = useSelector((state) => state.auth);
 
     useEffect(() => {
         // Fetch shipper info when dashboard loads
-        dispatch(fetchShipperInfo("dummy-token"));
-    }, [dispatch]);
+        if (token) {
+            dispatch(fetchShipperInfo());
+        }
+    }, [dispatch, token]);
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-50">

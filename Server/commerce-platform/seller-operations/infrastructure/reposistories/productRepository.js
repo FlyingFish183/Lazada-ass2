@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // seller-operations/infrastructure/reposistories/productRepository.js
 import InterfaceProductRepository from '../../domain/repositories/InterfaceProductRepository.js';
 import Product from '../../domain/entities/Product.js';
@@ -25,14 +32,28 @@ export default class ProductRepository extends InterfaceProductRepository {
   }
 
   async findAllBySeller(sellerId) {
+    console.log('ProductRepository: Finding products for sellerId:', sellerId);
     const docs = await ProductModel.find({ sellerId }).sort({ createdAt: -1 });
-    return docs.map((d) => this._toDomainEntity(d));
+    console.log('ProductRepository: Found documents:', docs);
+    const entities = docs.map((d) => this._toDomainEntity(d));
+    console.log('ProductRepository: Mapped entities:', entities);
+    return entities;
+  }
+
+  async deleteById(id) {
+    const result = await ProductModel.findByIdAndDelete(id);
+    return result !== null;
   }
 
   _toDomainEntity(doc) {
     if (!doc) return null;
-    const { _id, sellerId, img, name, category, color, size, rating, quantity, status } = doc.toObject();
-    return new Product({ id: _id.toString(), sellerId, img, name, category, color, size, rating, quantity, status });
+    console.log('ProductRepository: Converting document to entity:', doc);
+    const docObject = doc.toObject();
+    console.log('ProductRepository: Document object:', docObject);
+    const { _id, sellerId, img, name, description, category, color, size, rating, price, quantity, status } = docObject;
+    const product = new Product({ id: _id.toString(), sellerId, img, name, description, category, color, size, rating, price, quantity, status });
+    console.log('ProductRepository: Created product entity:', product);
+    return product;
   }
 }
 

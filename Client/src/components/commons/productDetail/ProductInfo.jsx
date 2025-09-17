@@ -1,15 +1,32 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { showGuessNotice } from "../../features/model/guessNoticeSlice.js";
-import {addProductToCart} from "../../features/customer/customerSlice.js";
-// import { addToCart } from "../../features/cart/cartSlice.js"; // <-- example if you have cart slice
+import { addProductToCart } from "../../features/customer/customerThunk.js";
+import Notification from "../Notification.jsx";
 
 const ProductInfo = ({ product }) => {
-    const [quantityNumber, setQuantityNumber] = useState(0);
-    const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || '');
+    const [quantityNumber, setQuantityNumber] = useState(1);
+    const [selectedColor, setSelectedColor] = useState(product.color?.[0] || '');
+    const [notification, setNotification] = useState({ show: false, type: '', message: '' });
 
     const dispatch = useDispatch();
+    const navigate = useNavigate();
     const { role, token } = useSelector((state) => state.auth);
+
+    const showNotification = (type, message) => {
+        setNotification({ show: true, type, message });
+        setTimeout(() => {
+            setNotification({ ...notification, show: false });
+        }, 3000);
+    };
 
     const handleDecrement = () => {
         if (quantityNumber > 0) {
@@ -35,9 +52,31 @@ const ProductInfo = ({ product }) => {
             };
 
             if (actionType === "cart") {
-                dispatch(addProductToCart(item)); // now matches slice
+                dispatch(addProductToCart(item))
+                    .unwrap()
+                    .then(() => {
+                        showNotification('success', 'Product added to cart successfully!');
+                    })
+                    .catch((error) => {
+                        showNotification('error', error.message || 'Failed to add product to cart');
+                    });
             } else if (actionType === "buy") {
-                console.log("Proceed to buy:", item);
+                // Create a complete item with all product details for checkout
+                const checkoutItem = {
+                    productId: product.id,
+                    name: product.name || 'Unknown Product',
+                    price: product.price || 0,
+                    img: product.img?.[0]?.url || product.img || "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg",
+                    quantity: quantityNumber || 1,
+                    color: selectedColor || null,
+                };
+                
+                // Navigate to checkout with the complete item
+                navigate('/customer/checkout', { 
+                    state: { 
+                        items: [checkoutItem] 
+                    } 
+                });
             }
         } else {
             dispatch(showGuessNotice());
@@ -46,25 +85,43 @@ const ProductInfo = ({ product }) => {
 
 
     return (
-        <div className="w-full bg-white mb-2 rounded-sm shadow-sm border border-gray-100">
+        <div className="relative">
+            {notification.show && (
+                <Notification 
+                    type={notification.type}
+                    message={notification.message}
+                    onClose={() => setNotification({ ...notification, show: false })}
+                />
+            )}
+            <div className="w-full bg-white mb-2 rounded-sm shadow-sm border border-gray-100">
             <div className="flex flex-col md:flex-row gap-4 p-4">
                 {/* Left: Product Images */}
                 <div className="flex flex-col gap-2 w-full md:w-1/3">
                     <img
-                        src={product.img}
+                        src={product.img?.[0]?.url || product.img || "https://static.vecteezy.com/system/resources/previews/032/980/211/non_2x/new-item-rubber-grunge-stamp-seal-vector.jpg"}
                         alt="Main Product Image"
-                        className="w-full h-auto rounded-lg shadow-md object-cover"
+                        className="w-full h-80 rounded-lg shadow-md object-cover"
                     />
-                    <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-                        {[...Array(4)].map((_, i) => (
-                            <img
-                                key={i}
-                                src={product.img}
-                                alt={`Thumbnail ${i + 1}`}
-                                className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0"
-                            />
-                        ))}
-                    </div>
+                    {product.img && product.img.length > 1 && (
+                        <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                            {product.img.slice(0, 6).map((img, i) => (
+                                <img
+                                    key={i}
+                                    src={img.url || img}
+                                    alt={`Thumbnail ${i + 1}`}
+                                    className="w-20 h-20 rounded-lg shadow-md object-cover flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+                                    onClick={() => {
+                                        // You can add click to change main image functionality here
+                                    }}
+                                />
+                            ))}
+                            {product.img.length > 6 && (
+                                <div className="w-20 h-20 rounded-lg shadow-md bg-gray-100 flex items-center justify-center text-gray-500 text-xs">
+                                    +{product.img.length - 6} more
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
 
                 {/* Right: Product Details */}
@@ -85,7 +142,7 @@ const ProductInfo = ({ product }) => {
                         <p className="text-sm md:text-base text-gray-700">
                             Color:
                             <span className="ml-2 flex gap-2">
-                                {product.colors?.map((color, index) => (
+                                {product.color?.map((color, index) => (
                                     <span
                                         key={index}
                                         onClick={() => setSelectedColor(color)}
@@ -138,6 +195,7 @@ const ProductInfo = ({ product }) => {
                         </button>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     );

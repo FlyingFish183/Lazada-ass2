@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: Jayden Bolth
+// # ID: s4104354
+
 // ordering/presentation/controller/OrderController.js
 import OrderService from '../../application/OrderService.js';
 
@@ -53,6 +60,16 @@ export default class OrderController {
         error: error.message
       });
     }
+  }
+
+  getActiveOrders(req, res) {
+    const orders = this.service
+      .getOrdersForCustomer(req.user.id)
+      .filter(order =>
+        ["PENDING", "CONFIRMED", "SHIPPED"].includes(order.status)
+      );
+
+    res.json(orders);
   }
 
   async getOrderById(req, res) {

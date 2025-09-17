@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import ShipperOrderRepository from '../../domain/repositories/ShipperOrderRepository.js';
 import OrderModel from '../../../ordering/infrastructure/models/orderSchema.js';
 
@@ -13,7 +20,7 @@ export default class MongoShipperOrderRepository extends ShipperOrderRepository 
             }
             
             return await OrderModel.find(query)
-                .populate('items.productId', 'name price')
+                .populate('items.productId', 'name price img color size')
                 .sort({ createdAt: -1 })
                 .lean();
         } catch (error) {
@@ -27,11 +34,31 @@ export default class MongoShipperOrderRepository extends ShipperOrderRepository 
     async findByShipperId(shipperId) {
         try {
             return await OrderModel.find({ 'deliveryInfo.shipperId': shipperId })
-                .populate('items.productId', 'name price')
+                .populate('items.productId', 'name price img color size')
                 .sort({ createdAt: -1 })
                 .lean();
         } catch (error) {
             throw new Error(`Failed to find orders by shipper ID: ${error.message}`);
+        }
+    }
+
+    /**
+     * Find orders by shipper ID and status
+     * @param {string} shipperId - The shipper ID
+     * @param {string} status - The order status
+     * @returns {Promise<Array>}
+     */
+    async findByShipperIdAndStatus(shipperId, status) {
+        try {
+            return await OrderModel.find({ 
+                'deliveryInfo.shipperId': shipperId,
+                status: status
+            })
+                .populate('items.productId', 'name price img color size')
+                .sort({ createdAt: -1 })
+                .lean();
+        } catch (error) {
+            throw new Error(`Failed to find orders by shipper ID and status: ${error.message}`);
         }
     }
 
@@ -41,7 +68,7 @@ export default class MongoShipperOrderRepository extends ShipperOrderRepository 
     async findById(orderId) {
         try {
             return await OrderModel.findById(orderId)
-                .populate('items.productId', 'name price')
+                .populate('items.productId', 'name price img color size')
                 .lean();
         } catch (error) {
             throw new Error(`Failed to find order by ID: ${error.message}`);
@@ -71,7 +98,7 @@ export default class MongoShipperOrderRepository extends ShipperOrderRepository 
                 orderId,
                 { $set: updateQuery },
                 { new: true, runValidators: true }
-            ).populate('items.productId', 'name price').lean();
+            ).populate('items.productId', 'name price img color size').lean();
         } catch (error) {
             console.error('Error in updateOrder:', error);
             throw new Error(`Failed to update order: ${error.message}`);

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import {UserRepositoryInterface} from "../../domain/repositories/userRepostioryInterFace.js";
 import {createUserByRole} from "../../domain/entities/userFactory.js";
 import SellerModel from "../models/sellerSchema.js";
@@ -22,12 +29,22 @@ export class SellerRepository extends UserRepositoryInterface {
             listingProduct: sellerDoc.listingProduct,
             orders : sellerDoc.orders,
             isActive: sellerDoc.isActive,
+            lastLogin: sellerDoc.lastLogin,
             createdAt: sellerDoc.createdAt,
             updatedAt: sellerDoc.updatedAt,
         });
     }
     async findById(id) {
         const sellerDoc = await SellerModel.findById(id);
+        return sellerDoc ? this._toDomainEntity(sellerDoc) : null;
+    }
+
+    async updateLastLogin(id) {
+        const sellerDoc = await SellerModel.findByIdAndUpdate(
+            id, 
+            { lastLogin: new Date() }, 
+            { new: true }
+        );
         return sellerDoc ? this._toDomainEntity(sellerDoc) : null;
     }
     async findByUsername(username) {

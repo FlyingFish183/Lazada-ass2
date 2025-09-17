@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 import mongoose from 'mongoose';
 import AddressSchema from './AddressSchema.js';
 import ItemDetailSchema from './ItemDetailSchema.js';
@@ -34,7 +41,7 @@ const customerSchema = new mongoose.Schema(
             trim: true,
         },
         address: {
-            type: mongoose.Schema.Types.Mixed, // Allow both string and object
+            type: AddressSchema,
             required: false,
         },
         phone: {
@@ -58,6 +65,10 @@ const customerSchema = new mongoose.Schema(
                 default: [],
             },
         ],
+        lastLogin: {
+            type: Date,
+            default: null,
+        },
     },
     {
         timestamps: true,

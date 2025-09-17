@@ -1,9 +1,16 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // routes/authRoutes.js
 import express from "express";
 
 import {
     customerRegistrationValidation
-    , sellerRegistrationValidation, shipperRegistrationValidation, authenticateToken
+    , sellerRegistrationValidation, shipperRegistrationValidation, AuthMiddleware
 } from "../middleware/authMiddleware.js";
 import {AuthController} from "../controller/authController.js";
 
@@ -19,9 +26,9 @@ router.post("/register/seller", sellerRegistrationValidation, AuthController.reg
 router.post("/register/shipper", shipperRegistrationValidation, AuthController.registerShipper);
 
 // Role-specific information routes (protected)
-router.get("/customer", authenticateToken, AuthController.getCustomerInfo);
-router.get("/seller", authenticateToken, AuthController.getSellerInfo);
-router.get("/shipper", authenticateToken, AuthController.getShipperInfo);
+router.get("/customer", AuthMiddleware.authenticate, AuthController.getCustomerInfo);
+router.get("/seller", AuthMiddleware.authenticate, AuthController.getSellerInfo);
+router.get("/shipper", AuthMiddleware.authenticate, AuthController.getShipperInfo);
 
 
 

@@ -1,3 +1,10 @@
+// # RMIT University Vietnam
+// # Course: COSC2769 - Full Stack Development
+// # Semester: 2025B
+// # Assessment: Assignment 02
+// # Author: 
+// # ID: 
+
 // identity-access/presentation/router/profileRouter.js
 import express from "express";
 import ProfileController from "../controller/profileController.js";
@@ -12,6 +19,8 @@ import {
   sellerProfileUpdateValidation,
   shipperProfileUpdateValidation,
 } from "../middleware/profileMiddleware.js";
+import { uploadSingleImage } from "../middleware/uploadMiddleware.js";
+import { parseFormDataFields } from "../middleware/parseFormDataMiddleware.js";
 import { validationResult } from "express-validator";
 
 const router = express.Router();
@@ -31,6 +40,8 @@ router.put(
   "/customer",
   AuthMiddleware.authenticate,
   requireCustomer,
+  uploadSingleImage,
+  parseFormDataFields,
   customerProfileUpdateValidation,
   validate,
   ProfileController.updateCustomer
@@ -41,6 +52,8 @@ router.put(
   "/seller",
   AuthMiddleware.authenticate,
   requireSeller,
+  uploadSingleImage,
+  parseFormDataFields,
   sellerProfileUpdateValidation,
   validate,
   ProfileController.updateSeller
@@ -51,6 +64,8 @@ router.put(
   "/shipper",
   AuthMiddleware.authenticate,
   requireShipper,
+  uploadSingleImage,
+  parseFormDataFields,
   shipperProfileUpdateValidation,
   validate,
   ProfileController.updateShipper
