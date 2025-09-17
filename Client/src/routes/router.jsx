@@ -43,7 +43,7 @@ const router = createBrowserRouter([
             { path: "search", element: <SearchPage /> }, // public route for guests
             { path: "customer/productdetail", element: <ProductDetailPage /> }, // also public
             { path: "shop/:shopId", element: <ShopDetailPage /> }, // public shop detail page
-
+            { path: "about", element: <AboutPage /> }, // about page
         ],
     },
     {

@@ -145,7 +145,7 @@ const TopNav = () => {
                                             className="flex items-center px-4 py-3 text-sm hover:bg-gray-100 transition-colors duration-200"
                                         >
                                             <FaHistory className="w-4 h-4 mr-3 text-gray-500" />
-                                            View History Order
+                                            View Order History
                                         </Link>
                                         <div className="border-t border-gray-200">
                                             <button
