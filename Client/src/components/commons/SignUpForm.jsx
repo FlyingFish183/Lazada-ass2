@@ -203,7 +203,7 @@ const SignUpForm = ({ defaultRole = "customer", hideRoleSelect = false, onSucces
                 if (subField) {
                     if (!fieldValue.trim()) {
                         message = `${subField.charAt(0).toUpperCase() + subField.slice(1)} is required`;
-                    } else if (fieldValue.trim().length < minLength) {
+                    } else if (subField !== 'district' && fieldValue.trim().length < minLength) {
                         message = `${subField.charAt(0).toUpperCase() + subField.slice(1)} must be at least ${minLength} characters`;
                     }
                 }
